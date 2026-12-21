@@ -1,0 +1,183 @@
+@import "tailwindcss" source(none);
+@source "./atlas/src/shared/ui";
+@source "./atlas/src/entities/pattern/catalog";
+
+/*
+ * Design tokens for the site chrome. DESIGN.md (repo root) documents every role.
+ * Reusable components under shared/ui/patterns and the catalog thumbnails must NOT use
+ * these tokens; they stick to the default Tailwind palette so they can be copied anywhere.
+ */
+@theme {
+  /* Typefaces: see DESIGN.md → Typography. Both are self-hosted. The site chrome is sans only
+     (main.tsx); serif is for pattern samples and loads with them (withSerifFont). */
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Colour roles: see DESIGN.md → Colour. Use these names, never raw values. */
+  --color-paper: #ffffff;
+  --color-ink: #1d1f23;
+  --color-graphite: #5f6670;
+  --color-subtle: #8b919a;
+  --color-rule: #e3e5e8;
+  --color-rule-strong: #c4c9d0;
+  --color-field: #f1f2f4;
+  --color-field-hover: #e8eaed;
+  --color-marker: #ffe45c;
+  --color-marker-ink: #1d1f23;
+  --color-positive: #047857;
+  --color-negative: #be123c;
+  --color-scrim: rgb(0 0 0 / 0.45);
+  --color-code-bg: #1e1e1e;
+  --color-code-fg: #d4d4d4;
+  --color-code-muted: #8b8b8b;
+  --color-code-rule: rgb(255 255 255 / 0.1);
+  /* Canvas: the stage live demos render on. Stays light in both themes because the
+     copy-paste components are light-only samples. */
+  --color-canvas: #f1f2f4;
+  --color-canvas-raised: #ffffff;
+  --color-canvas-ink: #1d1f23;
+  --color-canvas-muted: #5f6670;
+  /* Status colours of the services drawn on the canvas: errors, done, running low. */
+  --color-canvas-danger: #c4202b;
+  --color-canvas-success: #157038;
+  --color-canvas-warning: #b54708;
+  /* Brand colours of the services drawn on the canvas, for their main buttons and choices. */
+  --color-canvas-bank: #2b63e0;
+  --color-canvas-market: #c4480c;
+  --color-canvas-office: #0b7a5a;
+  --color-canvas-music: #6b3fd4;
+  --color-canvas-budget: #0e6f8a;
+
+  /* Type scale: size + line height per role. Large Pretendard sets loose, so titles tighten. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.015em;
+  --text-headword: 1.1875rem;
+  --text-headword--line-height: 1.4;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.75;
+  --text-body: 1rem;
+  --text-body--line-height: 1.75;
+  --text-body-sm: 0.9375rem;
+  --text-body-sm--line-height: 1.6;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.85;
+
+  /* Fixed live demo stage: demo state changes never move the page. Fits the tallest demo
+     (empty state, 256px of content) with 48px padding top and bottom. */
+  --spacing-preview: 24rem;
+  --spacing-preview-guide: 44rem;
+  --spacing-preview-guide-stacked: 52rem;
+
+  /* Content widths. */
+  --container-page: 72rem;
+  --container-search: 42rem;
+
+  /* Shape and depth. */
+  --radius-tag: 3px;
+  --radius-control: 6px;
+  --radius-input: 10px;
+  --radius-surface: 12px;
+  --shadow-overlay: 0 8px 24px -8px rgb(29 31 35 / 0.25);
+}
+
+/* `dark:` targets the resolved theme on <html data-theme>, set before first paint by index.html. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  /* Dark theme: only colour roles change; every class name stays the same. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #141517;
+    --color-ink: #e8e9eb;
+    --color-graphite: #a2a8b1;
+    --color-subtle: #6f757e;
+    --color-rule: #2a2d31;
+    --color-rule-strong: #43474e;
+    --color-field: #1d1f22;
+    --color-field-hover: #25282c;
+    --color-positive: #34d399;
+    --color-negative: #fb7185;
+    --color-canvas: #dfe2e6;
+    --color-canvas-raised: #f5f6f7;
+    --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  }
+  /* Section titles step down on phones, where 28px crowds the 16px body text. */
+  @media (width < theme(--breakpoint-sm)) {
+    :root {
+      --text-title: 1.5rem;
+      --text-title--line-height: 1.3;
+    }
+  }
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    /* Korean wraps between words, not syllables; long tokens may still break. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+
+  mark {
+    @apply rounded-tag bg-marker px-px text-marker-ink;
+  }
+}
+
+@media (width < theme(--breakpoint-sm)) {
+  .site-layout {
+    --mobile-header-height: calc(--spacing(14) + 1px);
+    --visible-header-height: var(--mobile-header-height);
+  }
+
+  /* Keep an open menu or keyboard-focused control on screen while the page scrolls. */
+  .site-layout[data-header-hidden="true"]:not(
+      :has(
+        > .site-header :is(:focus-visible, [aria-expanded="true"], dialog[open]),
+        .catalog-navigation :focus-visible,
+        .catalog-navigation select:open
+      )
+    ) {
+    --visible-header-height: 0px;
+
+    .catalog-navigation {
+      top: calc(-1 * var(--catalog-navigation-height));
+    }
+  }
+
+  .site-header {
+    position: sticky;
+    top: calc(var(--visible-header-height) - var(--mobile-header-height));
+  }
+
+  .catalog-navigation {
+    top: var(--visible-header-height);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header,
+    .catalog-navigation {
+      transition: top 150ms ease-out;
+    }
+  }
+}
+
+html,body{margin:0;background:var(--color-canvas);color:var(--color-canvas-ink)}
+#stage{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+.pv-err{font:14px var(--font-sans);color:var(--color-canvas-muted)}

@@ -1,0 +1,90 @@
+# 팀 AI 툴킷
+
+에이전트(Claude Code, Codex, Gemini CLI, Cursor 등)에 붙여 쓰는 스킬·플러그인·MCP와 오픈소스 앱, 디자인·개발 용어를 팀이 함께 참고하도록 정리한 정적 웹페이지예요. 저장해 둔 게시물을 출발점으로 삼되, 도구마다 공식 저장소나 문서에서 설치·사용 명령을 확인하고 팀 추천 / 상황별 / 지켜보기 등급을 매겼어요.
+
+## 들어 있는 것
+
+| 화면 | 내용 |
+| --- | --- |
+| 홈 | 사이트 소개, 섹션 바로가기, 최근 추가, "이럴 땐 이걸", 팀 기본 스택 |
+| 도구 | 도구 목록과 분류·등급·에이전트·형태 필터, 설치·사용 명령 복사 |
+| 스택 구조 | 작업 방식부터 운영까지 층으로 나눈 도구 지도, 기획부터 검증까지 5단계 |
+| 비교 | 역할이 겹치는 도구 묶음과 고르는 기준 |
+| 용어 사전 | 디자인·모션·화면 배치·전환·개발 안전 용어와 움직이는 예시, UI Pattern Atlas 패턴 사전 전체(630개)와 미리보기 |
+| 출처·기준 | 출처 게시물 목록, 등급 기준, 뺀 항목과 이유, 라이선스 |
+
+## 파일 구성
+
+```
+index.html        페이지 뼈대
+app.js            화면 전환·필터·검색·복사·미리보기·링크 등록 창
+styles.css        페이지 스타일
+demos.js/.css     용어 사전의 움직이는 예시
+data.json         도구·게시물·뺀 항목·출처 데이터 (내용을 고칠 때 여기를 수정)
+atlas.json        UI Pattern Atlas 패턴 목록 (tools/extract_atlas.py로 생성)
+pv/               패턴 미리보기 묶음 (tools/pv-build로 생성, MIT)
+tools/            데이터·미리보기를 다시 만드는 스크립트
+```
+
+## 로컬에서 열기
+
+`index.html`이 `data.json`과 `pv/`를 불러오기 때문에 파일을 더블클릭하면 열리지 않아요. 폴더에서 간단한 서버를 띄워 주세요.
+
+```bash
+python3 -m http.server 8000
+```
+
+그다음 브라우저에서 http://localhost:8000 을 열면 돼요.
+
+## GitHub Pages로 배포하기
+
+1. 저장소의 **Settings → Pages**로 가요.
+2. **Build and deployment**의 Source를 **Deploy from a branch**로 두고, Branch를 `main`, 폴더를 `/ (root)`로 고른 뒤 **Save**를 눌러요.
+3. 1~2분 뒤 `https://<계정>.github.io/team-ai-toolkit/` 에서 열려요.
+
+빌드 단계가 없는 정적 파일이라 `.nojekyll`만 두고 바로 배포돼요.
+
+## 데이터 고치기
+
+도구·게시물은 모두 `data.json` 한 파일에 있어요. 새 도구를 넣을 때는 기존 항목을 복사해서 고치면 돼요.
+
+- `posts[]`: 출처 게시물 (`n` 번호, `u` 주소, `t` 제목, `f` 형식)
+- `tools[]`: 도구 (`id`, `n` 이름, `u` 공식 주소, `k` 형태, `c` 분류, `p` 출처 게시물 번호, `g` 등급 `pick`/`use`/`watch`, `ag` 지원 에이전트, `i` 설치 명령, `us` 사용 예, `w` 고를 때, `nt` 주의할 점, `alt` 대안)
+- `excluded[]`: 뺀 항목과 이유
+- `newFrom`: 홈의 "최근 추가"에 보일 게시물 시작 번호
+
+설치·사용 명령은 게시물 글이 아니라 각 프로젝트의 공식 README나 문서에서 가져오는 걸 원칙으로 해요.
+
+## UI Pattern Atlas 목록과 미리보기 다시 만들기
+
+[UI Pattern Atlas](https://github.com/ydj515/ui-pattern-atlas)(MIT)가 늘어나면 아래 순서로 다시 뽑을 수 있어요.
+
+```bash
+# 1) Atlas 저장소를 받아요
+git clone --depth 1 https://github.com/ydj515/ui-pattern-atlas tools/pv-build/atlas
+
+# 2) 패턴 목록(atlas.json)을 다시 뽑아요. Atlas 코드는 실행하지 않고 글자만 읽어요.
+python3 -I tools/extract_atlas.py tools/pv-build/atlas atlas.json
+
+# 3) 미리보기 묶음을 다시 만들어요
+cd tools/pv-build
+npm install
+python3 gen.py
+node build.mjs
+npx @tailwindcss/cli -i pv.css -o out/pv.css --minify
+cp out/* ../../pv/
+```
+
+`tools/pv-build/atlas`, `node_modules`, `entries`, `out`은 `.gitignore`로 빠져 있어요.
+
+## 참고
+
+- 페이지 오른쪽 아래의 게시물 링크 등록 창은 Claude 아티팩트 안에서만 저장돼요. GitHub Pages나 로컬에서는 창은 열리지만 목록에 넣을 수는 없어요.
+- 용어 사전의 예시 요청 문장과 움직이는 예시는 직접 작성했어요.
+- 깃허브 별 수 같은 숫자는 정리 시점의 대략값이에요.
+
+## 라이선스
+
+- `pv/`의 미리보기 묶음과 `atlas.json`은 ydj515의 UI Pattern Atlas(MIT)에서 만들었어요. 원문 라이선스는 `pv/LICENSE-ui-pattern-atlas`에 있어요.
+- 디자인 토큰은 dickwu의 apple-design-skill(MIT)을 참고했어요.
+- 그 밖의 자세한 내용은 `THIRD_PARTY_NOTICES.md`를 봐 주세요.

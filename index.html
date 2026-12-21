@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 AI 툴킷</title>
+<meta name="claude:search" content="Claude Code, Codex, Gemini CLI, Cursor 같은 코딩 에이전트에 붙여 쓰는 스킬·플러그인·MCP 도구를 팀 기준으로 검토해 정리한 툴킷 페이지예요. 도구마다 팀 추천·상황별·지켜보기 등급, 지원 에이전트, 고를 때와 주의할 점, 공식 설치 명령이 있고 복사 버튼으로 바로 붙여 넣어요. 이럴 땐 이걸 추천 목록, 팀 기본 스택, 에이전트 스택 구조도, 비슷한 도구 비교표, UI 패턴 사전과 연결된 움직이는 디자인 용어 예시가 있어요. 애플 HIG 원칙을 따른 단정한 목록형 기술 레이더, 사내 도구 카탈로그예요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="demos.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="bar px"><div class="wrap">
+ <a class="brand" href="#home" aria-label="홈"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#007aff"/><circle cx="10.5" cy="11" r="2.8" fill="#fff"/><circle cx="21.5" cy="10" r="2.2" fill="#fff" opacity=".8"/><circle cx="16" cy="21.5" r="3.2" fill="#fff"/><path d="M10.5 11 21.5 10 16 21.5Z" fill="none" stroke="#fff" stroke-width="1.3" opacity=".6"/></svg>팀 AI 툴킷</a>
+ <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#posts" data-v="posts">출처·기준</a></nav>
+ <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="q" class="sr">도구 검색</label><input id="q" type="search" placeholder="검색" autocomplete="off"><kbd>/</kbd></div>
+</div></div>
+<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#posts" data-v="posts">출처·기준</a></nav>
+
+<!-- HOME -->
+<div class="view" id="v-home">
+<header class="hero land px">
+ <canvas id="net" aria-hidden="true"></canvas><div id="tip"></div>
+ <div class="wrap"><div class="copy">
+  <p class="eyebrow rise">에이전트 도구 · 오픈소스 앱 · 용어 사전 · <span id="upd"></span> 갱신</p>
+  <h1 class="mega rise" style="--i:1">에이전트에 붙일 도구부터<br><b>디자인 용어</b>까지,<br>팀이 골라 쓰는 지도</h1>
+  <p class="lead rise" style="--i:2">저장한 게시물 <span id="s-posts">0</span>개에 나온 도구를 공식 문서로 하나씩 확인하고 팀 기준으로 등급을 매겼어요. 설치 명령은 복사해서 바로 쓰면 돼요. 오른쪽 점 하나가 도구 하나예요.</p>
+  <div class="cta rise" style="--i:3"><a class="btn pri" href="#all">도구 둘러보기</a><a class="btn" href="#home-decide" data-scroll="home-decide">이럴 땐 이걸</a></div>
+  <ul class="figs rise" style="--i:4" aria-label="요약">
+   <li><b data-roll id="s-n">0</b><span>도구</span></li>
+   <li><b data-roll id="s-p">0</b><span>팀 추천</span></li>
+   <li><b data-roll id="s-a">0</b><span>지원 에이전트</span></li>
+   <li><b data-roll id="s-at">0</b><span>UI 패턴</span></li>
+  </ul>
+ </div></div>
+</header>
+<div class="ticker" aria-hidden="true"><div class="trk" id="ticker"></div></div>
+<main class="px"><div class="wrap">
+ <section class="sec">
+  <div class="sh"><div><h2 class="t1">무엇이 들어 있나요</h2><p class="sub">에이전트 도구에서 시작해서, 에이전트 밖에서 쓰는 오픈소스 앱과 AI에게 정확히 시키기 위한 용어까지 넓혔어요. 줄을 누르면 그 화면으로 가요.</p></div></div>
+  <ol class="idx" id="idx"></ol>
+ </section>
+ <section class="sec" style="padding-top:0">
+  <div class="sh"><div><h2 class="t1">최근 추가</h2><p class="sub" id="newsub"></p></div><a class="more" href="#posts">출처 전체 보기 ›</a></div>
+  <div class="group" id="newlist"></div>
+ </section>
+ <section class="sec" style="padding-top:0" id="home-decide">
+  <div class="sh"><div><h2 class="t1">이럴 땐 이걸</h2><p class="sub">하고 싶은 일로 찾아보세요. 오른쪽이 제 추천이고, 그 아래 작은 글씨가 조건에 따른 대안이에요.</p></div><a class="more" href="#compare">비교 전체 보기 ›</a></div>
+  <div class="group" id="decide"></div>
+ </section>
+ <section class="sec" style="padding-top:0">
+  <div class="sh"><div><h2 class="t1">팀 기본 스택</h2></div><a class="more" href="#stack">스택 구조 보기 ›</a></div>
+  <div class="bento" id="base"></div>
+  <div style="margin-top:34px">
+   <h3 class="t2">역할별로 더하기</h3>
+   <div class="segc" id="roleSeg" role="group" aria-label="역할" style="margin-top:12px"><span class="thumb"></span></div>
+   <div class="rolebox" id="rolebox"></div>
+  </div>
+ </section>
+ <section class="sec" style="padding-top:0">
+  <div class="sh"><h2 class="t1">운영 원칙</h2></div>
+  <ol class="prin" id="prin"></ol>
+ </section>
+</div></main>
+</div>
+
+<!-- TOOLS -->
+<div class="view" id="v-tools" hidden>
+<div class="px phead"><div class="wrap"><h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">도구</h1><p class="sub">등급과 지원 에이전트로 걸러 보세요. 줄을 누르면 고를 때·주의할 점, 대안, 설치·사용 명령이 열려요.</p></div></div>
+<div class="tbar px"><div class="wrap">
+ <div class="segc" id="cats" role="group" aria-label="분류"><span class="thumb"></span></div>
+ <div class="fsels">
+  <label for="tierSel" class="sr">등급</label><select id="tierSel" class="fsel"></select>
+  <label for="agSel" class="sr">에이전트</label><select id="agSel" class="fsel"></select>
+  <label for="kind" class="sr">형태</label><select id="kind" class="fsel"></select>
+  <div class="vt" role="group" aria-label="보기 방식"><button type="button" data-vt="list" aria-label="목록으로 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2.2" rx="1"/><rect x="1" y="7" width="14" height="2.2" rx="1"/><rect x="1" y="12" width="14" height="2.2" rx="1"/></svg></button><button type="button" data-vt="grid" aria-label="격자로 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button></div>
+ </div>
+</div></div>
+<section class="px" style="padding-block:22px 56px"><div class="wrap" id="tools">
+ <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><p class="agnote" id="agnote"></p><span class="count" id="count" aria-live="polite"></span></div>
+ <p class="qnote" id="qnote" hidden></p>
+ <div id="list"><p class="empty">도구 목록을 불러오는 중이에요…</p></div>
+</div></section>
+</div>
+
+<!-- STACK -->
+<div class="view" id="v-stack" hidden>
+<section class="px phead"><div class="wrap">
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">에이전트 스택 구조</h1>
+ <p class="sub">에이전트 하나를 쓰더라도 아래 층을 하나씩 채우면 팀 표준 구성이 돼요. 진한 칩이 팀 추천, 속이 빈 점이 지켜보기예요.</p>
+ <div class="legend"><span><span class="tier pick">팀 추천</span></span><span><span class="tier use">상황별</span></span><span><span class="tier watch">지켜보기</span></span></div>
+ <div id="layers" style="margin-top:22px"></div>
+ <div class="cmpg" style="margin-top:20px">
+  <h2 class="t1">기획부터 검증까지 5단계</h2>
+  <p class="sub" style="margin:8px 0 22px">6번 게시물(ai.unzip 릴스)의 흐름이에요. 바로 "만들어 줘" 하면 다 만든 뒤 처음부터 다시 하게 된다는 내용이고, 각 단계를 맡는 도구가 위 '작업 방식' 층에 있어요.</p>
+  <ol class="flow" id="steps"></ol>
+  <p class="foot" style="margin-top:18px">예시 문장은 게시물의 할 일 앱 예시를 바탕으로 제가 적었어요. 3단계 archify와 5단계 gstack의 역할은 영상 화면만 보고 정리해서 추정이 섞여 있어요.</p>
+ </div>
+</div></section>
+</div>
+
+<!-- COMPARE -->
+<div class="view" id="v-compare" hidden>
+<section class="px phead"><div class="wrap">
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">비슷한 도구 비교</h1>
+ <p class="sub">역할이 겹치는 도구끼리 묶었어요. 굵은 한 줄이 고르는 기준이고, 표에는 고를 때와 주의할 점, 지원 에이전트를 적었어요.</p>
+ <div id="cmp" style="margin-top:18px"></div>
+</div></section>
+</div>
+
+<!-- TERMS -->
+<div class="view" id="v-terms" hidden>
+<section class="px phead"><div class="wrap">
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">용어 사전</h1>
+ <p class="sub">AI에게 "깔끔하게"나 "안전하게" 대신 정확한 이름으로 시키기 위한 사전이에요. 디자인 용어의 예시 화면은 그 용어가 실제로 어떻게 보이는지 제가 직접 그린 거예요. 요청 문장을 복사해 에이전트에게 주거나, UI 패턴 사전(UI Pattern Atlas)에서 살아 있는 데모와 코드를 볼 수 있어요. 맨 끝 "패턴 사전 전체"에서 630개 패턴을 모두 찾아볼 수 있어요.</p>
+ <div class="segc tnav" id="tnav" role="group" aria-label="용어 묶음"><span class="thumb"></span></div>
+ <div id="termbox"></div>
+ <p class="foot" style="margin-top:30px">예시 화면과 요청 문장은 게시물의 용어·수치를 바탕으로 제가 만들었고, 패턴 이름은 UI Pattern Atlas(MIT)와 맞춰 점검했어요. 15번 정리 그림의 설명은 릴스 소리를 들을 수 없어 일반적인 뜻으로 적었어요.</p>
+</div></section>
+</div>
+
+<!-- POSTS / CRITERIA -->
+<div class="view" id="v-posts" hidden>
+<section class="px phead"><div class="wrap">
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">출처와 정리 기준</h1>
+ <p class="sub">어떤 게시물에서 왔는지, 등급을 어떻게 매겼는지, 무엇을 뺐고 무엇을 참고했는지 적어 뒀어요.</p>
+ <div class="cmpg" style="margin-top:24px"><h2>등급 기준</h2>
+  <ul class="crit" style="margin-top:12px">
+   <li><span class="tier pick" style="justify-self:start">팀 추천</span><span>공식 제공이거나 널리 쓰이고, 설치가 단순하고, 여러 사람이 바로 쓸 만한 것.</span></li>
+   <li><span class="tier use" style="justify-self:start">상황별</span><span>특정 일에 좋거나, 계정·API 키·하드웨어 같은 준비물이 필요한 것.</span></li>
+   <li><span class="tier watch" style="justify-self:start">지켜보기</span><span>베타·알파, 라이선스 제약(AGPL·비상업 등), 쓰임이 좁거나 아직 작은 저장소.</span></li>
+  </ul>
+  <p class="foot" style="margin-top:10px">직접 설치해서 써 보고 매긴 등급이 아니에요. 공식 문서, 깃허브 별 수, 지원 에이전트, 겹치는 도구를 보고 제가 판단했어요. 지원 에이전트는 각 도구 공식 README가 이름을 밝힌 것만 표시했어요.</p>
+ </div>
+ <div class="cmpg"><h2>디자인에 참고한 것</h2><ul class="crit" id="credits" style="margin-top:12px"></ul></div>
+ <div class="cmpg"><h2>정리하며 뺀 항목</h2><ul class="crit ex" id="excl" style="margin-top:12px"></ul></div>
+ <div class="cmpg"><h2>출처 게시물</h2><p class="sub" style="margin:6px 0 14px">새 게시물이 생기면 여기에 이어 붙어요.</p><div class="group plist" id="plist"></div></div>
+</div></section>
+</div>
+
+<footer class="px"><div class="wrap">
+ <p>설치·사용 명령과 저장소 주소는 2026년 12월 21일에 각 프로젝트의 공식 README나 문서에서 옮겼어요. 인스타 게시물 본문에서 가져온 명령은 없어요. 별 수는 깃허브 페이지 숫자를 반올림한 대략값이에요.</p>
+ <p>어떤 도구도 직접 설치하거나 실행해 보지 않았어요. curl … | sh 처럼 스크립트를 바로 실행하는 명령은 내용을 먼저 확인하고 쓰세요.</p>
+</div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" tabindex="-1"></aside>
+
+<!-- post link inbox: floating on every view -->
+<button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="inbox" title="게시물 링크 등록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span class="sr">게시물 링크 등록</span><b class="fabn" id="fabn" hidden>0</b></button>
+<section class="inbox" id="inbox" role="dialog" aria-modal="false" aria-labelledby="inbox-t" hidden>
+ <header><h2 id="inbox-t">게시물 링크 등록</h2><button type="button" class="ix-x" id="inboxClose" aria-label="닫기">✕</button></header>
+ <p class="ib-sub">새로 저장한 게시물 링크를 넣어 두면 대기 목록에 쌓여요. 처리할 때 공식 출처를 확인해서 이 페이지와 정리 문서에 반영해요.</p>
+ <label for="ibText" class="sr">게시물 링크</label>
+ <textarea id="ibText" rows="4" placeholder="링크를 붙여 넣으세요. 여러 개는 줄을 바꾸거나 띄어 쓰면 돼요." autocomplete="off" spellcheck="false"></textarea>
+ <div class="ib-row"><span id="ibDetect" class="ib-detect">링크 0개</span><button type="button" class="btn pri sm" id="ibAdd" disabled>대기 목록에 추가</button></div>
+ <p class="ib-msg" id="ibMsg" role="status"></p>
+ <div class="ib-head"><b>대기 목록</b><span id="ibCount"></span></div>
+ <ol class="ib-list" id="ibList"><li class="ib-empty">아직 등록한 링크가 없어요.</li></ol>
+ <footer>
+  <button type="button" class="btn sm" id="ibSend" hidden>Claude에게 처리 요청</button>
+  <p class="ib-how">채팅에서 "게시물 링크 처리해 줘"라고 말해 주면 대기 중인 링크를 한꺼번에 처리해요.</p>
+  <p class="ib-msg" id="ibSendMsg" role="status"></p>
+ </footer>
+</section>
+
+<!-- pattern preview (sandboxed frame, demos built from the backed-up Atlas source) -->
+<div class="pvwrap" id="pvbox" hidden>
+ <div class="pvscrim" id="pvscrim"></div>
+ <section class="pvsheet" role="dialog" aria-modal="true" aria-labelledby="pvtitle">
+  <header><div><h2 id="pvtitle"></h2><p id="pvsub"></p></div><button type="button" class="ix-x" id="pvclose" aria-label="닫기">✕</button></header>
+  <div class="pvbar"><div class="segc" id="pvsize" role="group" aria-label="미리보기 폭"><button type="button" data-w="d" aria-pressed="true">넓게</button><button type="button" data-w="m" aria-pressed="false">휴대폰 폭</button></div><a id="pvatlas" href="#" target="_blank" rel="noopener">Atlas에서 보기 ↗</a></div>
+  <div class="pvstage"><p class="pvstate" id="pvstate" role="status"></p><iframe id="pvframe" title="패턴 미리보기" sandbox="allow-scripts"></iframe></div>
+  <p class="pvfoot">UI Pattern Atlas(MIT) 저장소 백업에서 만든 예시예요. 직접 눌러 볼 수 있어요.</p>
+ </section>
+</div>
+<div id="toast" role="status"></div>
+<script src="demos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
