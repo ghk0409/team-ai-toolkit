@@ -20,7 +20,8 @@ index.html        페이지 뼈대
 app.js            화면 전환·필터·검색·복사·미리보기·링크 등록 창
 styles.css        페이지 스타일
 demos.js/.css     용어 사전의 움직이는 예시
-data.json         도구·게시물·뺀 항목·출처 데이터 (내용을 고칠 때 여기를 수정)
+data.json         도구·게시물·뺀 항목·출처 데이터
+terms.json        분류·등급·스택 층과 용어 사전 데이터
 atlas.json        UI Pattern Atlas 패턴 목록 (tools/extract_atlas.py로 생성)
 pv/               패턴 미리보기 묶음 (tools/pv-build로 생성, MIT)
 tools/            데이터·미리보기를 다시 만드는 스크립트
@@ -28,7 +29,7 @@ tools/            데이터·미리보기를 다시 만드는 스크립트
 
 ## 로컬에서 열기
 
-`index.html`이 `data.json`과 `pv/`를 불러오기 때문에 파일을 더블클릭하면 열리지 않아요. 폴더에서 간단한 서버를 띄워 주세요.
+`index.html`이 `data.json`, `terms.json`, `pv/`를 불러오기 때문에 파일을 더블클릭하면 열리지 않아요. 폴더에서 간단한 서버를 띄워 주세요.
 
 ```bash
 python3 -m http.server 8000
@@ -46,14 +47,28 @@ python3 -m http.server 8000
 
 ## 데이터 고치기
 
-도구·게시물은 모두 `data.json` 한 파일에 있어요. 새 도구를 넣을 때는 기존 항목을 복사해서 고치면 돼요.
+데이터는 이 저장소 한 곳에만 있어요. 페이지와 [팀 AI 툴킷 MCP](https://github.com/ghk0409/team-ai-toolkit-mcp)가 모두 이 저장소 `main` 브랜치의 `data.json`, `terms.json`, `atlas.json`을 읽어요. 그래서 여기만 고쳐서 올리면 페이지와 MCP에 함께 반영돼요.
+
+### data.json: 도구와 게시물
+
+새 도구는 기존 항목을 복사해서 고치면 돼요.
 
 - `posts[]`: 출처 게시물 (`n` 번호, `u` 주소, `t` 제목, `f` 형식)
-- `tools[]`: 도구 (`id`, `n` 이름, `u` 공식 주소, `k` 형태, `c` 분류, `p` 출처 게시물 번호, `g` 등급 `pick`/`use`/`watch`, `ag` 지원 에이전트, `i` 설치 명령, `us` 사용 예, `w` 고를 때, `nt` 주의할 점, `alt` 대안)
+- `tools[]`: 도구 (`id`, `n` 이름, `u` 공식 주소, `k` 형태, `cats` 분류, `p` 출처 게시물 번호, `tier` 등급 `pick`/`use`/`watch`, `ag` 지원 에이전트, `i` 설치 명령, `us` 사용 예, `w` 고를 때, `c` 주의할 점, `alt` 대안)
 - `excluded[]`: 뺀 항목과 이유
 - `newFrom`: 홈의 "최근 추가"에 보일 게시물 시작 번호
 
 설치·사용 명령은 게시물 글이 아니라 각 프로젝트의 공식 README나 문서에서 가져오는 걸 원칙으로 해요.
+
+### terms.json: 분류와 용어 사전
+
+- `meta.cats`, `meta.kinds`, `meta.tiers`, `meta.layers`: 도구 분류(이름·색), 형태, 등급, 스택 층. 새 분류를 만들 땐 여기에 먼저 넣어요.
+- `meta.groups`: 용어 사전의 묶음과 순서. `view`가 보여 주는 방식을 정해요 (`table` 표, `fx` 배치·전환·글자, `core` 자주 쓰는 화면, `motion` 앱 속 모션, `diag` 정리 그림, `safety` 개발 안전 용어).
+- `terms[]`: 용어 하나에 한 줄.
+  - 공통: `key`(움직이는 예시와 이어지는 이름), `name`, `group`(위 묶음 이름과 같게), `meaning`, `prompt`(복사되는 요청 문장), `post`(출처 게시물 주소), `atlas`(UI Pattern Atlas 패턴 이름, 없으면 빈 값)
+  - 묶음에 따라: `extra`·`detail`(표의 세 번째 칸), `en`·`ko`(영어·한국어 이름), `tools`(관련 도구 `id`)
+
+움직이는 예시는 `demos.js`에 `key` 이름으로 들어 있어요. 예시가 없는 용어도 넣을 수 있고, 그때는 예시 칸만 비어 보여요.
 
 ## UI Pattern Atlas 목록과 미리보기 다시 만들기
 

@@ -1,37 +1,12 @@
-/* Agent toolkit page. Data lives in data.json (tools, posts, excluded, guide, credits). */
+/* Agent toolkit page. Tools and posts live in data.json; categories, tiers, layers and the glossary live in terms.json. */
 {
-const CATS=[["design","디자인","#ff2d55"],["dev","개발 워크플로","#007aff"],["research","컨텍스트·리서치","#30b0c7"],["marketing","마케팅","#ff9500"],["office","문서·오피스","#34c759"],["video","영상","#ff6b35"],["agents","서브에이전트·팀 봇","#5856d6"],["auto","운영·자동화","#32ade6"],["security","보안","#ff3b30"],["local","로컬 모델","#a2845e"],["sites","디자인 리소스(웹)","#af52de"],["apps","오픈소스 앱","#00a693"]];
-const CAT=Object.fromEntries(CATS.map(c=>[c[0],{l:c[1],c:c[2]}]));
-const KINDS={plugin:"플러그인",skill:"스킬",mcp:"MCP",cli:"CLI",app:"앱",library:"라이브러리",site:"웹서비스","model-runtime":"로컬 모델 실행"};
-const TIERS={pick:"팀 추천",use:"상황별",watch:"지켜보기"};
+/* categories, kinds, tiers, layers and the glossary come from terms.json (meta + terms); see applyTerms */
+let CATS=[],CAT={},KINDS={},TIERS={},LAYERS=[];
 const AGS=["Claude Code","Codex","Gemini CLI","Cursor","GitHub Copilot","OpenCode","Windsurf"];
 const AGSHORT={"Claude Code":"Claude Code","Codex":"Codex","Gemini CLI":"Gemini CLI","Cursor":"Cursor","GitHub Copilot":"Copilot","OpenCode":"OpenCode","Windsurf":"Windsurf","Claude.ai(앱)":"Claude 앱","여러 에이전트(skills CLI)":"skills CLI","모든 MCP 클라이언트":"MCP 공통","독립 실행(에이전트 무관)":"단독 실행"};
-const LAYERS=[
- ["ops","운영·비용","토큰 비용, 여러 에이전트 동시 실행, 자동화 연결","#32ade6"],
- ["security","검증·보안","리뷰, 보안 경고·감사, 비밀키 관리","#ff3b30"],
- ["agents","역할 확장·팀 봇","서브에이전트 모음, 슬랙·메신저에서 일하는 봇","#5856d6"],
- ["domain","도메인 스킬","디자인·마케팅·문서·영상처럼 일의 결과물을 만드는 스킬","#ff2d55"],
- ["context","컨텍스트·연결","최신 문서, 코드 이해, 기억, 브라우저·깃허브·웹 연결(MCP)","#30b0c7"],
- ["flow","작업 방식","계획→구현→검증 순서, 규칙 파일, 할 일 쪼개기","#007aff"],
- ["local","모델·런타임","에이전트 본체와 로컬 모델 실행","#a2845e"],
- ["sites","외부 리소스","레퍼런스·이미지·모션 같은 웹 서비스","#af52de"],
- ["apps","팀 앱(에이전트 밖)","에이전트 없이 팀이 바로 쓰는 오픈소스 앱. 유료 SaaS를 대신해요","#00a693"]];
 const DOMAINS=[["design","디자인"],["marketing","마케팅"],["office","문서·오피스"],["video","영상"]];
 /* design term -> UI Pattern Atlas slug (https://ui-pattern-atlas.pages.dev/patterns/<slug>) */
-const ATLAS={"Sliding indicator":"bottom-tab-bar","Glow accent":"bottom-tab-bar","Icon morph":"micro-interaction","Label reveal":"bottom-tab-bar","Press feedback":"interaction-states","Safe area padding":"safe-area",
-"Crosshair":"line-chart","Tooltip":"tooltip","Legend toggle":"cross-filtering","Brush & zoom":"chart-brushing","Drill-down":"chart-drilldown","Delta indicator":"kpi-card","Sparkline":"sparkline",
-"Morph":"loading-button","Rolling numbers":"count-up","Staggering":"stagger","Anticipation":"spring","Shared element transition":"shared-element-transition",
-"스피너":"spinner","스켈레톤":"skeleton","시머":"skeleton","펄스":"delayed-spinner","당겨서 새로고침":"pull-to-refresh","무한 스크롤":"infinite-scroll",
-"타이핑 인디케이터":"typing-indicator","점 로딩":"thinking-indicator","페이지 인디케이터":"page-indicator","알림 배지":"unread-count","닷":"notification-dot","라이브 배지":"status-dot",
-"진행 바":"progress-bar","무한 진행":"top-loading-bar","단계 표시":"stepper","원형 진행":"progress-ring","스크롤 진행 바":"scroll-progress","버튼 로딩":"loading-button",
-"체크 그리기":"success-checkmark","체크박스":"checkbox","컨페티":"confetti","토스트":"toast","스낵바":"snackbar","흔들기":"shake-on-error",
-"좋아요 버튼":"like-button","더블 탭 좋아요":"double-tap","북마크":"wishlist-bookmark","별점":"star-rating","숫자 롤링":"count-up","찜 버튼":"wishlist-bookmark",
-"스위치":"switch","세그먼트":"segmented-control","라디오":"radio-group","칩":"filter-chip","탭 인디케이터":"tabs","스테퍼":"number-stepper",
-"모달 대화상자":"modal-dialog","바텀 시트":"bottom-sheet","드롭다운 메뉴":"dropdown-menu","아코디언":"accordion","빈 화면":"empty-state","커맨드 팔레트":"command-palette",
-"플로차트":"flowchart","마인드맵":"mind-map","스윔레인":"swimlane-diagram","간트 차트":"gantt-chart","2×2 매트릭스":"two-by-two-matrix","피시본":"fishbone-diagram","트리맵":"treemap","생키 다이어그램":"sankey-diagram",
-"Hero section":"hero-section","Bento grid":"bento-grid","Split screen":"split-view","Card grid":"card-grid","Sidebar layout":"sidebar-layout","Magazine layout":"magazine-layout","Dashboard":"dashboard-layout","Z-pattern":"z-pattern","Full bleed":"full-bleed",
-"Push":"page-transition","Modal present":"modal-dialog","Fade through":"fade","Shared element":"shared-element-transition","Card expand":"expand-collapse-motion","Zoom":"zoom-transition","Stagger in":"stagger","Tab switch":"tabs","Sheet expand":"bottom-sheet",
-"Typewriter":"typewriter","Count up":"count-up","Highlight":"animated-highlight","Scramble":"text-scramble","Blur in":"blur-in"};
+let ATLAS={};
 const atlasUrl=k=>ATLAS[k]?"https://ui-pattern-atlas.pages.dev/patterns/"+ATLAS[k]:"";
 const STEPS=[
 ["다듬기","prompt-master","promptmaster","대충 쓴 한 줄 요청을 구체적인 요청문으로.","할 일 앱을 만들고 싶어. 이 요청을 코딩 에이전트에 줄 구체적인 프롬프트로 다듬어 줘.","#0866ff"],
@@ -39,33 +14,26 @@ const STEPS=[
 ["지도 그리기","archify","archify","사용자·화면·저장·알림 덩어리로 구조도.","Use Archify to diagram this to-do app: users, screens, storage and notifications.","#e0a000"],
 ["나눠 만들기","Spec Kit","speckit","설계서 → 계획 → 할 일 목록으로 쪼개기.","/speckit-specify 할 일 앱: 목록·추가·완료 화면 3개, 기기에 저장, 마감 알림","#ff7a45"],
 ["확인하기","gstack","gstack","실제 브라우저로 띄워 확인하고 리뷰.","/review","#ff5c8a"]];
-const TERMS=[
-{t:"앱 하단 탭바(GNB) 용어 6",p:3,cols:["용어","하는 일","게시물 수치"],rows:[["Sliding indicator","선택 표시가 탭 사이를 미끄러지듯 이동","300~400ms, 살짝 튀는 스프링"],["Glow accent","선택한 탭 뒤에 은은한 빛","블러 20~32px, 투명도 20~30%"],["Icon morph","선 아이콘이 채워진 아이콘으로","확대 1.05~1.15배, 200ms"],["Label reveal","선택한 탭만 이름이 펼쳐짐","너비 전환 250~350ms"],["Press feedback","누르는 순간 살짝 작아졌다 복귀","0.95배, 복귀 150~200ms"],["Safe area padding","탭바를 홈 바 위로 띄움","하단 여백 12px 추가"]],ask:r=>`하단 탭바에 ${r[0]}를 넣어 줘. ${r[1]}. (${r[2]})`},
-{t:"대시보드 그래프 용어 7",p:4,cols:["용어","하는 일","예시 요청 요지"],rows:[["Crosshair","마우스를 따라 기준선, 날짜와 값을 정확히","라인 차트에 크로스헤어와 값 라벨"],["Tooltip","막대에 올리면 상세 수치","툴팁에 전일 대비 증감"],["Legend toggle","범례를 누르면 선이 켜고 꺼짐","범례 클릭으로 토글"],["Brush & zoom","구간을 드래그하면 그 구간만 확대","미니 차트로 구간 확대"],["Drill-down","막대를 누르면 상세 차트로","월별 막대에서 일별로"],["Delta indicator","숫자 옆 오르내림 화살표, 비교 기간 필수","KPI 카드에 델타와 비교 기간"],["Sparkline","KPI 숫자 아래 축 없는 작은 추세선","최근 7일 스파크라인"]],ask:r=>`대시보드에 ${r[0]}를 넣어 줘: ${r[2]}.`},
-{t:"모션 용어 5",p:7,cols:["용어","하는 일","예시 장면"],rows:[["Morph","버튼이 그대로 로딩 스피너로 변함","결제 버튼"],["Rolling numbers","바뀌는 숫자가 슬롯머신처럼 굴러감","가격 변경"],["Staggering","목록이 차례로 하나씩 등장","상품 목록"],["Anticipation","움직이기 전 살짝 움츠리는 예비 동작","보내기 버튼"],["Shared element transition","목록 사진이 상세 화면까지 그대로 커짐","사진 목록"]],ask:r=>`${r[2]}에 ${r[0]} 모션을 넣어 줘. ${r[1]}.`}];
-const MOTION=[["불러오는 중",["스피너","스켈레톤","시머","펄스","당겨서 새로고침","무한 스크롤"]],["상태 알림",["타이핑 인디케이터","점 로딩","페이지 인디케이터","알림 배지","닷","라이브 배지"]],["진행 표시",["진행 바","무한 진행","단계 표시","원형 진행","스크롤 진행 바","버튼 로딩"]],["결과 피드백",["체크 그리기","체크박스","컨페티","토스트","스낵바","흔들기"]],["반응",["좋아요 버튼","더블 탭 좋아요","북마크","별점","숫자 롤링","찜 버튼"]],["선택 컨트롤",["스위치","세그먼트","라디오","칩","탭 인디케이터","스테퍼"]]];
-const CORE=[["모달 대화상자","Modal Dialog","결정이나 짧은 입력을 받는 동안 뒤 화면을 막는 창"],["바텀 시트","Bottom Sheet","아래에서 올라와 몇 가지 선택지를 보여 주는 패널"],["드롭다운 메뉴","Dropdown Menu","버튼을 누르면 펼쳐지는 동작 목록"],["아코디언","Accordion","제목을 누르면 내용이 펼쳐지고 접히는 목록"],["빈 화면","Empty State","보여 줄 내용이 없을 때 이유와 다음 행동을 알려 주는 화면"],["커맨드 팔레트","Command Palette","단축키로 열어 검색해서 명령을 실행하는 창"]];
+let TERMS=[],MOTION=[],CORE=[],LAYOUT=[],TRANS=[],TEXTFX=[],SAFETY=[],DIAG=[],DEMO_SLUGS=new Set();
+const applyTerms=tj=>{
+ const M=tj.meta,X=tj.terms,of=g=>X.filter(x=>x.group===g);
+ CATS=M.cats.map(c=>[c.id,c.l,c.c||"#8e8e93"]);CAT=Object.fromEntries(CATS.map(c=>[c[0],{l:c[1],c:c[2]}]));
+ KINDS=M.kinds;TIERS=M.tiers;LAYERS=M.layers.map(l=>[l.id,l.l,l.d,l.c||"#8e8e93"]);
+ ATLAS={};for(const x of X)if(x.atlas){ATLAS[x.key]=x.atlas;if(x.en)ATLAS[x.en]=x.atlas;}
+ DEMO_SLUGS=new Set(Object.values(ATLAS));
+ const G=M.groups||[],gv=v=>G.filter(g=>g.view===v);
+ TERMS=gv("table").map(g=>({t:g.group,p:g.post,cols:g.cols,rows:of(g.group).map(x=>[x.name,x.meaning,x.detail||"",x.prompt])}));
+ const fx=n=>of(n).map(x=>[x.en,x.ko,x.meaning,x.key!==x.en?x.key:"",x.prompt]);
+ LAYOUT=fx("화면 배치");TRANS=fx("화면 전환");TEXTFX=fx("글자 등장");
+ CORE=of("자주 쓰는 화면").map(x=>[x.ko,x.en,x.meaning,x.prompt]);
+ MOTION=gv("motion").map(g=>[g.sub,of(g.group).map(x=>[x.name,x.prompt])]);
+ DIAG=of("정리 그림").map(x=>[x.name,x.meaning,x.prompt]);
+ SAFETY=of("개발 안전 용어").map(x=>[x.ko,x.en,x.meaning,x.prompt,x.tools||[]]);
+};
 
 /* glossary added from posts 25, 28, 29, 19. [key(en), ko, what it does, demo key] */
-const LAYOUT=[["Hero section","히어로","첫 화면 맨 위에 큰 제목·한 줄 설명·버튼을 크게"],["Bento grid","벤토 그리드","크기가 다른 칸을 도시락처럼 맞춰 채우기"],["Split screen","스플릿","화면을 좌우 반으로 나눠 한쪽은 이미지, 한쪽은 글"],["Card grid","카드 그리드","같은 모양 카드를 격자로 반복"],["Sidebar layout","사이드바 레이아웃","왼쪽 세로 메뉴와 오른쪽 본문"],["Magazine layout","매거진","큰 제목·큰 이미지와 여러 단 글을 잡지처럼"],["Dashboard","대시보드","숫자 카드와 차트를 읽는 순서대로"],["Z-pattern","Z 패턴","시선이 왼쪽 위→오른쪽 위→왼쪽 아래→오른쪽 아래로 흐르게"],["Full bleed","풀블리드","이미지나 배경을 화면 끝까지 꽉 채우기"]];
-const TRANS=[["Push","푸시","새 화면이 옆에서 밀고 들어와요"],["Modal present","모달 등장","아래에서 올라와 지금 화면을 덮어요"],["Fade through","페이드 스루","앞 화면이 사라진 뒤 새 화면이 나타나요"],["Shared element","공유 요소","누른 사진이 다음 화면까지 이어지며 커져요","Shared element transition"],["Card expand","카드 확장","카드가 그대로 커져서 화면이 돼요"],["Zoom","줌","아이콘 자리에서 화면이 커져 나와요"],["Stagger in","순차 등장","요소가 짧은 간격으로 하나씩 나타나요","Staggering"],["Tab switch","탭 전환","아래 탭을 누르면 화면이 옆으로 바뀌어요"],["Sheet expand","시트 확장","아래 시트를 끌어올리면 전체 화면이 돼요"]];
-const TEXTFX=[["Typewriter","타이핑","한 글자씩 쳐져요"],["Count up","카운트 업","숫자가 쭉 올라가다 멈춰요"],["Highlight","하이라이트","핵심 구절에 형광펜이 칠해져요"],["Scramble","스크램블","섞여 있던 글자가 맞춰져요"],["Blur in","블러 인","흐릿하던 글자가 뚜렷해져요"]];
 /* vibe-coding safety terms (post 19). [ko, en, meaning, check prompt, related tool ids] */
-const SAFETY=[
-["컨텍스트 열화","Context rot","대화가 길어질수록 에이전트가 앞에서 정한 규칙을 흐리게 기억하는 현상","지금까지 정한 규칙과 결정을 짧게 정리해 줘. 새 세션에서 이 정리로 이어 갈게.",["planningfiles","claudemem"]],
-["하네스","Harness","에이전트를 감싸서 쓸 수 있는 도구·규칙·권한·실행 환경을 정해 주는 틀","이 프로젝트에서 네가 쓸 수 있는 도구와 권한, 따르는 규칙 파일을 목록으로 보여 줘.",["superpowers","ecc"]],
-["휴먼 인 더 루프","Human-in-the-loop","결제·삭제·배포처럼 되돌리기 어려운 단계 앞에서 사람이 확인하고 승인하는 구조","배포·삭제·결제처럼 되돌리기 어려운 작업은 실행 전에 나한테 먼저 물어봐.",[]],
-["가드레일","Guardrails","에이전트가 넘으면 안 되는 선을 규칙·권한·자동 검사로 막아 두는 것","이 저장소에 에이전트가 하면 안 되는 일을 규칙 파일로 정리해 줘.",["securityguidance"]],
-["API 키 노출","API key exposure","비밀키가 코드·깃 기록·프런트엔드에 들어가 남이 볼 수 있게 되는 것","코드, 깃 기록, 프런트엔드 번들에 API 키나 비밀번호가 들어 있는지 점검해 줘.",["infisical","securityguidance"]],
-["환경 변수","Environment variables","비밀키와 설정을 코드 밖(.env 등)에 두고 불러 쓰는 방식. .env는 깃에 올리지 않아요","비밀키를 전부 환경 변수로 옮기고, .env가 .gitignore에 들어 있는지 확인해 줘.",["infisical"]],
-["입력 검증","Input validation","사용자가 넣은 값을 서버에서 형식·길이·종류로 확인해 거르는 것","사용자 입력을 받는 곳마다 서버에서 검증하는지 점검하고 빠진 곳을 고쳐 줘.",["trailofbits"]],
-["인가","Authorization","로그인한 사람이 이 데이터에 접근해도 되는지 확인하는 것. 누구인지 확인하는 인증과 달라요","API마다 다른 사람의 데이터에 접근할 수 없게 권한 확인을 하는지 점검해 줘.",["cfsecurity","trailofbits"]],
-["속도 제한","Rate limiting","짧은 시간에 너무 많은 요청이 오면 막아서 남용과 비용 폭탄을 막는 것","로그인·결제·AI 호출 API에 속도 제한이 있는지 보고 없으면 추가해 줘.",[]],
-["최소 권한","Least privilege","사람·에이전트·키에 꼭 필요한 권한만 주는 원칙","이 프로젝트의 API 키와 서비스 계정이 필요 이상 권한을 갖고 있지 않은지 점검해 줘.",["securityguidance"]],
-["테스트 코드","Test code","기능이 기대대로 동작하는지 자동으로 확인하는 코드","이번에 만든 기능에 테스트 코드를 붙이고, 실패하는 경우도 하나 넣어 줘.",["superpowers"]],
-["회귀","Regression","새로 고친 뒤 원래 되던 기능이 다시 깨지는 것. 테스트로 잡아요","이번 변경 전후로 전체 테스트를 돌려서 깨진 기능이 없는지 확인해 줘.",["codereview"]]];
 
-const DIAG=[["플로차트","일의 순서와 갈림길"],["마인드맵","한 주제에서 생각을 가지처럼"],["스윔레인","사람·팀별로 칸을 나눈 흐름"],["간트 차트","일정과 기간"],["2×2 매트릭스","두 기준으로 네 칸 분류"],["피시본","문제의 원인 찾기"],["트리맵","전체 중 각 부분의 크기"],["생키 다이어그램","양이 어디서 어디로 흐르는지"]];
 
 
 const $=s=>document.querySelector(s);
@@ -257,15 +225,15 @@ const atl=k=>{const u=atlasUrl(k);return u?`<a href="${u}" target="_blank" rel="
 const renderTerms=()=>{
  const D=window.DEMOS||{};
  const demo=(k,sm)=>`<div class="dm${sm?" sm":""}" aria-hidden="true">${D[k]||""}</div>`;
- const fxGrid=(rows,ask)=>`<div class="tgrid">${rows.map(([en,ko,w,dk])=>`<div class="tc">${demo(dk||en)}<h4>${esc(ko)} <span class="en">${esc(en)}</span></h4><p>${esc(w)}</p><div class="acts">${cpBtn(ask(en,ko,w),"",'요청 문장 복사')}${atl(en)}</div></div>`).join("")}</div>`;
+ const fxGrid=rows=>`<div class="tgrid">${rows.map(([en,ko,w,dk,pr])=>`<div class="tc">${demo(dk||en)}<h4>${esc(ko)} <span class="en">${esc(en)}</span></h4><p>${esc(w)}</p><div class="acts">${cpBtn(pr,"",'요청 문장 복사')}${atl(en)}</div></div>`).join("")}</div>`;
  const src=n=>{const p=POSTS[n-1]||{};return `<a href="${esc(safeUrl(p.u))}" target="_blank" rel="noopener">게시물 ${n}</a> · ${esc(p.a||"")}`;};
- const groups=[...TERMS.map((g,gi)=>({id:"tg"+gi,t:g.t.replace(/ \d+$/,""),html:`<p class="src">${src(g.p)}</p><div class="tgrid">${g.rows.map(r=>`<div class="tc">${demo(r[0])}<h4>${esc(r[0])}</h4><p>${esc(r[1])}</p><span class="num">${esc(g.cols[2])}: ${esc(r[2])}</span><div class="acts">${cpBtn(g.ask(r),"",'요청 문장 복사')}${atl(r[0])}</div></div>`).join("")}</div>`})),
-  {id:"tgl",t:"화면 배치",html:`<p class="src">${src(25)}. "깔끔하게 배치해 줘" 대신 배치 이름으로 말하면 매번 같은 화면이 나와요. 게시물 예시: "맨 위는 히어로로 크게, 아래는 카드 그리드 3열로 만들어 줘"</p>${fxGrid(LAYOUT,(en,ko,w)=>`이 페이지 배치를 ${ko}(${en}) 방식으로 잡아 줘. ${w}.`)}`},
-  {id:"tgt",t:"화면 전환",html:`<p class="src">${src(29)}. 영상에서 이름만 나온 항목의 설명은 UI Pattern Atlas 기준으로 제가 보탰어요.</p>${fxGrid(TRANS,(en,ko,w)=>`이 화면으로 넘어갈 때 ${ko}(${en}) 전환을 써 줘. ${w}.`)}`},
-  {id:"tgx",t:"글자 등장",html:`<p class="src">${src(28)}. 게시물은 9가지인데 영상에서 이름을 읽은 5가지만 옮겼어요. 나머지는 패턴 사전 전체에서 "글자"로 찾아보세요.</p>${fxGrid(TEXTFX,(en,ko,w)=>`이 제목이 나타날 때 ${ko}(${en}) 효과를 넣어 줘. ${w}.`)}`},
-  {id:"tgc",t:"자주 쓰는 화면",html:`<p class="src">팀에서 자주 쓰는 화면 패턴이에요. 이름과 설명은 UI Pattern Atlas 기준이에요.</p><div class="tgrid">${CORE.map(([k,en,dsc])=>`<div class="tc">${demo(k)}<h4>${esc(k)} <span style="color:var(--label3);font-weight:500;font-size:14px">${esc(en)}</span></h4><p>${esc(dsc)}</p><div class="acts">${cpBtn(`이 화면에 ${k}(${en})${ro(en)} 넣어 줘.`.replace(/\)(로|으로) /,")를 "),"","요청 문장 복사")}${atl(k)}</div></div>`).join("")}</div>`},
-  {id:"tg3",t:"앱 속 모션",html:`<p class="src">${src(18)}. 예시를 누르면 요청 문장이 복사돼요.</p>${MOTION.map(([g,ns])=>`<p class="msub">${g}</p><div class="mgrid">${ns.map(n=>{CP.push(`이 화면에 ${n} 모션을 넣어 줘.`);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n,true)}</button><b>${esc(n)}</b>${atl(n).replace("Atlas에서 보기","Atlas").replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`).join("")}`},
-  {id:"tg4",t:"정리 그림",html:`<p class="src">${src(15)}. "정리해 줘" 대신 그림 이름으로 시키라는 내용이에요. 게시물 예시: "이 회의 내용 스윔레인으로 그려 줘"</p><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))">${DIAG.map(([n,w])=>{CP.push(`이 내용을 ${n}${ro(n)} 그려 줘.`);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n)}</button><b>${esc(n)}</b><small>${esc(w)}</small>${atl(n).replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`},
+ const groups=[...TERMS.map((g,gi)=>({id:"tg"+gi,t:g.t,html:`<p class="src">${src(g.p)}</p><div class="tgrid">${g.rows.map(r=>`<div class="tc">${demo(r[0])}<h4>${esc(r[0])}</h4><p>${esc(r[1])}</p><span class="num">${esc(g.cols[2])}: ${esc(r[2])}</span><div class="acts">${cpBtn(r[3],"",'요청 문장 복사')}${atl(r[0])}</div></div>`).join("")}</div>`})),
+  {id:"tgl",t:"화면 배치",html:`<p class="src">${src(25)}. "깔끔하게 배치해 줘" 대신 배치 이름으로 말하면 매번 같은 화면이 나와요. 게시물 예시: "맨 위는 히어로로 크게, 아래는 카드 그리드 3열로 만들어 줘"</p>${fxGrid(LAYOUT)}`},
+  {id:"tgt",t:"화면 전환",html:`<p class="src">${src(29)}. 영상에서 이름만 나온 항목의 설명은 UI Pattern Atlas 기준으로 제가 보탰어요.</p>${fxGrid(TRANS)}`},
+  {id:"tgx",t:"글자 등장",html:`<p class="src">${src(28)}. 게시물은 9가지인데 영상에서 이름을 읽은 5가지만 옮겼어요. 나머지는 패턴 사전 전체에서 "글자"로 찾아보세요.</p>${fxGrid(TEXTFX)}`},
+  {id:"tgc",t:"자주 쓰는 화면",html:`<p class="src">팀에서 자주 쓰는 화면 패턴이에요. 이름과 설명은 UI Pattern Atlas 기준이에요.</p><div class="tgrid">${CORE.map(([k,en,dsc,pr])=>`<div class="tc">${demo(k)}<h4>${esc(k)} <span style="color:var(--label3);font-weight:500;font-size:14px">${esc(en)}</span></h4><p>${esc(dsc)}</p><div class="acts">${cpBtn(pr,"","요청 문장 복사")}${atl(k)}</div></div>`).join("")}</div>`},
+  {id:"tg3",t:"앱 속 모션",html:`<p class="src">${src(18)}. 예시를 누르면 요청 문장이 복사돼요.</p>${MOTION.map(([g,ns])=>`<p class="msub">${g}</p><div class="mgrid">${ns.map(([n,pr])=>{CP.push(pr);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n,true)}</button><b>${esc(n)}</b>${atl(n).replace("Atlas에서 보기","Atlas").replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`).join("")}`},
+  {id:"tg4",t:"정리 그림",html:`<p class="src">${src(15)}. "정리해 줘" 대신 그림 이름으로 시키라는 내용이에요. 게시물 예시: "이 회의 내용 스윔레인으로 그려 줘"</p><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))">${DIAG.map(([n,w,pr])=>{CP.push(pr);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n)}</button><b>${esc(n)}</b><small>${esc(w)}</small>${atl(n).replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`},
   {id:"tgs",t:"개발 안전 용어",html:`<p class="src">${src(19)}. AI가 만든 코드는 "돌아간다"에서 끝내지 말고 키 노출·권한·입력 검증부터 확인하라는 내용이에요. 뜻과 점검 요청 문장은 제가 썼어요.</p><ol class="sfl">${SAFETY.map(([ko,en,m,ask,rel],i)=>`<li><div class="h"><b>${esc(ko)}</b><span>${esc(en)}</span></div><p>${esc(m)}</p><div class="acts">${cpBtn(ask,"",'점검 요청 복사')}${rel.filter(id=>BY[id]).map(id=>`<a href="#t-${esc(id)}" data-tool="${esc(id)}">${esc(BY[id].n)}</a>`).join("")}</div></li>`).join("")}</ol>`},
   {id:"tgall",t:"패턴 사전 전체",html:`<p class="src">UI Pattern Atlas(MIT)의 등록 패턴 전체를 이름·한 줄 설명·분류·원본 코드 경로로 옮겨 왔어요. 사이트가 닫혀도 프로젝트 폴더의 백업(backups/ui-pattern-atlas)에서 코드를 찾을 수 있어요.</p>
    <div class="afil"><label for="aq" class="sr">패턴 검색</label><input id="aq" type="search" placeholder="패턴 검색: 확인 창, 토글, toast" autocomplete="off"><label for="acat" class="sr">분류</label><select id="acat" class="fsel"></select><div class="segc" id="akind" role="group" aria-label="종류"><span class="thumb"></span><button type="button" data-k="all" aria-pressed="true">전체</button><button type="button" data-k="pattern" aria-pressed="false">UI 패턴</button><button type="button" data-k="concept" aria-pressed="false">UX 개념</button></div><span class="count" id="acount"></span></div>
@@ -277,7 +245,6 @@ const renderTerms=()=>{
 };
 /* full Atlas catalog list */
 let AT=null,aState={q:"",cat:"all",k:"all",n:60};
-const DEMO_SLUGS=new Set(Object.values(ATLAS));
 const atlasHref=it=>"https://ui-pattern-atlas.pages.dev/"+(it.kind==="concept"?"concepts/":"patterns/")+it.slug;
 const loadAtlas=()=>{if(AT)return;AT={items:[],cats:[]};fetch("atlas.json").then(r=>r.json()).then(d=>{AT=d;window.__ATLAS=d;const cm=Object.fromEntries(d.cats.map(c=>[c.id,c.ko]));AT.cm=cm;
  $("#acat").innerHTML='<option value="all">모든 분류</option>'+d.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.ko)} (${d.items.filter(i=>i.cat===c.id).length})</option>`).join("");
@@ -371,7 +338,8 @@ addEventListener("hashchange",()=>setTimeout(()=>["#cats","#tnav","#roleSeg"].fo
 
 addEventListener("claude:export",e=>e.detail.setRows("#list",T.map(t=>({"이름":t.n,"등급":TIERS[t.tier],"분류":t.cats.map(c=>CAT[c]?.l).join(", "),"형태":KINDS[t.k]||t.k,"하는 일":t.d,"이럴 때":t.w,"주의":t.c,"지원 에이전트":t.ag.join(", "),"설치":t.i.map(x=>x.l+": "+x.c).join("\n"),"사용":t.us.map(x=>x.l+": "+x.c).join("\n"),"공식 출처":t.u,"게시물":t.p.join(", ")}))));
 
-fetch("data.json").then(r=>r.json()).then(d=>{
+Promise.all(["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();}))).then(([d,tj])=>{
+ applyTerms(tj);
  UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=d.excluded||[];G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
  roll($("#s-n"),T.length);roll($("#s-p"),T.filter(t=>t.tier==="pick").length);roll($("#s-a"),AGS.filter(a=>T.some(t=>t.ag.includes(a))).length);roll($("#s-at"),d.atlasCount||630);
  renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();
