@@ -14,13 +14,13 @@ const STEPS=[
 ["지도 그리기","archify","archify","사용자·화면·저장·알림 덩어리로 구조도.","Use Archify to diagram this to-do app: users, screens, storage and notifications.","#e0a000"],
 ["나눠 만들기","Spec Kit","speckit","설계서 → 계획 → 할 일 목록으로 쪼개기.","/speckit-specify 할 일 앱: 목록·추가·완료 화면 3개, 기기에 저장, 마감 알림","#ff7a45"],
 ["확인하기","gstack","gstack","실제 브라우저로 띄워 확인하고 리뷰.","/review","#ff5c8a"]];
-let TERMS=[],MOTION=[],CORE=[],LAYOUT=[],TRANS=[],TEXTFX=[],SAFETY=[],DIAG=[],DEMO_SLUGS=new Set();
+let TJ={meta:{},terms:[]},LISTS=[],TERMS=[],MOTION=[],CORE=[],LAYOUT=[],TRANS=[],TEXTFX=[],SAFETY=[],DIAG=[],DEMO_SLUGS=new Set();
 const applyTerms=tj=>{
  const M=tj.meta,X=tj.terms,of=g=>X.filter(x=>x.group===g);
  CATS=M.cats.map(c=>[c.id,c.l,c.c||"#8e8e93"]);CAT=Object.fromEntries(CATS.map(c=>[c[0],{l:c[1],c:c[2]}]));
  KINDS=M.kinds;TIERS=M.tiers;LAYERS=M.layers.map(l=>[l.id,l.l,l.d,l.c||"#8e8e93"]);
  ATLAS={};for(const x of X)if(x.atlas){ATLAS[x.key]=x.atlas;if(x.en)ATLAS[x.en]=x.atlas;}
- DEMO_SLUGS=new Set(Object.values(ATLAS));
+ const LG=new Set((M.groups||[]).filter(g=>g.view==="list").map(g=>g.group));DEMO_SLUGS=new Set(X.filter(x=>x.atlas&&!LG.has(x.group)).map(x=>x.atlas));
  const G=M.groups||[],gv=v=>G.filter(g=>g.view===v);
  TERMS=gv("table").map(g=>({t:g.group,p:g.post,cols:g.cols,rows:of(g.group).map(x=>[x.name,x.meaning,x.detail||"",x.prompt])}));
  const fx=n=>of(n).map(x=>[x.en,x.ko,x.meaning,x.key!==x.en?x.key:"",x.prompt]);
@@ -29,6 +29,7 @@ const applyTerms=tj=>{
  MOTION=gv("motion").map(g=>[g.sub,of(g.group).map(x=>[x.name,x.prompt])]);
  DIAG=of("정리 그림").map(x=>[x.name,x.meaning,x.prompt]);
  SAFETY=of("개발 안전 용어").map(x=>[x.ko,x.en,x.meaning,x.prompt,x.tools||[]]);
+ TJ=tj;LISTS=gv("list").map(g=>({...g,items:of(g.group)}));
 };
 
 /* glossary added from posts 25, 28, 29, 19. [key(en), ko, what it does, demo key] */
@@ -163,7 +164,7 @@ const renderLanding=()=>{
  const D=window.DEMOS||{};
  const live=k=>`<div class="dm sm" aria-hidden="true">${D[k]||""}</div>`;
  const tools=T.filter(t=>!t.cats.includes("apps")),apps=T.filter(t=>t.cats.includes("apps"));
- const nTerms=TERMS.reduce((a,g)=>a+g.rows.length,0)+LAYOUT.length+TRANS.length+TEXTFX.length+MOTION.reduce((a,g)=>a+g[1].length,0)+CORE.length+DIAG.length+SAFETY.length;
+ const nTerms=TJ.terms.length;
  const cc=c=>T.filter(t=>t.cats.includes(c)).length;
  const rows=[
   ["#all","에이전트 도구","Claude Code, Codex, Gemini CLI, Cursor에 붙이는 스킬·플러그인·MCP. 분류를 누르면 바로 그 목록으로 가요.",tools.length,"#007aff",`<div class="ixcats">${CATS.filter(c=>c[0]!=="apps").map(([k,l,c])=>`<a href="#${k}" style="--c:${c}"><i></i>${esc(l)}<small>${cc(k)}</small></a>`).join("")}</div>`],
@@ -236,6 +237,7 @@ const renderTerms=()=>{
   {id:"tg3",t:"앱 속 모션",html:`<p class="src">${src(18)}. 예시를 누르면 요청 문장이 복사돼요.</p>${MOTION.map(([g,ns])=>`<p class="msub">${g}</p><div class="mgrid">${ns.map(([n,pr])=>{CP.push(pr);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n,true)}</button><b>${esc(n)}</b>${atl(n).replace("Atlas에서 보기","Atlas").replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`).join("")}`},
   {id:"tg4",t:"정리 그림",html:`<p class="src">${src(15)}. "정리해 줘" 대신 그림 이름으로 시키라는 내용이에요. 게시물 예시: "이 회의 내용 스윔레인으로 그려 줘"</p><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))">${DIAG.map(([n,w,pr])=>{CP.push(pr);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n)}</button><b>${esc(n)}</b><small>${esc(w)}</small>${atl(n).replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`},
   {id:"tgs",t:"개발 안전 용어",html:`<p class="src">${src(19)}. AI가 만든 코드는 "돌아간다"에서 끝내지 말고 키 노출·권한·입력 검증부터 확인하라는 내용이에요. 뜻과 점검 요청 문장은 제가 썼어요.</p><ol class="sfl">${SAFETY.map(([ko,en,m,ask,rel],i)=>`<li><div class="h"><b>${esc(ko)}</b><span>${esc(en)}</span></div><p>${esc(m)}</p><div class="acts">${cpBtn(ask,"",'점검 요청 복사')}${rel.filter(id=>BY[id]).map(id=>`<a href="#t-${esc(id)}" data-tool="${esc(id)}">${esc(BY[id].n)}</a>`).join("")}</div></li>`).join("")}</ol>`},
+  ...LISTS.map((g,gi)=>({id:"tq"+gi,t:g.group,html:`<p class="src">${g.post?src(g.post)+". ":""}${esc(g.note||"")}</p><ol class="sfl">${g.items.map(x=>`<li><div class="h"><b>${esc(x.ko||x.name)}</b><span>${esc(x.en||"")}</span></div><p>${esc(x.meaning)}</p><div class="acts">${cpBtn(x.prompt,"",'요청 문장 복사')}${x.atlas?atl(x.key):""}${(x.tools||[]).filter(id=>BY[id]).map(id=>`<a href="#t-${esc(id)}" data-tool="${esc(id)}">${esc(BY[id].n)}</a>`).join("")}</div></li>`).join("")}</ol>`})),
   {id:"tgall",t:"패턴 사전 전체",html:`<p class="src">UI Pattern Atlas(MIT)의 등록 패턴 전체를 이름·한 줄 설명·분류·원본 코드 경로로 옮겨 왔어요. 사이트가 닫혀도 프로젝트 폴더의 백업(backups/ui-pattern-atlas)에서 코드를 찾을 수 있어요.</p>
    <div class="afil"><label for="aq" class="sr">패턴 검색</label><input id="aq" type="search" placeholder="패턴 검색: 확인 창, 토글, toast" autocomplete="off"><label for="acat" class="sr">분류</label><select id="acat" class="fsel"></select><div class="segc" id="akind" role="group" aria-label="종류"><span class="thumb"></span><button type="button" data-k="all" aria-pressed="true">전체</button><button type="button" data-k="pattern" aria-pressed="false">UI 패턴</button><button type="button" data-k="concept" aria-pressed="false">UX 개념</button></div><span class="count" id="acount"></span></div>
    <div class="group" id="alist"><p class="empty">패턴 사전을 불러오는 중이에요…</p></div><div style="text-align:center;margin-top:14px"><button type="button" class="rcp" id="amore" hidden>더 보기</button></div>`}];
@@ -431,16 +433,27 @@ render();detect();
  db.collection("inbox").orderBy("added","desc").limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);loaded=true;items=s.docs.map(x=>({id:x.id,...x.data()}));render();detect();},
   e=>{clearTimeout(timer);loaded=true;msg.textContent="대기 목록을 불러오지 못했어요.";render();});
  render();detect();}).catch(()=>{render();});
-/* hand the queue to the viewer's own Claude (they confirm in their chat) */
-(window.claude?.use?.("room")||Promise.resolve(null)).then(async room=>{
- const can=await room?.canSendToClaudeSession?.().catch(()=>"off");
- sendB.hidden=can!=="available";
- const deliver="userActivation" in MessageEvent.prototype?"send":"stage";
- sendB.onclick=()=>{sendMsg.textContent="";const n=items.filter(i=>i.status!=="done").length;
-  room.sendToClaudeSession({request:"게시물 링크 대기 목록 처리",pending:n},{deliver})
-   .then(()=>{sendMsg.textContent="채널을 확인해 주세요.";})
-   .catch(()=>{sendMsg.textContent="Claude에게 전해지지 않았을 수 있어요. 채팅에서 말해 주세요.";});};
-}).catch(()=>{});
+/* hand the queue to the viewer's own Claude: the click stages or sends it, the viewer decides */
+let room=null,can="off";
+const OK=["available","available_if_summoned","available_if_opened"];
+const recheck=()=>{if(!room)return;room.canSendToClaudeSession().then(v=>{can=v;},()=>{can="off";});};
+(window.claude?.use?.("room")||Promise.resolve(null)).then(r=>{room=r;recheck();},()=>{});
+fab.addEventListener("click",recheck);
+sendB.hidden=false;
+sendB.onclick=()=>{
+ const pend=items.filter(i=>i.status!=="done");
+ if(!pend.length){sendMsg.textContent="대기 중인 링크가 없어요.";return;}
+ if(!room||!OK.includes(can)){sendMsg.textContent="이 화면에서는 Claude에게 바로 보낼 수 없어요. 채팅에서 \"게시물 링크 처리해 줘\"라고 말해 주세요.";recheck();return;}
+ const data={label:`게시물 링크 ${pend.length}개 처리 요청`,request:"팀 AI 툴킷 대기 목록의 게시물 링크를 확인해서 툴킷에 반영해 줘",pending:pend.length,links:pend.slice(0,40).map(i=>i.url)};
+ const deliver=can==="available_if_summoned"?"send":"stage";
+ sendB.disabled=true;sendMsg.textContent="보내는 중이에요…";
+ room.sendToClaudeSession(data,{deliver,attachPresence:false,onStatus:st=>{
+   if(st.state==="sent")sendMsg.textContent="Claude에게 전했어요. 채팅에서 진행 상황을 볼 수 있어요.";
+   else if(st.state==="failed")sendMsg.textContent="Claude에게 전해지지 않았어요. 채팅에서 \"게시물 링크 처리해 줘\"라고 말해 주세요.";}})
+  .then(r=>{if(deliver==="stage")sendMsg.textContent="채팅 입력창에 요청을 넣어 뒀어요. 보내기를 누르면 처리를 시작해요.";else if(r?.to==="pane")sendMsg.textContent="채팅 창에서 보내기를 누르면 처리를 시작해요.";})
+  .catch(e=>{sendMsg.textContent=e?.code==="rate_limited"?"잠시 뒤에 다시 눌러 주세요.":"Claude에게 전해지지 않았어요. 채팅에서 \"게시물 링크 처리해 줘\"라고 말해 주세요.";recheck();})
+  .finally(()=>{sendB.disabled=false;});
+};
 }
 
 /* ===== in-page preview of any UI Pattern Atlas pattern, built from the backed-up source (pv/) ===== */

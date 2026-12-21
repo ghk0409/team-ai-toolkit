@@ -63,7 +63,7 @@ python3 -m http.server 8000
 ### terms.json: 분류와 용어 사전
 
 - `meta.cats`, `meta.kinds`, `meta.tiers`, `meta.layers`: 도구 분류(이름·색), 형태, 등급, 스택 층. 새 분류를 만들 땐 여기에 먼저 넣어요.
-- `meta.groups`: 용어 사전의 묶음과 순서. `view`가 보여 주는 방식을 정해요 (`table` 표, `fx` 배치·전환·글자, `core` 자주 쓰는 화면, `motion` 앱 속 모션, `diag` 정리 그림, `safety` 개발 안전 용어).
+- `meta.groups`: 용어 사전의 묶음과 순서. `view`가 보여 주는 방식을 정해요 (`table` 표, `fx` 배치·전환·글자, `core` 자주 쓰는 화면, `motion` 앱 속 모션, `diag` 정리 그림, `safety` 개발 안전 용어, `list` 예시 없이 뜻·요청 문장만 보여 주는 목록). 새 묶음은 `view: "list"`와 `post`(출처 게시물 번호), `note`(묶음 설명)로 넣으면 페이지가 알아서 그려요.
 - `terms[]`: 용어 하나에 한 줄.
   - 공통: `key`(움직이는 예시와 이어지는 이름), `name`, `group`(위 묶음 이름과 같게), `meaning`, `prompt`(복사되는 요청 문장), `post`(출처 게시물 주소), `atlas`(UI Pattern Atlas 패턴 이름, 없으면 빈 값)
   - 묶음에 따라: `extra`·`detail`(표의 세 번째 칸), `en`·`ko`(영어·한국어 이름), `tools`(관련 도구 `id`)

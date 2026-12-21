@@ -29,6 +29,7 @@ pre,.scroll{overflow-x:auto}
 .px{padding-left:max(20px,4vw,env(safe-area-inset-left,0px));padding-right:max(20px,4vw,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 .sr{position:absolute;left:-9999px}
+[hidden]{display:none!important}
 .view[hidden]{display:none!important}
 
 /* nav bar: glass (control layer) */
