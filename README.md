@@ -54,7 +54,7 @@ python3 -m http.server 8000
 새 도구는 기존 항목을 복사해서 고치면 돼요.
 
 - `posts[]`: 출처 게시물 (`n` 번호, `u` 주소, `t` 제목, `f` 형식)
-- `tools[]`: 도구 (`id`, `n` 이름, `u` 공식 주소, `k` 형태, `cats` 분류, `p` 출처 게시물 번호, `tier` 등급 `pick`/`use`/`watch`, `ag` 지원 에이전트, `i` 설치 명령, `us` 사용 예, `w` 고를 때, `c` 주의할 점, `alt` 대안)
+- `tools[]`: 도구 (`id`, `n` 이름, `d` 한 줄 설명, `u` 공식 주소, `k` 형태, `cats` 분류, `layer` 스택 층, `p` 출처 게시물 번호, `tier` 등급 `pick`/`use`/`watch`, `ag` 지원 에이전트, `i` 설치 명령, `us` 사용 예, `w` 고를 때, `c` 주의할 점, `alt` 대안). `k`·`cats`·`layer`·`tier` 값은 `terms.json`의 `meta`에 있는 이름을 써요.
 - `excluded[]`: 뺀 항목과 이유
 - `newFrom`: 홈의 "최근 추가"에 보일 게시물 시작 번호
 
