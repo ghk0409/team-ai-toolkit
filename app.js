@@ -339,7 +339,8 @@ const renderMcp=()=>{
 };
 
 /* views (hash routing) */
-const VIEWS=["home","stack","compare","terms","mcp","posts"];
+/* every <div class="view" id="v-…"> except the tools list is a screen reached by its own hash */
+const VIEWS=[...document.querySelectorAll(".view[id^='v-']")].map(el=>el.id.slice(2)).filter(v=>v!=="tools");
 let view="home",UPD="",NEWFROM=1,G0=null;
 const showView=v=>{
  const changed=v!==view;view=v;
