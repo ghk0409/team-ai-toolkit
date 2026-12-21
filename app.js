@@ -171,6 +171,7 @@ const renderLanding=()=>{
   ["#terms","용어 사전","\"깔끔하게\" 대신 정확한 이름으로 시키기. 화면 배치·전환·모션·개발 안전 용어와 UI 패턴 "+((G0&&G0.atlasCount)||630)+"개.",nTerms,"#ff2d55",`<div class="ixdemo">${live("Sliding indicator")}${live("Typewriter")}${live("Push")}</div>`],
   ["#stack","스택 구조","작업 방식부터 운영까지 층으로 나눈 도구 지도와, 기획부터 검증까지 5단계.",LAYERS.length,"#5856d6",`<div class="ixstack">${LAYERS.map(([k,l,,c],i)=>`<i style="--c:${c};--w:${30+((i*37)%60)}%;--i:${i}" title="${esc(l)}"></i>`).join("")}</div>`],
   ["#compare","비교","역할이 겹치는 도구끼리 묶고, 묶음마다 고르는 기준을 한 줄로.",G.compare.length,"#ff9500",`<div class="ixcmp">${G.compare.slice(0,6).map(g=>`<span>${esc(g[0])}</span>`).join("")}</div>`],
+  ["#mcp","MCP 연결","이 툴킷을 에이전트에 연결해 대화 중에 바로 꺼내 쓰기. 한 줄 설치, 기능 3가지, 물어보는 예시.",3,"#34c759",`<p class="ixnote">claude mcp add team-toolkit … 한 줄이면 돼요</p>`],
   ["#posts","출처·기준","읽은 게시물, 등급 기준, 뺀 도구와 그 이유.",POSTS.length,"#8e8e93",`<p class="ixnote">게시물 ${POSTS.length}개 · 뺀 항목 ${EXCL.length}개 · ${esc(UPD)} 갱신</p>`]];
  $("#idx").innerHTML=rows.map(([h,t,d,n,c,pv],i)=>`<li class="ix" style="--c:${c};--i:${i}"><a class="ixa" href="${h}"><span class="no">${String(i+1).padStart(2,"0")}</span><span class="ixt"><b>${esc(t)}</b><span>${esc(d)}</span></span><span class="ixn" data-n="${n}">${n}</span><span class="arr" aria-hidden="true">→</span></a><div class="ixp">${pv}</div></li>`).join("");
  document.querySelectorAll("#idx .ix").forEach(el=>ixio.observe(el));
@@ -303,8 +304,42 @@ const net=(()=>{
 })();
 
 
+/* MCP: connect the toolkit to an agent (server repo ghk0409/team-ai-toolkit-mcp) */
+const MCP_PKG="github:ghk0409/team-ai-toolkit-mcp";
+const MCP={
+ install:[
+  ["Claude Code",[{l:"모든 프로젝트에서 쓰기 (한 줄)",c:`claude mcp add team-toolkit -s user -- npx -y ${MCP_PKG}`},{l:"연결 확인: team-toolkit 옆에 ✓ Connected가 보이면 돼요. 대화창에서는 /mcp",c:"claude mcp list"}]],
+  ["Codex",[{l:"~/.codex/config.toml에 추가",c:`[mcp_servers.team-toolkit]\ncommand = "npx"\nargs = ["-y", "${MCP_PKG}"]`}]],
+  ["Gemini CLI",[{l:"~/.gemini/settings.json의 mcpServers에 추가",c:`{\n  "mcpServers": {\n    "team-toolkit": { "command": "npx", "args": ["-y", "${MCP_PKG}"] }\n  }\n}`}]],
+  ["그 밖의 에이전트",[{l:"Cursor, Windsurf, VS Code처럼 MCP를 지원하면 설정 화면에서 명령과 인수를 이렇게 넣어요",c:`명령: npx\n인수: -y ${MCP_PKG}`}]]],
+ fns:[
+  ["도구 추천","recommend_tools","상황을 말하면 맞는 도구를 골라 줘요. 언제 쓰는지, 주의할 점, 첫 설치 명령, 대안까지 함께. 상황 없이 부르면 팀 기본 스택과 역할별 추가 도구를 보여 줘요. 쓰는 에이전트를 말하면 지원하는 것만 골라요."],
+  ["도구 상세","get_tool","도구 하나의 설치 명령 전체, 사용 명령, 지원 에이전트, 필요한 것, 링크, 라이선스, 명령 출처를 줘요. 이름을 조금 틀려도 찾아요."],
+  ["용어·패턴 검색","search_terms","이 페이지의 용어 사전과 UI Pattern Atlas 패턴 630개에서 찾아요. 용어마다 바로 붙여 쓰는 요청 문장이 같이 와요."]],
+ ask:[
+  ["도구 추천","새 기능 만들기 전에 계획부터 잡게 해 주는 도구를 팀 툴킷에서 추천해 줘."],
+  ["도구 추천 · 에이전트 지정","AI가 오래된 API로 코드를 짜. Codex에서 쓸 수 있는 도구로 추천해 줘."],
+  ["팀 기본 스택","디자인 역할이 처음 깔아 둘 도구 목록을 팀 툴킷에서 보여 줘."],
+  ["도구 상세","context7을 Codex에 설치하는 명령과 쓰는 법 알려 줘."],
+  ["용어 찾기","아래에서 올라오는 창을 정확히 뭐라고 불러? 에이전트에게 줄 요청 문장도 같이 줘."],
+  ["패턴 찾기","삭제하기 전에 한 번 더 묻는 확인 창 패턴을 찾아서 이 화면에 맞게 적용해 줘."],
+  ["개발 안전 점검","API 키 노출을 점검할 때 쓰는 요청 문장을 팀 툴킷에서 찾아서 이 저장소에 바로 실행해 줘."],
+  ["이어서 맡기기","랜딩 페이지에 움직이는 제품 데모를 넣고 싶어. 팀 툴킷에서 도구를 골라 주고, 설치 명령은 실행하기 전에 나한테 보여 줘."]],
+ upd:[
+  ["게시물 추가","이 페이지 저장소(team-ai-toolkit)만 고치면 돼요. 도구는 data.json, 용어는 terms.json이에요. 올리고 나면 MCP도 다음 대화부터 같은 내용을 보여 줘요."],
+  ["다시 설치?","필요 없어요. MCP 서버가 시작할 때마다 이 저장소 main 브랜치의 data.json, terms.json, atlas.json을 직접 읽어요."],
+  ["인터넷이 없을 때","4초 안에 못 읽으면 MCP에 들어 있는 예비 사본을 써요. 그 사본은 MCP 저장소에서 아래 명령으로 맞추고 올리면 돼요."]],
+ sync:"npm install\nnpm run sync      # team-ai-toolkit에서 세 파일을 받아 data/에 덮어써요\nnpm test          # 서버를 띄워 세 기능을 불러 봐요\ngit add data && git commit -m \"기본 데이터 맞추기\" && git push"
+};
+const renderMcp=()=>{
+ $("#mcp-install").innerHTML=MCP.install.map(([h,cs])=>`<h3 style="font-size:17px;margin:18px 0 8px">${esc(h)}</h3>${cs.map(cmdHtml).join("")}`).join("");
+ $("#mcp-fn").innerHTML=MCP.fns.map(([h,id,d])=>`<li><b>${esc(h)}<br><code style="font-size:12px;font-weight:500;color:var(--label3)">${esc(id)}</code></b><span>${esc(d)}</span></li>`).join("");
+ $("#mcp-ask").innerHTML=MCP.ask.map(([l,c])=>cmdHtml({l,c})).join("");
+ $("#mcp-upd").innerHTML=MCP.upd.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")+`<li style="display:block">${cmdHtml({l:"MCP 저장소(team-ai-toolkit-mcp)에서, 예비 사본 맞추기 (가끔만)",c:MCP.sync})}</li>`;
+};
+
 /* views (hash routing) */
-const VIEWS=["home","stack","compare","terms","posts"];
+const VIEWS=["home","stack","compare","terms","mcp","posts"];
 let view="home",UPD="",NEWFROM=1,G0=null;
 const showView=v=>{
  const changed=v!==view;view=v;
@@ -342,7 +377,7 @@ Promise.all(["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw n
  applyTerms(tj);
  UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=d.excluded||[];G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
  roll($("#s-n"),T.length);roll($("#s-p"),T.filter(t=>t.tier==="pick").length);roll($("#s-a"),AGS.filter(a=>T.some(t=>t.ag.includes(a))).length);roll($("#s-at"),d.atlasCount||630);
- renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();
+ renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();
  route();
 }).catch(err=>{console.error(err);$("#list").innerHTML='<p class="empty">도구 목록을 불러오지 못했어요. 페이지를 새로 고쳐 보세요.</p>';});
 }

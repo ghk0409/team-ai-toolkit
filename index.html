@@ -13,10 +13,10 @@
 <body>
 <div class="bar px"><div class="wrap">
  <a class="brand" href="#home" aria-label="홈"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#007aff"/><circle cx="10.5" cy="11" r="2.8" fill="#fff"/><circle cx="21.5" cy="10" r="2.2" fill="#fff" opacity=".8"/><circle cx="16" cy="21.5" r="3.2" fill="#fff"/><path d="M10.5 11 21.5 10 16 21.5Z" fill="none" stroke="#fff" stroke-width="1.3" opacity=".6"/></svg>팀 AI 툴킷</a>
- <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#posts" data-v="posts">출처·기준</a></nav>
+ <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">출처·기준</a></nav>
  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="q" class="sr">도구 검색</label><input id="q" type="search" placeholder="검색" autocomplete="off"><kbd>/</kbd></div>
 </div></div>
-<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#posts" data-v="posts">출처·기준</a></nav>
+<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">출처·기준</a></nav>
 
 <!-- HOME -->
 <div class="view" id="v-home">
@@ -117,6 +117,19 @@
  <div class="segc tnav" id="tnav" role="group" aria-label="용어 묶음"><span class="thumb"></span></div>
  <div id="termbox"></div>
  <p class="foot" style="margin-top:30px">예시 화면과 요청 문장은 게시물의 용어·수치를 바탕으로 제가 만들었고, 패턴 이름은 UI Pattern Atlas(MIT)와 맞춰 점검했어요. 15번 정리 그림의 설명은 릴스 소리를 들을 수 없어 일반적인 뜻으로 적었어요.</p>
+</div></section>
+</div>
+
+<!-- MCP -->
+<div class="view" id="v-mcp" hidden>
+<section class="px phead"><div class="wrap">
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">에이전트에서 바로 쓰기</h1>
+ <p class="sub">이 툴킷은 MCP 서버로도 쓸 수 있어요. 에이전트에 한 번 연결해 두면 대화 중에 에이전트가 직접 도구를 추천하고, 설치 명령과 용어·UI 패턴을 찾아 줘요. 읽기 전용이라 내 컴퓨터나 저장소의 무엇도 바꾸지 않아요.</p>
+ <div class="cmpg" style="margin-top:24px"><h2>1. 연결하기</h2><p class="sub" style="margin:6px 0 16px">Node.js 18 이상이 필요해요(<code>node -v</code>로 확인). 연결은 한 번만 하면 되고, 다시 설치하지 않아도 툴킷 내용이 바뀌면 다음 대화부터 반영돼요.</p><div id="mcp-install"></div></div>
+ <div class="cmpg"><h2>2. 들어 있는 기능 3가지</h2><p class="sub" style="margin:6px 0 4px">기능을 셋만 둔 건 토큰 때문이에요. MCP 기능 설명은 대화마다 에이전트에게 실리는데, 이 서버는 셋을 합쳐 약 3KB예요.</p><ul class="crit" id="mcp-fn" style="margin-top:10px"></ul></div>
+ <div class="cmpg"><h2>3. 이렇게 물어보세요</h2><p class="sub" style="margin:6px 0 16px">평소처럼 한국어로 물으면 에이전트가 알맞은 기능을 골라 불러요. 안 불리면 문장에 "팀 툴킷으로"나 "team-toolkit MCP로"를 붙여 주세요.</p><div id="mcp-ask"></div></div>
+ <div class="cmpg"><h2>4. 내용 갱신</h2><ul class="crit" id="mcp-upd" style="margin-top:12px"></ul></div>
+ <p class="foot" style="margin-top:24px">MCP 서버 코드는 <a href="https://github.com/ghk0409/team-ai-toolkit-mcp" target="_blank" rel="noopener">ghk0409/team-ai-toolkit-mcp</a>, 데이터는 이 페이지 저장소 <a href="https://github.com/ghk0409/team-ai-toolkit" target="_blank" rel="noopener">ghk0409/team-ai-toolkit</a>에 있어요. Claude Code에서는 깃허브 주소로 설치해 연결과 세 기능을 시험했고, Codex·Gemini CLI 설정은 각 공식 문서 형식대로 적었어요.</p>
 </div></section>
 </div>
 
