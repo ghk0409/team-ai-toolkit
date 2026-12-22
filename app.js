@@ -433,27 +433,20 @@ render();detect();
  db.collection("inbox").orderBy("added","desc").limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);loaded=true;items=s.docs.map(x=>({id:x.id,...x.data()}));render();detect();},
   e=>{clearTimeout(timer);loaded=true;msg.textContent="대기 목록을 불러오지 못했어요.";render();});
  render();detect();}).catch(()=>{render();});
-/* hand the queue to the viewer's own Claude: the click stages or sends it, the viewer decides */
-let room=null,can="off";
-const OK=["available","available_if_summoned","available_if_opened"];
-const recheck=()=>{if(!room)return;room.canSendToClaudeSession().then(v=>{can=v;},()=>{can="off";});};
-(window.claude?.use?.("room")||Promise.resolve(null)).then(r=>{room=r;recheck();},()=>{});
-fab.addEventListener("click",recheck);
-sendB.hidden=false;
-sendB.onclick=()=>{
- const pend=items.filter(i=>i.status!=="done");
- if(!pend.length){sendMsg.textContent="대기 중인 링크가 없어요.";return;}
- if(!room||!OK.includes(can)){sendMsg.textContent="이 화면에서는 Claude에게 바로 보낼 수 없어요. 채팅에서 \"게시물 링크 처리해 줘\"라고 말해 주세요.";recheck();return;}
- const data={label:`게시물 링크 ${pend.length}개 처리 요청`,request:"팀 AI 툴킷 대기 목록의 게시물 링크를 확인해서 툴킷에 반영해 줘",pending:pend.length,links:pend.slice(0,40).map(i=>i.url)};
- const deliver=can==="available_if_summoned"?"send":"stage";
- sendB.disabled=true;sendMsg.textContent="보내는 중이에요…";
- room.sendToClaudeSession(data,{deliver,attachPresence:false,onStatus:st=>{
-   if(st.state==="sent")sendMsg.textContent="Claude에게 전했어요. 채팅에서 진행 상황을 볼 수 있어요.";
-   else if(st.state==="failed")sendMsg.textContent="Claude에게 전해지지 않았어요. 채팅에서 \"게시물 링크 처리해 줘\"라고 말해 주세요.";}})
-  .then(r=>{if(deliver==="stage")sendMsg.textContent="채팅 입력창에 요청을 넣어 뒀어요. 보내기를 누르면 처리를 시작해요.";else if(r?.to==="pane")sendMsg.textContent="채팅 창에서 보내기를 누르면 처리를 시작해요.";})
-  .catch(e=>{sendMsg.textContent=e?.code==="rate_limited"?"잠시 뒤에 다시 눌러 주세요.":"Claude에게 전해지지 않았어요. 채팅에서 \"게시물 링크 처리해 줘\"라고 말해 주세요.";recheck();})
-  .finally(()=>{sendB.disabled=false;});
-};
+/* hand the queue to the viewer's own Claude (shown only where a send can go through; the words beside it always work) */
+(window.claude?.use?.("room")||Promise.resolve(null)).then(async room=>{
+ const can=await room?.canSendToClaudeSession?.().catch(()=>"off");
+ sendB.hidden=can!=="available";
+ if(sendB.hidden)return;
+ const deliver="userActivation" in MessageEvent.prototype?"send":"stage";
+ sendB.onclick=()=>{
+  sendMsg.textContent="";
+  const pend=items.filter(i=>i.status!=="done");
+  room.sendToClaudeSession({label:`게시물 링크 ${pend.length}개 처리 요청`,request:"팀 AI 툴킷 대기 목록의 게시물 링크를 확인해서 툴킷에 반영해 줘",pending:pend.length,links:pend.slice(0,40).map(i=>i.url)},{deliver,attachPresence:false})
+   .then(()=>{sendMsg.textContent="채널을 확인해 주세요.";})
+   .catch(()=>{sendMsg.textContent="Claude에게 전해지지 않았을 수 있어요. 채팅에서 말해 주세요.";});
+ };
+}).catch(()=>{});
 }
 
 /* ===== in-page preview of any UI Pattern Atlas pattern, built from the backed-up source (pv/) ===== */
