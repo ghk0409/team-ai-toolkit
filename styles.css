@@ -553,3 +553,4 @@ body.pv-open .fab{opacity:0;pointer-events:none}
 .atiles b{font-size:16px}.atiles span{font-size:13px;color:var(--label2)}
 .atiles i{position:absolute;right:14px;top:15px;font-style:normal;color:var(--ac,#007aff)}
 .atag{display:inline-flex;vertical-align:middle;margin-right:10px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--ac,#007aff);background:color-mix(in srgb,var(--ac,#007aff) 13%,transparent);transform:translateY(-4px)}
+.ib-ask{margin:4px 0 14px;padding:14px;border-radius:12px;background:var(--tint);color:var(--label);font-size:15px;line-height:1.5}

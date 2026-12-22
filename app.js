@@ -123,7 +123,7 @@ const render=()=>{
 
 /* drawer (sheet) */
 let lastFocus=null;
-const XV="20261222f";let XP=null;
+const XV="20261222g";let XP=null;
 const loadEx=()=>XP||(XP=Promise.all([
  fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
  new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
@@ -459,7 +459,9 @@ Promise.all(["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw n
 {
 const $=s=>document.querySelector(s);
 const fab=$("#fab"),box=$("#inbox"),ta=$("#ibText"),addB=$("#ibAdd"),msg=$("#ibMsg"),list=$("#ibList"),cnt=$("#ibCount"),det=$("#ibDetect"),fabn=$("#fabn"),sendB=$("#ibSend"),sendMsg=$("#ibSendMsg");
-let db=null,items=[],readOnly=false,loaded=false,busy=false;
+let db=null,items=[],readOnly=false,loaded=false,busy=false,canAdd=null;
+const ASK="새 게시물 링크는 관리자에게 요청해 주세요. 관리자가 확인해서 이 페이지에 더해요.";
+const setMode=()=>{$("#ibAsk").textContent=ASK;const ro=canAdd===false;box.classList.toggle("ib-ro",ro);ta.hidden=ro;addB.closest(".ib-row").hidden=ro;$("#ibAsk").hidden=!ro;box.querySelector(".ib-sub").hidden=ro;box.querySelector(".ib-how").hidden=ro;if(ro){readOnly=true;}};
 const norm=raw=>{let u=raw.replace(/&amp;/g,"&").trim().replace(/[),.\]>'"]+$/,"");if(!/^https:\/\/[^\s/]+\.[^\s/]+/i.test(u))return null;try{const x=new URL(u);
  if(/(^|\.)instagram\.com$/i.test(x.hostname)){const m=x.pathname.match(/^\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);if(!m)return null;const kind=m[1]==="p"?"p":"reel";return {url:`https://www.instagram.com/${kind}/${m[2]}/`,id:"ig-"+m[2],label:(kind==="p"?"게시물 ":"릴스 ")+m[2]};}
  x.hash="";const clean=x.toString();let h=5381;for(const c of clean)h=((h<<5)+h+c.charCodeAt(0))>>>0;return {url:clean,id:"u-"+h.toString(36),label:x.hostname.replace(/^www\./,"")+x.pathname.replace(/\/$/,"")};}catch{return null;}};
@@ -471,7 +473,7 @@ const render=()=>{
  fabn.hidden=!pend.length;fabn.textContent=pend.length;
  sendB.disabled=!pend.length;
  list.replaceChildren();
- if(!loaded){const li=document.createElement("li");li.className="ib-empty";li.textContent=db?"목록을 불러오는 중이에요…":"이 화면에서는 대기 목록을 쓸 수 없어요. 로그인한 상태로 페이지를 열어 주세요.";list.append(li);return;}
+ if(!loaded){const li=document.createElement("li");li.className="ib-empty";li.textContent=db?"목록을 불러오는 중이에요…":canAdd===false?"대기 목록은 관리자 화면에서만 보여요.":"대기 목록을 확인하는 중이에요…";list.append(li);return;}
  if(!items.length){const li=document.createElement("li");li.className="ib-empty";li.textContent="아직 등록한 링크가 없어요.";list.append(li);return;}
  for(const it of items){
   const li=document.createElement("li");li.className="ib-it "+(it.status==="done"?"done":"pend");
@@ -490,15 +492,18 @@ addB.addEventListener("click",async()=>{
  const have=new Set(items.map(i=>i.id));let added=0,dup=0;
  try{for(const f of found){if(have.has(f.id)){dup++;continue;}await db.collection("inbox").doc(f.id).set({url:f.url,label:f.label,added:new Date().toISOString(),status:"pending"});added++;}
   ta.value="";msg.textContent=added?`${added}개를 대기 목록에 넣었어요.`+(dup?` 이미 있던 ${dup}개는 건너뛰었어요.`:""):"모두 이미 목록에 있는 링크예요.";}
- catch(e){if(e&&e.code==="invalid_argument"){readOnly=true;msg.textContent="이 계정은 목록에 쓸 수 없어요. 페이지 주인에게 링크를 보내 주세요.";}else if(e&&e.code==="quota_exceeded"){msg.textContent="목록 저장 공간이 가득 찼어요. 처리된 링크를 지워 주세요.";}else msg.textContent=`${added}개까지 넣었고 나머지는 저장하지 못했어요. 다시 눌러 주세요.`;}
+ catch(e){if(e&&e.code==="invalid_argument"){readOnly=true;canAdd=false;setMode();msg.textContent="";}else if(e&&e.code==="quota_exceeded"){msg.textContent="목록 저장 공간이 가득 찼어요. 처리된 링크를 지워 주세요.";}else msg.textContent=`${added}개까지 넣었고 나머지는 저장하지 못했어요. 다시 눌러 주세요.`;}
  busy=false;detect();render();});
 let lastFocus=null;
-const open=v=>{box.hidden=!v;fab.setAttribute("aria-expanded",String(v));document.body.classList.toggle("ib-open",v);if(v){lastFocus=document.activeElement;setTimeout(()=>ta.focus(),30);}else if(lastFocus)lastFocus.focus?.();};
+const open=v=>{box.hidden=!v;fab.setAttribute("aria-expanded",String(v));document.body.classList.toggle("ib-open",v);if(v){lastFocus=document.activeElement;setTimeout(()=>(ta.hidden?$("#inboxClose"):ta).focus(),30);}else if(lastFocus)lastFocus.focus?.();};
 fab.addEventListener("click",()=>open(box.hidden));
 $("#inboxClose").addEventListener("click",()=>open(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!box.hidden)open(false);});
 render();detect();
-(window.claude?.use?.("db")||Promise.resolve(null)).then(d=>{db=d;if(!db){render();return;}
+/* who may add: owner and members who can write; view-only links, signed-out views and copies outside Claude only see the ask */
+Promise.all([window.claude?.use?.("db")||Promise.resolve(null),(window.claude?.use?.("user")||Promise.resolve(null)).catch(()=>null)]).then(async([d,u])=>{
+ let w=null;try{w=u?await u.can?.("data.write"):null;}catch(_){w=null;}
+ canAdd=!d?false:!u?false:w===false?false:true;setMode();return d;}).catch(()=>{canAdd=false;setMode();return null;}).then(d=>{db=d;if(!db){render();return;}
  const timer=setTimeout(()=>{if(!loaded){msg.textContent="대기 목록에 아직 연결하지 못했어요.";}},10000);
  db.collection("inbox").orderBy("added","desc").limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);loaded=true;items=s.docs.map(x=>({id:x.id,...x.data()}));render();detect();},
   e=>{clearTimeout(timer);loaded=true;msg.textContent="대기 목록을 불러오지 못했어요.";render();});
