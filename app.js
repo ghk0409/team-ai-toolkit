@@ -129,6 +129,8 @@ const loadEx=()=>XP||(XP=Promise.all([
  fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
  new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
 ]).then(([j])=>j).catch(e=>{XP=null;throw e;}));
+const SEC={ok:["pick","의심스러운 점 없음"],warn:["watch","확인할 점 있음"],none:["","점검 안 함"]};
+const secHtml=s=>{if(!s||!SEC[s.r])return "";const [c,l]=SEC[s.r];return `<h5>보안 점검</h5><div class="scanres"><p class="scanhd"><span class="tier ${c}">${l}</span>${s.d?`<time datetime="${esc(s.d)}">${esc(s.d.replace(/-/g,"."))}</time>`:""}</p>${s.t?`<p>${esc(s.t)}</p>`:""}${s.r==="none"?"":`<p class="foot">공개된 코드를 훑어본 결과예요. 안전을 보장하지는 않아요.</p>`}</div>`;};
 const openTool=(id,push=true)=>{
  const t=BY[id];if(!t)return;
  lastFocus=document.activeElement;
@@ -140,6 +142,7 @@ const openTool=(id,push=true)=>{
  <div class="dbody">
  <section class="xv" id="xv" aria-label="적용 예시"><p class="xsub">예시를 불러오는 중이에요…</p></section>
  <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c?`<b style="margin-top:10px">주의</b><p class="cw">${esc(t.c)}</p>`:""}${t.mn?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}</div>
+ ${secHtml(t.sec)}
  ${t.alt.length?`<h5>대안·비슷한 도구</h5><div class="chips">${t.alt.map(tchip).join("")}</div>`:""}
  <h5>지원 에이전트 (공식 README 기준)</h5>${t.ag.length?`<div class="ags">${t.ag.map(a=>`<span class="ag">${esc(AGSHORT[a]||a)}</span>`).join("")}</div>`:"<p>확인하지 못했어요</p>"}
  ${t.agb?`<p class="foot" style="margin-top:6px">${esc(t.agb)}</p>`:""}

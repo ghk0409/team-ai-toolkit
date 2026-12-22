@@ -232,6 +232,9 @@ pre,.scroll{overflow-x:auto}
 .why b{display:block;font-size:13px;color:var(--label2);font-weight:600;margin-bottom:3px}
 .why p{font-size:15px}
 .why .cw{color:var(--red)}
+.scanres{display:grid;gap:6px;font-size:15px}.scanres p{margin:0;overflow-wrap:anywhere}
+.scanhd{display:flex;align-items:center;gap:8px}.scanhd time{font-size:13px;color:var(--label3)}
+.scanres .tier:not(.pick,.watch){background:var(--fill);color:var(--label2)}
 .cmd{margin:0 0 10px}
 .cmd .l{font-size:13px;color:var(--label2);margin-bottom:4px}
 .cmd .row2{display:flex;align-items:stretch;border-radius:var(--r1);background:var(--fill2);overflow:hidden}
