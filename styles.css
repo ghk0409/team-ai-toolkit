@@ -554,3 +554,7 @@ body.pv-open .fab{opacity:0;pointer-events:none}
 .atiles i{position:absolute;right:14px;top:15px;font-style:normal;color:var(--ac,#007aff)}
 .atag{display:inline-flex;vertical-align:middle;margin-right:10px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--ac,#007aff);background:color-mix(in srgb,var(--ac,#007aff) 13%,transparent);transform:translateY(-4px)}
 .ib-ask{margin:4px 0 14px;padding:14px;border-radius:12px;background:var(--tint);color:var(--label);font-size:15px;line-height:1.5}
+.ib-how{margin:6px 0 0;padding:12px;border-radius:12px;background:var(--tint)}
+.ib-how p{margin:0 0 8px;font-size:14px;color:var(--label)}
+.ib-copy{display:flex;align-items:center;gap:8px;background:var(--cell);border-radius:9px;padding:6px 6px 6px 10px;border:.5px solid var(--sep)}
+.ib-copy code{flex:1;font:600 14px var(--font);color:var(--label)}

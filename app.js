@@ -123,7 +123,7 @@ const render=()=>{
 
 /* drawer (sheet) */
 let lastFocus=null;
-const XV="20261222g";let XP=null;
+const XV="20261222h";let XP=null;
 const loadEx=()=>XP||(XP=Promise.all([
  fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
  new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
@@ -508,11 +508,13 @@ Promise.all([window.claude?.use?.("db")||Promise.resolve(null),(window.claude?.u
  db.collection("inbox").orderBy("added","desc").limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);loaded=true;items=s.docs.map(x=>({id:x.id,...x.data()}));render();detect();},
   e=>{clearTimeout(timer);loaded=true;msg.textContent="대기 목록을 불러오지 못했어요.";render();});
  render();detect();}).catch(()=>{render();});
+$("#ibCopy")?.addEventListener("click",async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($("#ibPhrase").textContent);b.textContent="복사됨";}catch(_){b.textContent="직접 복사해 주세요";}setTimeout(()=>b.textContent="복사",1600);});
 /* hand the queue to the viewer's own Claude (shown only where a send can go through; the words beside it always work) */
 (window.claude?.use?.("room")||Promise.resolve(null)).then(async room=>{
  const can=await room?.canSendToClaudeSession?.().catch(()=>"off");
  sendB.hidden=can!=="available";
  if(sendB.hidden)return;
+ $("#ibHowT").textContent="위 버튼을 누르거나, 아래 문장을 채팅에 보내 주면 대기 중인 링크를 한꺼번에 처리해요.";
  const deliver="userActivation" in MessageEvent.prototype?"send":"stage";
  sendB.onclick=()=>{
   sendMsg.textContent="";
