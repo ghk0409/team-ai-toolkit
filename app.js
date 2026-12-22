@@ -112,6 +112,7 @@ const render=()=>{
  const vis=T.filter(match);
  const cnt=$("#count");cnt.innerHTML=`<b data-v="${cnt.querySelector("b")?.dataset.v||0}">0</b>개`;roll(cnt.querySelector("b"),vis.length);
  $("#agnote").textContent=state.ag!=="all"?`${state.ag}: README가 이름을 밝힌 도구와, 모든 MCP 클라이언트·skills CLI로 쓸 수 있는 도구를 함께 보여 줘요.`:"";
+ {const hs=insHits(state.q),qi=$("#qins");qi.hidden=!hs.length;qi.innerHTML=hs.length?`<b>인사이트에서도 찾았어요</b>${hs.map(x=>`<a href="${aHash("insights")}" data-ins="${esc(x.id)}">${esc(x.title)}</a>`).join("")}`:"";}
  const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=state.q?`${AREA?"모든 영역":"전체 분류"}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
  let i=0;
  const body=g=>state.vt==="grid"?`<div class="tiles">${g.map(t=>tile(t,i++)).join("")}</div>`:`<div class="group rise">${g.map(trow).join("")}</div>`;
@@ -123,7 +124,7 @@ const render=()=>{
 
 /* drawer (sheet) */
 let lastFocus=null;
-const XV="20261222h";let XP=null;
+const XV="20261222i";let XP=null;
 const loadEx=()=>XP||(XP=Promise.all([
  fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
  new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
@@ -309,6 +310,8 @@ const renderArea=()=>{
  $("#a-new-sec").hidden=!nw.length;$("#a-newsub").textContent=`게시물 ${NEWFROM}~${POSTS.length}번에서 이 영역에 들어온 도구 ${nw.length}개예요.`;
  $("#a-new").innerHTML=nw.slice(0,8).map(trow).join("");
  $("#a-others").innerHTML=AREAS.filter(x=>x.id!==AREA).map(areaCard).join("");
+ const fl=(INS?.items||[]).filter(x=>x.areas.includes(AREA));
+ $("#a-flow-sec").hidden=!fl.length;$("#a-flow").innerHTML=fl.slice(0,3).map(insTile).join("");
 };
 $("#a-new").addEventListener("click",e=>{if(e.target.closest(".cp,.rcp,a"))return;const c=e.target.closest(".trow");if(c)openTool(c.dataset.id);});
 const applyArea=()=>{
@@ -318,18 +321,18 @@ const applyArea=()=>{
  document.querySelectorAll("nav a[data-v]").forEach(x=>{const v=x.dataset.v;x.href=v==="home"?(AREA?"#@"+AREA:"#home"):v==="tools"?aHash(state.cat||"all"):(v==="mcp"||v==="posts")?"#"+v:aHash(v);if(v==="home")x.textContent=AREA?"영역 홈":"홈";});
  document.querySelectorAll(".phead h1.lt").forEach(h=>{let t=h.querySelector(".atag");if(!t){t=document.createElement("span");t.className="atag";h.prepend(t);}t.hidden=!AREA;t.textContent=AREA?AR[AREA].l:"";});
  if(AREA&&state.cat!=="all"&&!T.some(t=>inArea(t)&&t.cats.includes(state.cat)))state.cat="all";
- renderChips();render();renderStack();renderCompare();renderTerms();renderArea();
+ renderChips();render();renderStack();renderCompare();renderTerms();renderInsights();renderArea();
  document.title=AREA?`${AR[AREA].l} · 팀 AI 툴킷`:"팀 AI 툴킷";
 };
 /* keep in-page links inside the chosen area; switching areas keeps the current screen */
 document.addEventListener("click",e=>{
  const sw=e.target.closest("#areaSeg a");
- if(sw){e.preventDefault();const id=sw.dataset.a||"";const rest=view==="tools"?"all":["stack","compare","terms"].includes(view)?view:"";location.hash=id?"#@"+id+(rest?"/"+rest:""):(rest?"#"+rest:"#home");return;}
+ if(sw){e.preventDefault();const id=sw.dataset.a||"";const rest=view==="tools"?"all":["stack","compare","terms","insights"].includes(view)?view:"";location.hash=id?"#@"+id+(rest?"/"+rest:""):(rest?"#"+rest:"#home");return;}
  const ah=e.target.closest("[data-ah]");if(ah){e.preventDefault();location.hash=aHash(ah.dataset.ah);return;}
  if(!AREA)return;
  const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.scroll||a.closest("#nav,.mnav,.areas,.road,.crumb,.atiles"))return;
  const h=a.getAttribute("href").slice(1);
- if(h==="all"||CAT[h]||["stack","compare","terms"].includes(h)){e.preventDefault();location.hash=aHash(h);}
+ if(h==="all"||CAT[h]||["stack","compare","terms","insights"].includes(h)){e.preventDefault();location.hash=aHash(h);}
 },true);
 /* network canvas (home hero) */
 const net=(()=>{
@@ -406,6 +409,44 @@ const renderMcp=()=>{
  $("#mcp-upd").innerHTML=MCP.upd.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")+`<li style="display:block">${cmdHtml({l:"MCP 저장소(team-ai-toolkit-mcp)에서, 예비 사본 맞추기 (가끔만)",c:MCP.sync})}</li>`;
 };
 
+/* insights: trends, cases, methods (insights.json) */
+let INS={items:[],kinds:[],trust:{}},ikind="all";
+const IK=()=>Object.fromEntries((INS.kinds||[]).map(([k,l,c])=>[k,{l,c}]));
+const ym=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?`${m[1]}년 ${+m[2]}월`:"";};
+const due=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");if(!m)return false;const n=new Date();return n.getFullYear()*12+n.getMonth()+1>=(+m[1])*12+(+m[2]);};
+const insTile=x=>{const k=IK()[x.kind]||{l:x.kind,c:"#8e8e93"};return `<a class="ifl" href="${aHash("insights")}" data-ins="${esc(x.id)}" style="--c:${k.c}"><small>${esc(k.l)}${x.asOf?" · "+esc(ym(x.asOf))+" 기준":""}${x.trust==="low"?" · 출처 미확인":""}</small><b>${esc(x.title)}</b><span>${esc(x.short||"")}</span></a>`;};
+const SWH={hand:'<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M8 40 C20 10 30 50 44 24 S70 46 92 14"/><path class="k" d="M14 52 C30 44 52 58 84 46"/></svg>',type:"<i>TYPO</i>",collage:"<i>TICKET</i><i>No.27</i><i>2027</i>",whim:"<i>✦</i><i>✧</i><i>✦</i>",code:" ___ ___  _\n|_ _|   \\| |\n | || |) | |\n|___|___/|_|\n> run build_\n  ok 128ms",bling:"<i></i><i></i><i></i><i></i>",aero:"<i></i><i></i><i></i>"};
+const swatch=k=>`<div class="isw isw-${esc(k)}">${k==="code"?esc(SWH.code):SWH[k]||""}</div>`;
+const insCard=x=>{
+ const k=IK()[x.kind]||{l:x.kind,c:"#8e8e93"},tr=INS.trust?.[x.trust]||"";
+ const badges=`<span class="ib k" style="--c:${k.c}">${esc(k.l)}</span>${x.asOf?`<span class="ib">${esc(ym(x.asOf))} 기준</span>`:""}${x.recheck?`<span class="ib ${due(x.recheck)?"w":""}">${due(x.recheck)?"다시 확인할 때예요":esc(ym(x.recheck))+"에 다시 확인"}</span>`:""}${x.trust==="low"?`<span class="ib w">${esc(x.trustNote||tr)}</span>`:`<span class="ib">${esc(x.trustNote||tr)}</span>`}`;
+ let body="";
+ if(x.kind==="trend")body=`<div class="ikw">${x.points.map((p,i)=>`<button type="button" class="ikk" data-p="${i}" aria-pressed="${i===0}">${swatch(p.sw)}<b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join("")}</div><div class="iprompt"><p>${esc(x.points[0].p)}</p>${cpBtn(x.points[0].p,"","복사")}</div>`;
+ else if(x.kind==="case")body=`<ol class="isteps">${x.steps.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol>`;
+ else body=`<div class="group">${x.points.map(p=>`<div class="row noicon"><div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></div><div class="acts">${cpBtn(p.p,"","요청 문장 복사")}</div></div>`).join("")}</div>`;
+ const tools=x.tools.filter(id=>BY[id]).map(id=>`<button type="button" class="tchip" data-tool="${esc(id)}" style="--c:${colorOf(BY[id])}"><i></i>${esc(BY[id].n)}</button>`).join("");
+ const terms=x.terms.map(g=>`<a class="tchip" href="${aHash("terms")}" data-tg="${esc(g)}"><i style="background:var(--label3)"></i>${esc(g)} (용어)</a>`).join("");
+ const cand=(x.cand||[]).map(n=>`<span class="tchip cand"><i></i>${esc(n)} · 도구 후보</span>`).join("");
+ const ps=(x.posts||[x.post]).filter(Boolean).map(n=>{const p=POSTS[n-1];return p?`<a href="${esc(safeUrl(p.u))}" target="_blank" rel="noopener">게시물 ${n}</a>`:"";}).filter(Boolean).join(", ");
+ return `<article class="icard" id="i-${esc(x.id)}" data-id="${esc(x.id)}"><div class="itop">${badges}</div><h2>${esc(x.title)}</h2><p class="ilede">${esc(x.lede)}</p>${body}${tools||terms||cand?`<div class="chips ilinks">${tools}${terms}${cand}</div>`:""}<dl class="imeta"><div><dt>출처</dt><dd>${ps||"-"}</dd></div><div><dt>믿을 만한 정도</dt><dd>${esc(x.trustNote||tr)}</dd></div><div><dt>우리 팀에 쓸 점</dt><dd>${esc(x.use||"")}</dd></div></dl></article>`;};
+const renderInsights=()=>{
+ const items=(INS.items||[]).filter(x=>!AREA||x.areas.includes(AREA));
+ const kinds=(INS.kinds||[]).filter(([k])=>items.some(x=>x.kind===k));
+ if(ikind!=="all"&&!kinds.some(([k])=>k===ikind))ikind="all";
+ $("#ikind").innerHTML='<span class="thumb"></span>'+[["all","전체"],...kinds.map(([k,l])=>[k,l])].map(([k,l])=>`<button type="button" data-ik="${k}" aria-pressed="${k===ikind}">${esc(l)} ${k==="all"?items.length:items.filter(x=>x.kind===k).length}</button>`).join("");
+ const vis=items.filter(x=>ikind==="all"||x.kind===ikind);
+ $("#ins").innerHTML=vis.length?vis.map(insCard).join(""):'<p class="empty">이 영역에는 아직 인사이트가 없어요.</p>';
+ requestAnimationFrame(()=>segThumb($("#ikind")));
+};
+$("#ikind").addEventListener("click",e=>{const b=e.target.closest("[data-ik]");if(!b)return;ikind=b.dataset.ik;renderInsights();});
+$("#ins").addEventListener("click",e=>{
+ const kk=e.target.closest(".ikk");if(kk){const card=kk.closest(".icard"),x=INS.items.find(i=>i.id===card.dataset.id),p=x.points[+kk.dataset.p];card.querySelectorAll(".ikk").forEach(b=>b.setAttribute("aria-pressed",b===kk));const pr=card.querySelector(".iprompt");pr.innerHTML=`<p>${esc(p.p)}</p>${cpBtn(p.p,"","복사")}`;return;}
+ const tc=e.target.closest("[data-tool]");if(tc){openTool(tc.dataset.tool);return;}
+});
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-tg]");if(!a)return;const g=a.dataset.tg;setTimeout(()=>{const b=[...document.querySelectorAll("#tnav [data-jump]")].find(x=>x.textContent===g);b&&b.click();},180);});
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-ins]");if(!a)return;const id=a.dataset.ins;setTimeout(()=>{ikind="all";renderInsights();document.getElementById("i-"+id)?.scrollIntoView({behavior:"smooth",block:"start"});},180);});
+const insHits=q=>{if(!q)return [];const s=q.toLowerCase();return (INS.items||[]).filter(x=>[x.title,x.lede,x.short,...(x.points||[]).flatMap(p=>[p.n,p.en||"",p.d]),...(x.steps||[]).flat()].join(" ").toLowerCase().includes(s));};
+
 /* views (hash routing) */
 /* every <div class="view" id="v-…"> except the tools list is a screen reached by its own hash */
 const VIEWS=[...document.querySelectorAll(".view[id^='v-']")].map(el=>el.id.slice(2)).filter(v=>v!=="tools");
@@ -417,6 +458,7 @@ const showView=v=>{
  if(changed)scrollTo(0,0);
  if(v==="terms"){loadAtlas();requestAnimationFrame(()=>{segThumb($("#tnav"));segThumb($("#akind"));});}
  if(v==="home")requestAnimationFrame(()=>segThumb($("#roleSeg")));
+ if(v==="insights")requestAnimationFrame(()=>segThumb($("#ikind")));
 };
 let routed=false;
 const route=()=>{
@@ -438,7 +480,7 @@ $("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");i
 for(const [id,key] of [["#kind","kind"],["#tierSel","tier"],["#agSel","ag"]])$(id).addEventListener("change",e=>{state[key]=e.target.value;save();renderChips();render();});
 document.querySelectorAll("[data-vt]").forEach(b=>b.addEventListener("click",()=>{state.vt=b.dataset.vt;save();renderChips();render();}));
 let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim();if(view!=="tools"){location.hash=aHash(state.cat);return;}renderChips();render();},160);});
-const segRO=new ResizeObserver(()=>{segThumb($("#cats"));segThumb($("#roleSeg"));segThumb($("#tnav"));});
+const segRO=new ResizeObserver(()=>{segThumb($("#cats"));segThumb($("#roleSeg"));segThumb($("#tnav"));segThumb($("#ikind"));});
 segRO.observe(document.body);
 const edge=el=>{if(!el)return;const m=el.scrollWidth-el.clientWidth;el.classList.toggle("fade-r",m>2&&el.scrollLeft<m-2);el.classList.toggle("fade-l",el.scrollLeft>2);};
 for(const id of ["#cats","#tnav","#roleSeg"]){const el=$(id);if(el){el.addEventListener("scroll",()=>edge(el),{passive:true});new ResizeObserver(()=>edge(el)).observe(el);}}
@@ -446,11 +488,11 @@ addEventListener("hashchange",()=>setTimeout(()=>["#cats","#tnav","#roleSeg"].fo
 
 addEventListener("claude:export",e=>e.detail.setRows("#list",T.map(t=>({"이름":t.n,"등급":TIERS[t.tier],"분류":t.cats.map(c=>CAT[c]?.l).join(", "),"형태":KINDS[t.k]||t.k,"하는 일":t.d,"이럴 때":t.w,"주의":t.c,"지원 에이전트":t.ag.join(", "),"설치":t.i.map(x=>x.l+": "+x.c).join("\n"),"사용":t.us.map(x=>x.l+": "+x.c).join("\n"),"공식 출처":t.u,"게시물":t.p.join(", ")}))));
 
-Promise.all(["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();}))).then(([d,tj])=>{
- applyTerms(tj);
+Promise.all([...["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})),fetch("insights.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,tj,ins])=>{
+ applyTerms(tj);INS=ins&&Array.isArray(ins.items)?ins:{items:[],kinds:[],trust:{}};
  UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=d.excluded||[];G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
  roll($("#s-n"),T.length);roll($("#s-p"),T.filter(t=>t.tier==="pick").length);roll($("#s-a"),AGS.filter(a=>T.some(t=>t.ag.includes(a))).length);roll($("#s-at"),d.atlasCount||630);
- renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();renderAreas();
+ renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();renderAreas();renderInsights();
  route();
 }).catch(err=>{console.error(err);$("#list").innerHTML='<p class="empty">도구 목록을 불러오지 못했어요. 페이지를 새로 고쳐 보세요.</p>';});
 }

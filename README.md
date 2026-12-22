@@ -23,6 +23,7 @@ styles.css        페이지 스타일
 demos.js/.css     용어 사전의 움직이는 예시
 data.json         도구·게시물·뺀 항목·출처 데이터
 terms.json        분류·등급·스택 층과 용어 사전 데이터
+insights.json     트렌드·사례·방법론 인사이트 카드 (기준 시점·다시 확인할 때·출처 신뢰도 포함)
 atlas.json        UI Pattern Atlas 패턴 목록 (tools/extract_atlas.py로 생성)
 pv/               패턴 미리보기 묶음 (tools/pv-build로 생성, MIT)
 ex/               도구 상세 패널의 적용 예시 (열 때만 불러와요)
@@ -76,6 +77,18 @@ python3 -m http.server 8000
   - 묶음에 따라: `extra`·`detail`(표의 세 번째 칸), `en`·`ko`(영어·한국어 이름), `tools`(관련 도구 `id`)
 
 움직이는 예시는 `demos.js`에 `key` 이름으로 들어 있어요. 예시가 없는 용어도 넣을 수 있고, 그때는 예시 칸만 비어 보여요.
+
+## 인사이트 추가하기
+
+`insights.json`의 `items`에 카드를 더하면 인사이트 화면과 영역 홈의 "지금 흐름" 띠에 나와요.
+
+- `kind`: `trend`(트렌드) · `case`(사례) · `method`(방법론)
+- `areas`: 보여 줄 영역 (`plan`, `design`, `dev`, `ai`, `growth`)
+- `asOf`, `recheck`: 기준 시점과 다시 확인할 때 (`2027-12` 형식). `recheck`가 지나면 카드에 "다시 확인할 때예요"가 떠요.
+- `trust`: `high`(공식 자료로 확인) · `mid`(여러 출처에서 반복) · `low`(출처 미확인)와 `trustNote`
+- `points`(트렌드·방법론) 또는 `steps`(사례), 관련 `tools`(도구 id) · `terms`(용어 묶음 이름) · `cand`(아직 없는 도구 후보)
+
+MCP는 지금 `data.json`·`terms.json`·`atlas.json`만 읽어서 이 파일을 더해도 그대로 돌아가요.
 
 ## UI Pattern Atlas 목록과 미리보기 다시 만들기
 
