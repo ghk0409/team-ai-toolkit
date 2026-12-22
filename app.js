@@ -123,7 +123,7 @@ const render=()=>{
 
 /* drawer (sheet) */
 let lastFocus=null;
-const XV="20261222e";let XP=null;
+const XV="20261222f";let XP=null;
 const loadEx=()=>XP||(XP=Promise.all([
  fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
  new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
