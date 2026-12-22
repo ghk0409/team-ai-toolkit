@@ -15,7 +15,9 @@ MAX_ZIP = 300_000_000
 TEXT = re.compile(r"\.(md|mdx|txt|json|jsonc|toml|mdc|ya?ml|m?[jt]sx?|cjs|py|sh|bash|zsh|ps1|cmd|bat|rb|go|rs|swift|plist)$|(^|/)(install|Makefile|Dockerfile|SKILL|AGENTS|CLAUDE)[^/]*$", re.I)
 NOISE = re.compile(r"(^|/)(node_modules|vendor|dist|build|fixtures?|__tests__|tests?|e2e|locales?|i18n|\.git)/|\.min\.|(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$|\.(test|spec)\.", re.I)
 AGENT = re.compile(r"SKILL\.md$|\.mdc$|(^|/)(AGENTS|CLAUDE|GEMINI|README)[^/]*\.md$|(^|/)(llms[^/]*\.txt|\.cursorrules|\.mcp\.json|package\.json)$|(^|/)(hooks?|commands|agents|skills|scripts|bin|\.claude[^/]*|\.codex[^/]*|\.cursor[^/]*)/|(^|/)install[^/]*$|\.(sh|ps1|cmd|bat)$", re.I)
-MEDIA = re.compile(r"\.(png|jpe?g|gif|webp|ico|icns|avif|mp[34]|wav|ogg|webm|mov|woff2?|ttf|otf|pdf|zip|gz)$", re.I)
+MEDIA = re.compile(r"\.(png|jpe?g|gif|webp|ico|icns|avif|mp[34]|m4a|wav|ogg|webm|mov|woff2?|ttf|otf|pdf)$", re.I)
+ARCHIVE = re.compile(r"\.(zip|t?gz|bz2|xz|7z|rar|jar|whl|dmg|pkg|msi)$", re.I)
+MAGIC = re.compile(rb"\x89PNG|\xff\xd8\xff|GIF8|RIFF....(WEBP|WAVE)|\0\0[\1\2]\0|icns|....ftyp|ID3|\xff[\xe0-\xff]|OggS|\x1a\x45\xdf\xa3|....(moov|mdat|wide|free)|wOF[F2]|\x00\x01\x00\x00|OTTO|true\x00|ttcf|%PDF", re.S)
 HOOKFILE = re.compile(r"(^|/)hooks/[^/]*\.json$|(^|/)\.claude-plugin/plugin\.json$|(^|/)hooks\.json$", re.I)
 
 RULES = {  # 이름: (에이전트용 파일만 보는지, 패턴)
@@ -54,21 +56,44 @@ VALUE = {"-p", "--python", "-r", "--requirement", "-e", "--editable", "--registr
 SPEC = {"npm": re.compile(r"(@[\w.-]+/[\w.-]+|[a-z0-9][\w.-]*)(?:@([\w.^~*-]+))?$", re.I), "pypi": re.compile(r"([a-z0-9][\w.-]*)(?:\[[\w,.-]*\])?(?:(?:==|@)([\w.]+)|[<>=~!].*)?$", re.I)}
 
 
+INSTALLER = re.compile(r"(?<![\w./@-])(?:[\w./~-]*/)?(npx|bunx|pnpx|uvx|npm|pnpm|yarn|bun|pipx?|pip3|uv)(?![\w-])")
+
+
 def packages(cmd):
     """설치 명령에 적힌 npm·PyPI 패키지를 모두 찾아요. (패키지 목록, 해석하지 못한 부분)을 돌려줘요."""
-    out, odd = [], []
-    try:  # MCP 설정 JSON
-        conf = [(v.get("command"), v.get("args") or []) for v in json.loads(cmd).get("mcpServers", {}).values()]
-        lines = [[c, *map(str, a)] for c, a in conf if c]
-    except (ValueError, AttributeError):
-        lines = []
-        for line in cmd.replace("\\\n", " ").split("\n"):
+    out, odd, lines = [], [], []
+
+    def conf(x):  # 어디에 있든 command와 args가 있는 설정을 찾아요
+        if isinstance(x, dict):
+            c, a = x.get("command"), x.get("args") or []
+            if c:
+                c = c if isinstance(c, list) else [c]
+                lines.append([*map(str, c), *map(str, a)])
+            for v in x.values():
+                conf(v)
+        elif isinstance(x, list):
+            for v in x:
+                conf(v)
+
+    try:
+        conf(json.loads(cmd))
+    except ValueError:
+        for line in re.sub(r"`|\$\(", " ; ", cmd.replace("\\\n", " ")).split("\n"):
             try:
                 lex = shlex.shlex(line, posix=True, punctuation_chars=";&|()")
                 lex.whitespace_split = True
                 lines.append(list(lex))
             except ValueError:
                 lines.append(line.split())
+    for tok in list(lines):
+        for a in tok:
+            if re.search(r"\s", a) and INSTALLER.search(a) and a != cmd:  # sh -c "npx ..." 처럼 안에 든 명령
+                x, y = packages(a)
+                out += x
+                odd += y
+    lines = [[re.sub(r"\.(cmd|exe)$", "", t.rsplit("/", 1)[-1]) if INSTALLER.fullmatch(re.sub(r"\.(cmd|exe)$", "", t.rsplit("/", 1)[-1])) else t for t in tok] for tok in lines]
+    seen = len(out) + len(odd)
+    hits = 0
     for tok in lines:
         n = 0
         while n < len(tok):
@@ -102,8 +127,11 @@ def packages(cmd):
                     odd.append(a)
                 if one:
                     break
+            hits += 1
             if not found and one:
                 odd.append(" ".join(tok[start:n]))
+    if not hits and len(out) + len(odd) == seen == 0 and INSTALLER.search(cmd):
+        odd.append(cmd[:120])  # 설치 도구 이름은 있는데 해석하지 못했어요
     return out, odd
 
 
@@ -153,7 +181,7 @@ def entries(url):
 
 def scan(src):
     began = time.time()
-    r = {"src": src, "files": 0, "skills": 0, "hooks": {}, "npm": {}, "mcp": [], "skipped": [], "nul": [], "hits": {}}
+    r = {"src": src, "files": 0, "skills": 0, "hooks": {}, "npm": {}, "mcp": [], "skipped": [], "nul": [], "odd_media": [], "hits": {}}
     try:
         kind, name = src.split(":", 1)
         m = re.match(r"(.+?)@([^@/]+)$", name) if kind != "gh" else None
@@ -173,32 +201,38 @@ def scan(src):
             urls = [f"https://codeload.github.com/{name}/tar.gz/HEAD"]
         for p, size, mode, read in (e for u in urls for e in entries(u)):
             agent = bool(AGENT.search(p) or HOOKFILE.search(p) or mode & 0o111)
-            if not agent and (kind == "gh" and NOISE.search(p) or not TEXT.search(p)):
+            if not agent and (kind == "gh" and NOISE.search(p) or not (TEXT.search(p) or MEDIA.search(p) or ARCHIVE.search(p))):
                 continue
-            if size > MAX_FILE and MEDIA.search(p) and not mode & 0o111:
-                continue
-            if size > MAX_FILE:
+            media = MEDIA.search(p) and not mode & 0o111
+            if size > MAX_FILE and not media:
                 r["skipped"].append([p, size])
                 continue
             b = read()
-            if len(b) > MAX_FILE:  # 적힌 크기와 실제 크기가 달라요
-                r["skipped"].append([p + " (크기가 적힌 것과 다름)", len(b)])
-                continue
-            if b"\0" in b:
-                if MEDIA.search(p) and not mode & 0o111:
+            if media:
+                head = b[:1024]
+                binary = b"\0" in head or sum(c > 127 for c in head) > len(head) // 10
+                if not (MAGIC.match(b) and binary):  # 이름이나 첫 글자만 그림·소리인 파일. Git LFS 안내 글은 괜찮아요
+                    if not b.startswith(b"version https://git-lfs"):
+                        r["odd_media"].append(p)
+                else:
                     continue
-                known = (TEXT.search(p) or HOOKFILE.search(p)) and not MEDIA.search(p)
-                if not known or b.count(b"\0") > len(b) // 4 and b[:2] not in (b"\xff\xfe", b"\xfe\xff"):
+            if len(b) > MAX_FILE:  # 적힌 크기와 실제 크기가 다르거나, 이름만 그림인 큰 파일
+                r["skipped"].append([p, len(b)])
+                continue
+            text = b.decode("utf-8", "ignore")
+            if b"\0" in b:
+                bom = b[:2] in (b"\xff\xfe", b"\xfe\xff")
+                known = TEXT.search(p) or HOOKFILE.search(p)
+                if not known or (b.count(b"\0") > len(b) // 4 and not bom):
                     r["skipped"].append([p, size])
                     continue
-                if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
-                    b = b.decode("utf-16", "ignore").encode()
-                else:  # 글 파일에 NUL이 섞여 있으면 검사를 피하려는 것일 수 있어요
-                    r["nul"].append(p)
-                    b = b.replace(b"\0", b"")
+                r["nul"].append(p)  # 글 파일의 NUL은 검사를 피하려는 것일 수 있어, 지우고도 읽어 봐요
+                text = b.replace(b"\0", b"").decode("utf-8", "ignore")
+                if bom:
+                    text += "\n" + b.decode("utf-16", "ignore")
             r["files"] += 1
             r["skills"] += p.endswith("SKILL.md")
-            look(r, p, b.decode("utf-8", "ignore"))
+            look(r, p, text)
     except Exception as e:
         r["error"] = f"{type(e).__name__}: {e}"
     r["sec"] = round(time.time() - began, 1)
@@ -270,12 +304,13 @@ def main():
             try:
                 res[jobs[f]] = f.result()
             except Exception as e:  # 한 곳이 실패해도 나머지 결과는 남겨요
-                res[jobs[f]] = {"src": jobs[f], "error": f"{type(e).__name__}: {e}", "sec": 0, "skipped": [], "nul": []}
+                res[jobs[f]] = {"src": jobs[f], "error": f"{type(e).__name__}: {e}", "sec": 0, "skipped": [], "nul": [], "odd_media": []}
     json.dump({"tools": by, "sources": res}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"도구 {len(by)}개, 점검한 곳 {len(res)}개 (저장소·npm·PyPI)")
     print("오래 걸린 곳:", sorted(((r["sec"], r["src"]) for r in res.values()), reverse=True)[:5])
     print("해석하지 못한 설치 명령:", {t["id"]: o for t in tools if (o := [y for i in t.get("i", []) for y in packages(i["c"])[1]])})
     print("글 파일에 NUL이 섞인 곳:", {r["src"]: r["nul"][:3] for r in res.values() if r["nul"]})
+    print("이름만 그림·소리인 파일:", {r["src"]: r["odd_media"][:3] for r in res.values() if r["odd_media"]})
     print("점검할 곳을 못 찾은 도구:", [i for i, x in by.items() if not x])
     print("받지 못한 곳:", [r["src"] + " " + r["error"] for r in res.values() if "error" in r])
     print("읽지 못한 실행 파일·큰 파일이 있는 곳:", {r["src"]: len(r["skipped"]) for r in res.values() if r["skipped"]})
