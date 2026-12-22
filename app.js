@@ -461,7 +461,7 @@ const $=s=>document.querySelector(s);
 const fab=$("#fab"),box=$("#inbox"),ta=$("#ibText"),addB=$("#ibAdd"),msg=$("#ibMsg"),list=$("#ibList"),cnt=$("#ibCount"),det=$("#ibDetect"),fabn=$("#fabn"),sendB=$("#ibSend"),sendMsg=$("#ibSendMsg");
 let db=null,items=[],readOnly=false,loaded=false,busy=false,canAdd=null;
 const ASK="새 게시물 링크는 관리자에게 요청해 주세요. 관리자가 확인해서 이 페이지에 더해요.";
-const setMode=()=>{$("#ibAsk").textContent=ASK;const ro=canAdd===false;box.classList.toggle("ib-ro",ro);ta.hidden=ro;addB.closest(".ib-row").hidden=ro;$("#ibAsk").hidden=!ro;box.querySelector(".ib-sub").hidden=ro;box.querySelector(".ib-how").hidden=ro;if(ro){readOnly=true;}};
+const setMode=()=>{$("#ibAsk").textContent=ASK;const ro=canAdd===false;box.classList.toggle("ib-ro",ro);ta.hidden=ro;addB.closest(".ib-row").hidden=ro;$("#ibAsk").hidden=!ro;box.querySelector(".ib-sub").hidden=ro;box.querySelector(".ib-how").hidden=ro;box.querySelector(".ib-head").hidden=ro;list.hidden=ro;if(ro){fabn.hidden=true;items=[];}if(ro){readOnly=true;}};
 const norm=raw=>{let u=raw.replace(/&amp;/g,"&").trim().replace(/[),.\]>'"]+$/,"");if(!/^https:\/\/[^\s/]+\.[^\s/]+/i.test(u))return null;try{const x=new URL(u);
  if(/(^|\.)instagram\.com$/i.test(x.hostname)){const m=x.pathname.match(/^\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);if(!m)return null;const kind=m[1]==="p"?"p":"reel";return {url:`https://www.instagram.com/${kind}/${m[2]}/`,id:"ig-"+m[2],label:(kind==="p"?"게시물 ":"릴스 ")+m[2]};}
  x.hash="";const clean=x.toString();let h=5381;for(const c of clean)h=((h<<5)+h+c.charCodeAt(0))>>>0;return {url:clean,id:"u-"+h.toString(36),label:x.hostname.replace(/^www\./,"")+x.pathname.replace(/\/$/,"")};}catch{return null;}};
@@ -470,7 +470,7 @@ const fmt=iso=>{const d=new Date(iso);return isNaN(d)?"":`${d.getMonth()+1}.${d.
 const render=()=>{
  const pend=items.filter(i=>i.status!=="done"),done=items.length-pend.length;
  cnt.textContent=items.length?`대기 ${pend.length} · 처리됨 ${done}`:"";
- fabn.hidden=!pend.length;fabn.textContent=pend.length;
+ fabn.hidden=!pend.length||canAdd===false;fabn.textContent=pend.length;
  sendB.disabled=!pend.length;
  list.replaceChildren();
  if(!loaded){const li=document.createElement("li");li.className="ib-empty";li.textContent=db?"목록을 불러오는 중이에요…":canAdd===false?"대기 목록은 관리자 화면에서만 보여요.":"대기 목록을 확인하는 중이에요…";list.append(li);return;}
@@ -503,7 +503,7 @@ render();detect();
 /* who may add: owner and members who can write; view-only links, signed-out views and copies outside Claude only see the ask */
 Promise.all([window.claude?.use?.("db")||Promise.resolve(null),(window.claude?.use?.("user")||Promise.resolve(null)).catch(()=>null)]).then(async([d,u])=>{
  let w=null;try{w=u?await u.can?.("data.write"):null;}catch(_){w=null;}
- canAdd=!d?false:!u?false:w===false?false:true;setMode();return d;}).catch(()=>{canAdd=false;setMode();return null;}).then(d=>{db=d;if(!db){render();return;}
+ canAdd=!d?false:!u?false:w===false?false:true;setMode();return d;}).catch(()=>{canAdd=false;setMode();return null;}).then(d=>{db=canAdd?d:null;if(!db){render();return;}
  const timer=setTimeout(()=>{if(!loaded){msg.textContent="대기 목록에 아직 연결하지 못했어요.";}},10000);
  db.collection("inbox").orderBy("added","desc").limit(200).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);loaded=true;items=s.docs.map(x=>({id:x.id,...x.data()}));render();detect();},
   e=>{clearTimeout(timer);loaded=true;msg.textContent="대기 목록을 불러오지 못했어요.";render();});
