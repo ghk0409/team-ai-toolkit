@@ -123,6 +123,11 @@ const render=()=>{
 
 /* drawer (sheet) */
 let lastFocus=null;
+const XV="20261222e";let XP=null;
+const loadEx=()=>XP||(XP=Promise.all([
+ fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
+ new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
+]).then(([j])=>j).catch(e=>{XP=null;throw e;}));
 const openTool=(id,push=true)=>{
  const t=BY[id];if(!t)return;
  lastFocus=document.activeElement;
@@ -132,6 +137,7 @@ const openTool=(id,push=true)=>{
  const d=$("#drawer");
  d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}</div><p>${esc(t.d)}</p></div>
  <div class="dbody">
+ <section class="xv" id="xv" aria-label="적용 예시"><p class="xsub">예시를 불러오는 중이에요…</p></section>
  <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c?`<b style="margin-top:10px">주의</b><p class="cw">${esc(t.c)}</p>`:""}${t.mn?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}</div>
  ${t.alt.length?`<h5>대안·비슷한 도구</h5><div class="chips">${t.alt.map(tchip).join("")}</div>`:""}
  <h5>지원 에이전트 (공식 README 기준)</h5>${t.ag.length?`<div class="ags">${t.ag.map(a=>`<span class="ag">${esc(AGSHORT[a]||a)}</span>`).join("")}</div>`:"<p>확인하지 못했어요</p>"}
@@ -143,6 +149,8 @@ const openTool=(id,push=true)=>{
  <h5>링크</h5><div class="dlinks">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${u.includes("github.com")?"공식 저장소":"공식 사이트"} ↗</a>`:""}${src&&src!==u?`<a href="${esc(src)}" target="_blank" rel="noopener">확인한 문서 ↗</a>`:""}${post}</div>
  </div>`;
  $("#scrim").classList.add("on");d.classList.add("on");d.querySelector(".dbody").scrollTop=0;
+ d.dataset.tid=id;const xv=d.querySelector("#xv");
+ loadEx().then(j=>{if(xv.isConnected&&d.dataset.tid===id)window.XR.render(xv,t,j.tools[id],j.base);}).catch(()=>{if(xv.isConnected)xv.remove();});
  setTimeout(()=>$("#dx")?.focus(),60);
  if(push&&view==="tools")try{history.replaceState(null,"",aHash("t-"+id));}catch(e){}
 };

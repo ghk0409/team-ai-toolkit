@@ -25,6 +25,10 @@ data.json         도구·게시물·뺀 항목·출처 데이터
 terms.json        분류·등급·스택 층과 용어 사전 데이터
 atlas.json        UI Pattern Atlas 패턴 목록 (tools/extract_atlas.py로 생성)
 pv/               패턴 미리보기 묶음 (tools/pv-build로 생성, MIT)
+ex/               도구 상세 패널의 적용 예시 (열 때만 불러와요)
+  examples.json   도구별 예시 데이터 (직접 그림·공식 이미지·입력→출력·바로 열기)
+  ex.js/.css      예시를 그리는 코드
+  img/            공식 README에서 복사한 데모 이미지 (출처는 img/CREDITS.md)
 tools/            데이터·미리보기를 다시 만드는 스크립트
 ```
 
@@ -99,10 +103,12 @@ cp out/* ../../pv/
 
 - 페이지 오른쪽 아래의 게시물 링크 등록 창은 Claude 아티팩트 안에서만 저장돼요. GitHub Pages나 로컬에서는 창은 열리지만 목록에 넣을 수는 없어요.
 - 용어 사전의 예시 요청 문장과 움직이는 예시는 직접 작성했어요.
+- 도구 상세 패널의 '예시 · 직접 그림'과 '예시 · 입력 → 출력'은 각 README를 바탕으로 직접 만든 예시예요. 실제 결과와 다를 수 있어요. 새 도구를 넣을 때는 `ex/examples.json`의 `tools`에 같은 id로 항목을 더하면 돼요. 항목이 없으면 예시 칸이 비어 보여요.
 - 깃허브 별 수 같은 숫자는 정리 시점의 대략값이에요.
 
 ## 라이선스
 
 - `pv/`의 미리보기 묶음과 `atlas.json`은 ydj515의 UI Pattern Atlas(MIT)에서 만들었어요. 원문 라이선스는 `pv/LICENSE-ui-pattern-atlas`에 있어요.
 - 디자인 토큰은 dickwu의 apple-design-skill(MIT)을 참고했어요.
+- `ex/img/`의 데모 이미지는 각 프로젝트 README에서 라이선스가 허용하는 것만 복사했어요. 파일별 원본과 라이선스는 `ex/img/CREDITS.md`에 있고, 저작권은 원래 프로젝트에 있어요.
 - 그 밖의 자세한 내용은 `THIRD_PARTY_NOTICES.md`를 봐 주세요.

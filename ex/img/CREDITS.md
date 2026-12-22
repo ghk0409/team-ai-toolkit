@@ -1,0 +1,67 @@
+# 공식 데모 이미지 출처
+
+도구 상세 패널의 "공식 데모 이미지"는 각 프로젝트의 공식 README에서 복사했어요. 라이선스가 복사를 허용하는 프로젝트만 넣었고, 각 이미지의 저작권은 원래 프로젝트에 있어요.
+
+| 파일 | 원본 | 라이선스 |
+|---|---|---|
+| anatomy_0.webp | https://raw.githubusercontent.com/wheresryan22/anatomy/HEAD/.github/assets/raptor-engine-firing.webp | MIT |
+| anatomy_1.webp | https://raw.githubusercontent.com/wheresryan22/anatomy/HEAD/.github/assets/raptor-engine-apart.webp | MIT |
+| archify_0.webp | https://raw.githubusercontent.com/tt-a1i/archify/HEAD/docs/assets/explainer-tls-en.png | Apache-2.0 |
+| archify_1.webp | https://raw.githubusercontent.com/tt-a1i/archify/HEAD/docs/assets/archify-demo-reach.png | Apache-2.0 |
+| autoclip_0.webp | https://raw.githubusercontent.com/zhouxiaoka/autoclip/HEAD/docs/images/v1.7/overview.webp | MIT |
+| autoclip_1.webp | https://raw.githubusercontent.com/zhouxiaoka/autoclip/HEAD/docs/images/demos/gates-ezra-01.jpg | MIT |
+| autoontology_0.webp | https://raw.githubusercontent.com/NVIDIA/auto-ontology/HEAD/docs/assets/ontology-graph.jpg | Apache-2.0 |
+| autoontology_1.webp | https://raw.githubusercontent.com/NVIDIA/auto-ontology/HEAD/docs/assets/answer-evaluation-loop.png | Apache-2.0 |
+| brag_0.webp | https://raw.githubusercontent.com/latent-spaces/brag/HEAD/docs/assets/hero.png | MIT |
+| cap_0.webp | https://raw.githubusercontent.com/CapSoftware/Cap/refs/heads/main/apps/web/public/landing-cover.png | MIT |
+| ccstatusline_0.webp | https://raw.githubusercontent.com/sirmalloc/ccstatusline/main/screenshots/demo.gif | MIT |
+| ccstatusline_1.webp | https://raw.githubusercontent.com/sirmalloc/ccstatusline/main/screenshots/emojiSupport.png | MIT |
+| claudemem_0.gif | https://raw.githubusercontent.com/thedotmack/claude-mem/main/docs/public/cm-preview.gif | Apache-2.0 |
+| deeptutor_0.webp | https://raw.githubusercontent.com/HKUDS/DeepTutor/HEAD/assets/figs/web-dev/overview.png | Apache-2.0 |
+| deeptutor_1.webp | https://raw.githubusercontent.com/HKUDS/DeepTutor/HEAD/assets/figs/web-dev/chat.png | Apache-2.0 |
+| graphify_0.webp | https://raw.githubusercontent.com/Graphify-Labs/graphify/v8/docs/graph-hero.png | Apache-2.0 |
+| gstack_0.gif | https://raw.githubusercontent.com/garrytan/gstack/HEAD/docs/images/hero-loop.gif | MIT |
+| gstack_1.webp | https://raw.githubusercontent.com/garrytan/gstack/HEAD/docs/images/pr-receipt.png | MIT |
+| impeccable_0.webp | https://raw.githubusercontent.com/pbakaus/impeccable/main/docs/images/readme-without.webp | Apache-2.0 |
+| impeccable_1.webp | https://raw.githubusercontent.com/pbakaus/impeccable/main/docs/images/readme-with.webp | Apache-2.0 |
+| langbot_0.webp | https://raw.githubusercontent.com/langbot-app/LangBot/HEAD/res/langbot-overview.png | Apache-2.0 |
+| langbot_1.webp | https://raw.githubusercontent.com/langbot-app/LangBot/HEAD/res/langbot-desktop.png | Apache-2.0 |
+| magpie_0.webp | https://raw.githubusercontent.com/yetone/magpie/HEAD/site/public/img/agents-light.png | MIT |
+| magpie_1.webp | https://raw.githubusercontent.com/yetone/magpie/HEAD/site/public/img/panel-light.png | MIT |
+| mengtoskills_0.webp | https://raw.githubusercontent.com/MengTo/Skills/HEAD/assets/landing-page-skills.gif | MIT |
+| moneyprinter_0.webp | https://raw.githubusercontent.com/harry0703/MoneyPrinterTurbo/HEAD/docs/webui.jpg | MIT |
+| moneyprinter_1.webp | https://raw.githubusercontent.com/harry0703/MoneyPrinterTurbo/HEAD/docs/api.jpg | MIT |
+| monocolor_0.webp | https://raw.githubusercontent.com/yanliudesign/mono-color-skill/HEAD/examples/mono-color-design-system-board.png | MIT |
+| monocolor_1.webp | https://raw.githubusercontent.com/yanliudesign/mono-color-skill/HEAD/examples/reference-system-v2-typography.png | MIT |
+| motiongfx_0.webp | https://raw.githubusercontent.com/charlie947/motion-graphics-skills/HEAD/assets/readme/demo-launch.gif | MIT |
+| motiongfx_1.webp | https://raw.githubusercontent.com/charlie947/motion-graphics-skills/HEAD/assets/readme/demo-milestone.gif | MIT |
+| openmausbot_0.webp | https://raw.githubusercontent.com/milind-soni/OpenMausBot/HEAD/docs/screenshots/hero.png | Apache-2.0 |
+| openmausbot_1.webp | https://raw.githubusercontent.com/milind-soni/OpenMausBot/HEAD/docs/screenshots/model-picker.png | Apache-2.0 |
+| openmontage_0.webp | https://raw.githubusercontent.com/calesthio/OpenMontage/HEAD/docs/images/backlot/board-live.png | GPL |
+| openmontage_1.webp | https://raw.githubusercontent.com/calesthio/OpenMontage/HEAD/docs/images/backlot/storyboard.png | GPL |
+| openproject_0.webp | https://raw.githubusercontent.com/opf/openproject/HEAD/GitHub-tab-new.png | GPL |
+| openseo_0.webp | https://raw.githubusercontent.com/every-app/open-seo/HEAD/docs/images/openseo-keyword-research.png | MIT |
+| openshorts_0.webp | https://raw.githubusercontent.com/mutonby/openshorts/HEAD/screenshots/split-before-after.gif | MIT |
+| openshorts_1.webp | https://raw.githubusercontent.com/mutonby/openshorts/HEAD/dashboard/public/screens/app-clipcard.webp | MIT |
+| openworker_0.webp | https://raw.githubusercontent.com/andrewyng/openworker/HEAD/docs/assets/how-it-works.png | MIT |
+| orca_0.webp | https://raw.githubusercontent.com/stablyai/orca/HEAD/docs/assets/readme-hero.jpg | MIT |
+| orca_1.webp | https://raw.githubusercontent.com/stablyai/orca/HEAD/docs/assets/readme-features/split-anything.poster.jpg | MIT |
+| pixelcore_0.gif | https://raw.githubusercontent.com/xikhar/pixelcore/HEAD/skills/pixelcore/assets/gallery/made-with-engine/glasshouse-afternoon-loop.gif | MIT |
+| pptmaster_1.webp | https://raw.githubusercontent.com/hugohe3/ppt-master/HEAD/docs/assets/screenshots/preview_ds_01_dunhuang_art.webp | MIT |
+| shotcraft_0.gif | https://raw.githubusercontent.com/Vincentwei1021/video-shotcraft/HEAD/assets/readme/workflow.gif | Apache-2.0 |
+| shotcraft_1.webp | https://raw.githubusercontent.com/Vincentwei1021/video-shotcraft/HEAD/workbench/docs/overview.png | Apache-2.0 |
+| spannercg_0.webp | https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/main/assets/dashboard-repo-details.png | MIT |
+| spannercg_1.webp | https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/main/assets/dashboard.png | MIT |
+| stickman_0.webp | https://raw.githubusercontent.com/doorlessai/stickman-video-director/2697fac5e0466f44098148a52c9648697521b3d6/assets/readme/previews/dark-theme-demo.gif | MIT |
+| stickman_1.gif | https://raw.githubusercontent.com/doorlessai/stickman-video-director/fa0a68d1ccf9fd057230abab2af832f768debe86/assets/readme/previews/b1-minimal-handdrawn.gif | MIT |
+| t3code_0.webp | https://raw.githubusercontent.com/pingdotgg/t3code/HEAD/.github/readme/hero.webp | MIT |
+| uipatternatlas_0.gif | https://raw.githubusercontent.com/ydj515/ui-pattern-atlas/HEAD/docs/hero.gif | MIT |
+| understand_0.webp | https://raw.githubusercontent.com/KnowifyLab/Understand-Anything/HEAD/assets/hero.png | MIT |
+| unsloth_0.webp | https://raw.githubusercontent.com/unslothai/unsloth/main/images/unsloth-desktop-qwen4.png | Apache-2.0 |
+| videouse_0.webp | https://raw.githubusercontent.com/browser-use/video-use/HEAD/static/video-use-banner.png | MIT |
+| voicebox_0.webp | https://raw.githubusercontent.com/jamiepine/voicebox/HEAD/.github/assets/app-screenshot-1.webp | MIT |
+| voicebox_1.webp | https://raw.githubusercontent.com/jamiepine/voicebox/HEAD/.github/assets/app-screenshot-2.webp | MIT |
+| voicestudio_0.webp | https://raw.githubusercontent.com/debpalash/VoiceStudio/HEAD/docs/media/electron/overview.webp | GPL |
+| voicestudio_1.webp | https://raw.githubusercontent.com/debpalash/VoiceStudio/HEAD/docs/media/electron/voicestudio.gif | GPL |
+| whisperlivekit_0.webp | https://raw.githubusercontent.com/QuentinFuxa/WhisperLiveKit/refs/heads/main/demo.png | Apache-2.0 |
+| whisperlivekit_1.webp | https://raw.githubusercontent.com/QuentinFuxa/WhisperLiveKit/refs/heads/main/chrome-extension/demo-extension.png | Apache-2.0 |
