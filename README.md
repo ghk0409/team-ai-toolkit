@@ -61,7 +61,7 @@ python3 -m http.server 8000
 
 - `posts[]`: 출처 게시물 (`n` 번호, `u` 주소, `t` 제목, `f` 형식)
 - `tools[]`: 도구 (`id`, `n` 이름, `d` 한 줄 설명, `u` 공식 주소, `k` 형태, `cats` 분류, `layer` 스택 층, `p` 출처 게시물 번호, `tier` 등급 `pick`/`use`/`watch`, `ag` 지원 에이전트, `i` 설치 명령, `us` 사용 예, `w` 고를 때, `c` 주의할 점, `alt` 대안). `k`·`cats`·`layer`·`tier` 값은 `terms.json`의 `meta`에 있는 이름을 써요.
-- `sec`(도구마다): 보안 점검 결과. `r` 결과(`ok` 의심스러운 점 없음, `warn` 확인할 점 있음, `none` 점검 안 함), `d` 점검한 날짜, `t` 쓰는 사람이 알아야 할 점 한두 문장(없으면 생략). 새 도구는 `python3 -I tools/security_scan.py --ids 도구id --out 결과.json`으로 후보를 뽑아 직접 읽어 보고 적어요. 받은 코드를 실행하지는 않아요.
+- `sec`(도구마다): 보안 점검 결과. `r` 결과(`ok` 의심스러운 점 없음, `warn` 확인할 점 있음, `none` 점검 안 함), `d` 점검한 날짜, `t` 쓰는 사람이 알아야 할 점 한두 문장(없으면 생략). 새 도구는 `python3 -I tools/security_scan.py --ids 도구id --out 결과.json`으로 후보를 뽑아 직접 읽어 보고 적어요. 공식 저장소뿐 아니라 설치 명령이 받는 저장소·npm·PyPI 패키지도 함께 봐요. 받은 코드를 실행하지는 않아요.
 - `excluded[]`: 뺀 항목과 이유
 - `areas`(도구마다): 이 도구가 보일 영역 id 목록(`plan`, `design`, `dev`, `ai`, `growth`). 여러 개를 넣으면 영역마다 나와요.
 - `newFrom`: 홈의 "최근 추가"에 보일 게시물 시작 번호
