@@ -44,7 +44,7 @@ const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c<0||c>11171||c%28==
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CP=[];
 const cpBtn=(text,cls="cp",label="복사")=>{CP.push(text);return `<button type="button" class="${cls}" data-c="${CP.length-1}">${esc(label)}</button>`;};
-const risky=c=>/\|\s*(ba)?sh\b|\|\s*iex\b/.test(c);
+const risky=c=>/\|\s*(ba|z)?sh\b|\|\s*(iex|invoke-expression)\b|\b(iex|invoke-expression)\s*[("'$]/i.test(c);
 const cmdHtml=x=>`<div class="cmd">${x.l?`<div class="l">${esc(x.l)}</div>`:""}<div class="row2"><pre><code>${esc(x.c)}</code></pre>${cpBtn(x.c)}</div>${risky(x.c)?'<p class="caution">스크립트를 바로 실행하는 명령이에요. 공식 주소인지, 내용이 무엇인지 먼저 확인하세요.</p>':""}</div>`;
 const starFmt=n=>n?`${n>=10000?(Math.round(n/1000)/10)+"만":n.toLocaleString("ko-KR")}`:"";
 const initial=n=>{const m=n.match(/[A-Za-z0-9가-힣]/);return m?m[0].toUpperCase():"·";};
