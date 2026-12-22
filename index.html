@@ -6,8 +6,8 @@
 <title>팀 AI 툴킷</title>
 <meta name="claude:search" content="Claude Code, Codex, Gemini CLI, Cursor 같은 코딩 에이전트에 붙여 쓰는 스킬·플러그인·MCP 도구를 팀 기준으로 검토해 정리한 툴킷 페이지예요. 도구마다 팀 추천·상황별·지켜보기 등급, 지원 에이전트, 고를 때와 주의할 점, 공식 설치 명령이 있고 복사 버튼으로 바로 붙여 넣어요. 이럴 땐 이걸 추천 목록, 팀 기본 스택, 에이전트 스택 구조도, 비슷한 도구 비교표, UI 패턴 사전과 연결된 움직이는 디자인 용어 예시가 있어요. 애플 HIG 원칙을 따른 단정한 목록형 기술 레이더, 사내 도구 카탈로그예요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=20261222c">
-<link rel="stylesheet" href="demos.css?v=20261222c">
+<link rel="stylesheet" href="styles.css?v=20261222d">
+<link rel="stylesheet" href="demos.css?v=20261222d">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -17,6 +17,7 @@
  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="q" class="sr">도구 검색</label><input id="q" type="search" placeholder="검색" autocomplete="off"><kbd>/</kbd></div>
 </div></div>
 <nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#stack" data-v="stack">스택 구조</a><a href="#compare" data-v="compare">비교</a><a href="#terms" data-v="terms">용어 사전</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">출처·기준</a></nav>
+<div class="abar px" id="abar"><div class="wrap"><div class="aseg" id="areaSeg" role="group" aria-label="영역"></div></div></div>
 
 <!-- HOME -->
 <div class="view" id="v-home">
@@ -24,9 +25,9 @@
  <canvas id="net" aria-hidden="true"></canvas><div id="tip"></div>
  <div class="wrap"><div class="copy">
   <p class="eyebrow rise">에이전트 도구 · 오픈소스 앱 · 용어 사전 · <span id="upd"></span> 갱신</p>
-  <h1 class="mega rise" style="--i:1">에이전트에 붙일 도구부터<br><b>디자인 용어</b>까지,<br>팀이 골라 쓰는 지도</h1>
-  <p class="lead rise" style="--i:2">저장한 게시물 <span id="s-posts">0</span>개에 나온 도구를 공식 문서로 하나씩 확인하고 팀 기준으로 등급을 매겼어요. 설치 명령은 복사해서 바로 쓰면 돼요. 오른쪽 점 하나가 도구 하나예요.</p>
-  <div class="cta rise" style="--i:3"><a class="btn pri" href="#all">도구 둘러보기</a><a class="btn" href="#home-decide" data-scroll="home-decide">이럴 땐 이걸</a></div>
+  <h1 class="mega rise" style="--i:1">서비스를 만드는 데 필요한<br>AI 도구와 용어를<br><b>영역별로</b> 골라 보기</h1>
+  <p class="lead rise" style="--i:2">기획부터 디자인, 개발, AI 운영, 마케팅까지. 저장한 게시물 <span id="s-posts">0</span>개에 나온 도구를 공식 문서로 확인하고 팀 기준으로 등급을 매겼어요. 지금 하는 일의 영역을 고르면 그 영역만 보여요.</p>
+  <div class="cta rise" style="--i:3"><a class="btn pri" href="#home-areas" data-scroll="home-areas">영역 고르기</a><a class="btn" href="#all">전체 도구</a></div>
   <ul class="figs rise" style="--i:4" aria-label="요약">
    <li><b data-roll id="s-n">0</b><span>도구</span></li>
    <li><b data-roll id="s-p">0</b><span>팀 추천</span></li>
@@ -37,8 +38,15 @@
 </header>
 <div class="ticker" aria-hidden="true"><div class="trk" id="ticker"></div></div>
 <main class="px"><div class="wrap">
+ <section class="sec" id="home-areas">
+  <div class="sh"><div><h2 class="t1">무엇을 만들고 있나요</h2><p class="sub">영역을 고르면 그 영역의 시작 스택·도구·용어·비교만 보여요. 여러 영역에 걸친 도구는 영역마다 나와요. 검색은 언제나 모든 영역에서 돼요.</p></div></div>
+  <div class="areas" id="areas"></div>
+  <h3 class="t2" style="margin-top:34px">서비스 만들기 순서로 보기</h3>
+  <p class="sub" style="margin:6px 0 14px">개인 프로젝트를 처음부터 끝까지 만들 때, 단계마다 어느 영역을 보면 되는지 이어 줘요.</p>
+  <div class="road" id="road"></div>
+ </section>
  <section class="sec">
-  <div class="sh"><div><h2 class="t1">무엇이 들어 있나요</h2><p class="sub">에이전트 도구에서 시작해서, 에이전트 밖에서 쓰는 오픈소스 앱과 AI에게 정확히 시키기 위한 용어까지 넓혔어요. 줄을 누르면 그 화면으로 가요.</p></div></div>
+  <div class="sh"><div><h2 class="t1">영역 없이 전체 보기</h2><p class="sub">에이전트 도구에서 시작해서, 에이전트 밖에서 쓰는 오픈소스 앱과 AI에게 정확히 시키기 위한 용어까지 넓혔어요. 줄을 누르면 그 화면으로 가요.</p></div></div>
   <ol class="idx" id="idx"></ol>
  </section>
  <section class="sec" style="padding-top:0">
@@ -62,6 +70,23 @@
   <div class="sh"><h2 class="t1">운영 원칙</h2></div>
   <ol class="prin" id="prin"></ol>
  </section>
+</div></main>
+</div>
+
+<!-- AREA -->
+<div class="view" id="v-area" hidden>
+<header class="ahero px"><div class="wrap">
+ <p class="crumb"><a href="#home">홈</a> <span aria-hidden="true">›</span> <span id="a-crumb"></span></p>
+ <h1 class="mega" id="a-title"></h1>
+ <p class="lead" id="a-desc"></p>
+ <ul class="figs" id="a-figs"></ul>
+ <div class="atiles" id="a-tiles"></div>
+</div></header>
+<main class="px"><div class="wrap">
+ <section class="sec"><div class="sh"><div><h2 class="t1">먼저 깔아 둘 것</h2><p class="sub" id="a-basesub"></p></div><a class="more" href="#" data-ah="all">이 영역 도구 전체 ›</a></div><div class="bento" id="a-base"></div></section>
+ <section class="sec" style="padding-top:0" id="a-decide-sec"><div class="sh"><div><h2 class="t1">이럴 땐 이걸</h2><p class="sub">이 영역에 해당하는 상황만 골랐어요.</p></div></div><div class="group" id="a-decide"></div></section>
+ <section class="sec" style="padding-top:0" id="a-new-sec"><div class="sh"><div><h2 class="t1">최근 추가</h2><p class="sub" id="a-newsub"></p></div></div><div class="group" id="a-new"></div></section>
+ <section class="sec" style="padding-top:0"><div class="sh"><h2 class="t1">다른 영역</h2></div><div class="areas sm" id="a-others"></div></section>
 </div></main>
 </div>
 
@@ -91,7 +116,7 @@
  <p class="sub">에이전트 하나를 쓰더라도 아래 층을 하나씩 채우면 팀 표준 구성이 돼요. 진한 칩이 팀 추천, 속이 빈 점이 지켜보기예요.</p>
  <div class="legend"><span><span class="tier pick">팀 추천</span></span><span><span class="tier use">상황별</span></span><span><span class="tier watch">지켜보기</span></span></div>
  <div id="layers" style="margin-top:22px"></div>
- <div class="cmpg" style="margin-top:20px">
+ <div class="cmpg" style="margin-top:20px" id="stepsec">
   <h2 class="t1">기획부터 검증까지 5단계</h2>
   <p class="sub" style="margin:8px 0 22px">6번 게시물(ai.unzip 릴스)의 흐름이에요. 바로 "만들어 줘" 하면 다 만든 뒤 처음부터 다시 하게 된다는 내용이고, 각 단계를 맡는 도구가 위 '작업 방식' 층에 있어요.</p>
   <ol class="flow" id="steps"></ol>
@@ -189,7 +214,7 @@
  </section>
 </div>
 <div id="toast" role="status"></div>
-<script src="demos.js?v=20261222c"></script>
-<script src="app.js?v=20261222c"></script>
+<script src="demos.js?v=20261222d"></script>
+<script src="app.js?v=20261222d"></script>
 </body>
 </html>

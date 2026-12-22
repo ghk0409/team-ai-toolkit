@@ -1,7 +1,7 @@
 /* Agent toolkit page. Tools and posts live in data.json; categories, tiers, layers and the glossary live in terms.json. */
 {
 /* categories, kinds, tiers, layers and the glossary come from terms.json (meta + terms); see applyTerms */
-let CATS=[],CAT={},KINDS={},TIERS={},LAYERS=[];
+let CATS=[],CAT={},KINDS={},TIERS={},LAYERS=[],AREAS=[],AR={},GAREA={},AREA=null;
 const AGS=["Claude Code","Codex","Gemini CLI","Cursor","GitHub Copilot","OpenCode","Windsurf"];
 const AGSHORT={"Claude Code":"Claude Code","Codex":"Codex","Gemini CLI":"Gemini CLI","Cursor":"Cursor","GitHub Copilot":"Copilot","OpenCode":"OpenCode","Windsurf":"Windsurf","Claude.ai(앱)":"Claude 앱","여러 에이전트(skills CLI)":"skills CLI","모든 MCP 클라이언트":"MCP 공통","독립 실행(에이전트 무관)":"단독 실행"};
 const DOMAINS=[["design","디자인"],["marketing","마케팅"],["office","문서·오피스"],["video","영상"]];
@@ -18,7 +18,7 @@ let TJ={meta:{},terms:[]},LISTS=[],TERMS=[],MOTION=[],CORE=[],LAYOUT=[],TRANS=[]
 const applyTerms=tj=>{
  const M=tj.meta,X=tj.terms,of=g=>X.filter(x=>x.group===g);
  CATS=M.cats.map(c=>[c.id,c.l,c.c||"#8e8e93"]);CAT=Object.fromEntries(CATS.map(c=>[c[0],{l:c[1],c:c[2]}]));
- KINDS=M.kinds;TIERS=M.tiers;LAYERS=M.layers.map(l=>[l.id,l.l,l.d,l.c||"#8e8e93"]);
+ KINDS=M.kinds;TIERS=M.tiers;AREAS=M.areas||[];AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));GAREA=Object.fromEntries((M.groups||[]).map(g=>[g.group,g.areas||[]]));LAYERS=M.layers.map(l=>[l.id,l.l,l.d,l.c||"#8e8e93"]);
  ATLAS={};for(const x of X)if(x.atlas){ATLAS[x.key]=x.atlas;if(x.en)ATLAS[x.en]=x.atlas;}
  const LG=new Set((M.groups||[]).filter(g=>g.view==="list").map(g=>g.group)),DM=window.DEMOS||{};DEMO_SLUGS=new Set(X.filter(x=>x.atlas&&(!LG.has(x.group)||DM[x.key])).map(x=>x.atlas));
  const G=M.groups||[],gv=v=>G.filter(g=>g.view===v);
@@ -48,6 +48,9 @@ const risky=c=>/\|\s*(ba)?sh\b|\|\s*iex\b/.test(c);
 const cmdHtml=x=>`<div class="cmd">${x.l?`<div class="l">${esc(x.l)}</div>`:""}<div class="row2"><pre><code>${esc(x.c)}</code></pre>${cpBtn(x.c)}</div>${risky(x.c)?'<p class="caution">스크립트를 바로 실행하는 명령이에요. 공식 주소인지, 내용이 무엇인지 먼저 확인하세요.</p>':""}</div>`;
 const starFmt=n=>n?`${n>=10000?(Math.round(n/1000)/10)+"만":n.toLocaleString("ko-KR")}`:"";
 const initial=n=>{const m=n.match(/[A-Za-z0-9가-힣]/);return m?m[0].toUpperCase():"·";};
+const inArea=t=>!AREA||(t.areas||[]).includes(AREA);
+const gIn=name=>{if(!AREA)return true;if(name==="패턴 사전 전체")return AREA==="design";if(name==="앱 속 모션")return Object.keys(GAREA).some(k=>k.startsWith("앱 속 모션")&&GAREA[k].includes(AREA));return (GAREA[name]||[]).includes(AREA);};
+const aHash=rest=>AREA?"#@"+AREA+(rest&&rest!=="home"?"/"+rest:""):"#"+(rest||"home");
 const tierB=t=>`<span class="tier ${t}">${TIERS[t]}</span>`;
 const colorOf=t=>CAT[t.cats[0]]?.c||"#8e8e93";
 const ico=(t,cls="")=>`<span class="ico ${cls}" aria-hidden="true" style="--c:${colorOf(t)}">${esc(initial(t.n))}</span>`;
@@ -75,7 +78,7 @@ document.addEventListener("pointermove",e=>{const c=e.target.closest?.(".tile,.b
 
 const roll=(el,to)=>{const from=+el.dataset.v||0;el.dataset.v=to;if(reduce||from===to){el.textContent=to;return;}const t0=performance.now(),d=700;const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
 /* segmented control thumb */
-const segThumb=seg=>{const b=seg.querySelector('[aria-pressed="true"]'),th=seg.querySelector(".thumb");if(!b||!th)return;th.style.width=b.offsetWidth+"px";th.style.transform=`translateX(${b.offsetLeft-2}px)`;th.style.left="2px";};
+const segThumb=seg=>{if(!seg)return;const b=seg.querySelector('[aria-pressed="true"]'),th=seg.querySelector(".thumb");if(!b||!th)return;th.style.width=b.offsetWidth+"px";th.style.transform=`translateX(${b.offsetLeft-2}px)`;th.style.left="2px";};
 
 /* tools */
 const agChips=(t,max=3)=>{const hit=state.ag!=="all"?state.ag:null;const list=[...t.ag].sort((a,b)=>(a===hit?-1:b===hit?1:0));return `<div class="ags">${list.slice(0,max).map(a=>`<span class="ag${a===hit?" hit":""}">${esc(AGSHORT[a]||a)}</span>`).join("")}${list.length>max?`<span class="ag">+${list.length-max}</span>`:""}</div>`;};
@@ -88,15 +91,16 @@ const match=t=>{
  if(state.kind!=="all"&&t.k!==state.kind)return false;
  if(state.tier!=="all"&&t.tier!==state.tier)return false;
  if(!agOK(t,state.ag))return false;
- if(!state.q)return state.cat==="all"||t.cats.includes(state.cat);
+ if(!state.q)return inArea(t)&&(state.cat==="all"||t.cats.includes(state.cat));
  const h=[t.n,t.d,t.s,t.a,t.id,t.w,t.cats.map(c=>CAT[c]?.l).join(" "),KINDS[t.k],t.ag.join(" "),TIERS[t.tier]].join(" ").toLowerCase();
  return state.q.toLowerCase().split(/\s+/).every(w=>h.includes(w));
 };
 const tierRank={pick:0,use:1,watch:2};
 const sortT=a=>a.sort((x,y)=>tierRank[x.tier]-tierRank[y.tier]);
 const renderChips=()=>{
- const pool=T.filter(t=>(state.kind==="all"||t.k===state.kind)&&(state.tier==="all"||t.tier===state.tier)&&agOK(t,state.ag)&&(!state.q||match(t)));
- $("#cats").innerHTML='<span class="thumb"></span>'+[["all","전체",""],...CATS].map(([k,l,c])=>{const n=k==="all"?pool.length:pool.filter(t=>t.cats.includes(k)).length;return `<button type="button" data-cat="${k}" aria-pressed="${state.cat===k}">${c?`<i style="background:${c}"></i>`:""}${l}<small>${n}</small></button>`;}).join("");
+ const pool=T.filter(t=>(state.kind==="all"||t.k===state.kind)&&(state.tier==="all"||t.tier===state.tier)&&agOK(t,state.ag)&&(state.q?match(t):inArea(t)));
+ const cs=CATS.filter(([k])=>!AREA||state.q||pool.some(t=>t.cats.includes(k)));
+ $("#cats").innerHTML='<span class="thumb"></span>'+[["all",AREA&&!state.q?AR[AREA].l+" 전체":"전체",""],...cs].map(([k,l,c])=>{const n=k==="all"?pool.length:pool.filter(t=>t.cats.includes(k)).length;return `<button type="button" data-cat="${k}" aria-pressed="${state.cat===k}">${c?`<i style="background:${c}"></i>`:""}${l}<small>${n}</small></button>`;}).join("");
  const ks=["all",...Object.keys(KINDS).filter(k=>T.some(t=>t.k===k))];
  $("#kind").innerHTML=ks.map(k=>`<option value="${k}"${state.kind===k?" selected":""}>${k==="all"?"모든 형태":KINDS[k]}</option>`).join("");
  $("#tierSel").innerHTML=["all","pick","use","watch"].map(k=>`<option value="${k}"${state.tier===k?" selected":""}>${k==="all"?"모든 등급":TIERS[k]+" "+T.filter(t=>t.tier===k).length}</option>`).join("");
@@ -108,7 +112,7 @@ const render=()=>{
  const vis=T.filter(match);
  const cnt=$("#count");cnt.innerHTML=`<b data-v="${cnt.querySelector("b")?.dataset.v||0}">0</b>개`;roll(cnt.querySelector("b"),vis.length);
  $("#agnote").textContent=state.ag!=="all"?`${state.ag}: README가 이름을 밝힌 도구와, 모든 MCP 클라이언트·skills CLI로 쓸 수 있는 도구를 함께 보여 줘요.`:"";
- const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=state.q?`전체 분류에서 "${state.q}" 검색 결과예요. 검색어를 지우면 고른 분류로 돌아가요.`:"";
+ const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=state.q?`${AREA?"모든 영역":"전체 분류"}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
  let i=0;
  const body=g=>state.vt==="grid"?`<div class="tiles">${g.map(t=>tile(t,i++)).join("")}</div>`:`<div class="group rise">${g.map(trow).join("")}</div>`;
  if(!vis.length)$("#list").innerHTML='<p class="empty">조건에 맞는 도구가 없어요. 등급·에이전트·검색어를 바꿔 보세요.</p>';
@@ -140,9 +144,9 @@ const openTool=(id,push=true)=>{
  </div>`;
  $("#scrim").classList.add("on");d.classList.add("on");d.querySelector(".dbody").scrollTop=0;
  setTimeout(()=>$("#dx")?.focus(),60);
- if(push&&view==="tools")try{history.replaceState(null,"","#t-"+id);}catch(e){}
+ if(push&&view==="tools")try{history.replaceState(null,"",aHash("t-"+id));}catch(e){}
 };
-const closeTool=quiet=>{const was=$("#drawer").classList.contains("on");$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");if(quiet===true||!was)return;if(view==="tools"&&location.hash.startsWith("#t-"))try{history.replaceState(null,"","#"+state.cat);}catch(e){}lastFocus?.focus?.();};
+const closeTool=quiet=>{const was=$("#drawer").classList.contains("on");$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");if(quiet===true||!was)return;if(view==="tools"&&/^#(@[a-z]+\/)?t-/.test(location.hash))try{history.replaceState(null,"",aHash(state.cat));}catch(e){}lastFocus?.focus?.();};
 $("#scrim").addEventListener("click",()=>closeTool());
 $("#drawer").addEventListener("click",e=>{if(e.target.closest("#dx"))closeTool();});
 addEventListener("keydown",e=>{
@@ -199,19 +203,21 @@ $("#roleSeg").addEventListener("click",e=>{const b=e.target.closest("[data-role]
 
 /* stack */
 const renderStack=()=>{
- const byLayer=l=>sortT(T.filter(t=>t.layer===l));
+ const byLayer=l=>sortT(T.filter(t=>t.layer===l&&inArea(t)));
  $("#layers").innerHTML=LAYERS.map(([k,l,desc,c])=>{
   let body;
-  if(k==="domain")body=DOMAINS.map(([d,dl])=>`<p class="s2">${dl}</p><div class="chips">${byLayer(d).map(t=>tchip(t.id)).join("")}</div>`).join("");
+  if(AREA&&(k==="domain"?!DOMAINS.some(([d])=>byLayer(d).length):!byLayer(k).length))return "";
+  if(k==="domain")body=DOMAINS.filter(([d])=>byLayer(d).length).map(([d,dl])=>`<p class="s2">${dl}</p><div class="chips">${byLayer(d).map(t=>tchip(t.id)).join("")}</div>`).join("");
   else if(k==="local")body=`<p class="s2">에이전트 본체 (이 페이지의 도구들이 붙는 곳)</p><div class="chips">${AGS.map(a=>`<span class="ag" style="font-size:13.5px;padding:5px 11px;border-radius:999px">${a}</span>`).join("")}</div><p class="s2">로컬 모델 실행</p><div class="chips">${byLayer("local").map(t=>tchip(t.id)).join("")}</div>`;
   else body=`<div class="chips">${byLayer(k).map(t=>tchip(t.id)).join("")}</div>`;
   return `<div class="lyr" style="--lc:${c}"><div><h3><i></i>${l}</h3><p>${desc}</p></div><div>${body}</div></div>`;}).join("");
+ $("#stepsec").hidden=!!AREA&&!["plan","dev","ai"].includes(AREA);
  $("#steps").innerHTML=STEPS.map(([h,tool,id,p,ex,c],i)=>`<li style="--c:${c}"><div class="n">${i+1}</div><h3>${esc(h)}</h3><p><a href="#" data-tool="${id}">${esc(tool)}</a> · ${esc(p)}</p>${cmdHtml({l:"예시 요청",c:ex})}</li>`).join("");
 };
 
 /* compare */
 const renderCompare=()=>{
- $("#cmp").innerHTML=G.compare.map(([h,verdict,ids])=>`<div class="cmpg"><h2>${esc(h)}</h2><p class="verdict">${esc(verdict)}</p><div class="tbl scroll"><table class="stack"><thead><tr><th>도구</th><th>등급</th><th>이럴 때</th><th>주의</th><th>지원 에이전트</th></tr></thead><tbody>${ids.map(id=>{const t=BY[id];const n=t.ag.filter(a=>AGS.includes(a)).length;return `<tr><td><a data-tool="${esc(id)}" href="#">${esc(t.n)}</a></td><td>${tierB(t.tier)}</td><td>${esc(t.w)}</td><td>${esc(t.c||"—")}</td><td>${n?`코딩 에이전트 ${n}종`:esc(t.ag.map(a=>AGSHORT[a]||a).join(", ")||"—")}</td></tr>`;}).join("")}</tbody></table></div></div>`).join("");
+ $("#cmp").innerHTML=G.compare.filter(g=>!AREA||g[2].some(id=>BY[id]&&inArea(BY[id]))).map(([h,verdict,ids])=>`<div class="cmpg"><h2>${esc(h)}</h2><p class="verdict">${esc(verdict)}</p><div class="tbl scroll"><table class="stack"><thead><tr><th>도구</th><th>등급</th><th>이럴 때</th><th>주의</th><th>지원 에이전트</th></tr></thead><tbody>${ids.map(id=>{const t=BY[id];const n=t.ag.filter(a=>AGS.includes(a)).length;return `<tr><td><a data-tool="${esc(id)}" href="#">${esc(t.n)}</a></td><td>${tierB(t.tier)}</td><td>${esc(t.w)}</td><td>${esc(t.c||"—")}</td><td>${n?`코딩 에이전트 ${n}종`:esc(t.ag.map(a=>AGSHORT[a]||a).join(", ")||"—")}</td></tr>`;}).join("")}</tbody></table></div></div>`).join("");
 };
 
 /* posts, credits, excluded */
@@ -241,19 +247,22 @@ const renderTerms=()=>{
   {id:"tgall",t:"패턴 사전 전체",html:`<p class="src">UI Pattern Atlas(MIT)의 등록 패턴 전체를 이름·한 줄 설명·분류·원본 코드 경로로 옮겨 왔어요. 사이트가 닫혀도 프로젝트 폴더의 백업(backups/ui-pattern-atlas)에서 코드를 찾을 수 있어요.</p>
    <div class="afil"><label for="aq" class="sr">패턴 검색</label><input id="aq" type="search" placeholder="패턴 검색: 확인 창, 토글, toast" autocomplete="off"><label for="acat" class="sr">분류</label><select id="acat" class="fsel"></select><div class="segc" id="akind" role="group" aria-label="종류"><span class="thumb"></span><button type="button" data-k="all" aria-pressed="true">전체</button><button type="button" data-k="pattern" aria-pressed="false">UI 패턴</button><button type="button" data-k="concept" aria-pressed="false">UX 개념</button></div><span class="count" id="acount"></span></div>
    <div class="group" id="alist"><p class="empty">패턴 사전을 불러오는 중이에요…</p></div><div style="text-align:center;margin-top:14px"><button type="button" class="rcp" id="amore" hidden>더 보기</button></div>`}];
+ const gs=groups.filter(g=>gIn(g.t));groups.length=0;groups.push(...gs);
  $("#tnav").innerHTML='<span class="thumb"></span>'+groups.map((g,i)=>`<button type="button" data-jump="${g.id}" aria-pressed="${i===0}">${esc(g.t)}</button>`).join("");
  $("#termbox").innerHTML=groups.map(g=>`<div class="tgrp" id="${g.id}"><h3>${esc(g.t)}</h3>${g.html}</div>`).join("");
+ if(!groups.length)$("#termbox").innerHTML='<p class="empty">이 영역에는 아직 용어 묶음이 없어요.</p>';
  document.querySelectorAll(".dm").forEach(el=>dmio.observe(el));
+ if(AT&&AT.items&&AT.items.length)fillAtlas();
  requestAnimationFrame(()=>segThumb($("#tnav")));
 };
 /* full Atlas catalog list */
 let AT=null,aState={q:"",cat:"all",k:"all",n:60};
 const atlasHref=it=>"https://ui-pattern-atlas.pages.dev/"+(it.kind==="concept"?"concepts/":"patterns/")+it.slug;
+const fillAtlas=()=>{if(!$("#acat"))return;const d=AT;$("#acat").innerHTML='<option value="all">모든 분류</option>'+d.cats.map(c=>`<option value="${esc(c.id)}"${aState.cat===c.id?" selected":""}>${esc(c.ko)} (${d.items.filter(i=>i.cat===c.id).length})</option>`).join("");if($("#aq"))$("#aq").value=aState.q;renderAtlas();};
 const loadAtlas=()=>{if(AT)return;AT={items:[],cats:[]};fetch("atlas.json").then(r=>r.json()).then(d=>{AT=d;window.__ATLAS=d;const cm=Object.fromEntries(d.cats.map(c=>[c.id,c.ko]));AT.cm=cm;
- $("#acat").innerHTML='<option value="all">모든 분류</option>'+d.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.ko)} (${d.items.filter(i=>i.cat===c.id).length})</option>`).join("");
- renderAtlas();}).catch(()=>{$("#alist").innerHTML='<p class="empty">패턴 사전을 불러오지 못했어요.</p>';});};
+ fillAtlas();}).catch(()=>{if($("#alist"))$("#alist").innerHTML='<p class="empty">패턴 사전을 불러오지 못했어요.</p>';});};
 const renderAtlas=()=>{
- if(!AT||!AT.items.length)return;
+ if(!AT||!AT.items.length||!$("#alist"))return;
  const q=aState.q.toLowerCase();
  const vis=AT.items.filter(it=>(aState.cat==="all"||it.cat===aState.cat)&&(aState.k==="all"||it.kind===aState.k)&&(!q||[it.name,it.ko,it.sum,it.en,it.slug,(it.al||[]).join(" "),AT.cm[it.cat]].join(" ").toLowerCase().includes(q)));
  $("#acount").textContent=`${vis.length}개`;
@@ -265,6 +274,55 @@ document.addEventListener("input",e=>{if(e.target.id==="aq"){clearTimeout(e.targ
 document.addEventListener("change",e=>{if(e.target.id==="acat"){aState.cat=e.target.value;aState.n=60;renderAtlas();}});
 document.addEventListener("click",e=>{const b=e.target.closest("#akind [data-k]");if(b){aState.k=b.dataset.k;aState.n=60;$("#akind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));segThumb($("#akind"));renderAtlas();}if(e.target.closest("#amore")){aState.n+=60;renderAtlas();}});
 $("#tnav").addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(!b)return;$("#tnav").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));segThumb($("#tnav"));const el=document.getElementById(b.dataset.jump);el&&el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});});
+
+/* ===== areas: landing cards, roadmap, area home, switcher ===== */
+const ROAD=[["01","아이디어·기획","PRD·리서치·문서","plan"],["02","디자인","화면·모션·UI 패턴","design"],["03","개발","작업 방식·테스트·보안","dev"],["04","AI 붙이기","에이전트·MCP·비용","ai"],["05","출시·마케팅","랜딩·카피·영상","growth"],["06","운영·점검","리뷰·보안·회귀","dev"]];
+const aTools=id=>T.filter(t=>(t.areas||[]).includes(id));
+const aTerms=id=>TJ.terms.filter(x=>(GAREA[x.group]||[]).includes(id)).length;
+const areaCard=a=>`<a class="acard" href="#@${esc(a.id)}" style="--c:${esc(a.c)}"><b>${esc(a.l)}</b><span>${esc(a.d)}</span><small><em>${aTools(a.id).length}</em> 도구 · <em>${aTerms(a.id)}</em> 용어</small><i class="arr" aria-hidden="true">→</i></a>`;
+const renderAreas=()=>{
+ $("#areas").innerHTML=AREAS.map(areaCard).join("");
+ $("#road").innerHTML=ROAD.filter(r=>AR[r[3]]).map(([n,t,d,a])=>`<a href="#@${a}" style="--c:${esc(AR[a].c)}"><span>${n}</span><b>${t}</b><small>${d}</small></a>`).join("");
+ $("#areaSeg").innerHTML=`<a href="#home" data-a="">전체</a>`+AREAS.map(a=>`<a href="#@${esc(a.id)}" data-a="${esc(a.id)}" style="--c:${esc(a.c)}"><i></i>${esc(a.l)}</a>`).join("");
+};
+const renderArea=()=>{
+ if(!AREA)return;const a=AR[AREA],ts=aTools(AREA),pk=sortT(ts.filter(t=>t.tier==="pick"));
+ $("#a-crumb").textContent=a.l;$("#a-title").textContent=a.l;$("#a-desc").textContent=a.d;
+ const nc=G.compare.filter(g=>g[2].some(id=>BY[id]&&inArea(BY[id]))).length;
+ $("#a-figs").innerHTML=[[ts.length,"도구"],[pk.length,"팀 추천"],[aTerms(AREA),"용어"],[nc,"비교 묶음"]].map(([n,l])=>`<li><b>${n}</b><span>${l}</span></li>`).join("");
+ $("#a-tiles").innerHTML=[["all","도구","분류·등급·에이전트로 걸러 보기"],["terms","용어 사전","정확한 이름으로 시키기"],["compare","비교","겹치는 도구와 고르는 기준"],["stack","스택 구조","층별 도구 지도"]].map(([h,t,d])=>`<a href="${aHash(h)}"><b>${t}</b><span>${d}</span><i aria-hidden="true">→</i></a>`).join("");
+ const base=pk.length?pk:sortT([...ts]).slice(0,6);
+ $("#a-basesub").textContent=pk.length?`이 영역의 팀 추천 도구 ${pk.length}개예요. 누르면 설치 명령이 열려요.`:"팀 추천이 아직 없어서 상황별 도구 중 먼저 볼 것을 골랐어요.";
+ $("#a-base").innerHTML=base.map((t,i)=>`<div class="bt rise" style="--c:${colorOf(t)};--i:${i}" data-tool="${esc(t.id)}" tabindex="0" role="button">${ico(t)}<h3>${esc(t.n)}</h3><p>${esc(t.w)}</p></div>`).join("");
+ const dc=G.decide.filter(([,pick])=>BY[pick]&&inArea(BY[pick]));
+ $("#a-decide-sec").hidden=!dc.length;
+ $("#a-decide").innerHTML=dc.map(([q,pick,alts,why],i)=>{const t=BY[pick];return `<div class="row qa noicon rise" style="--i:${i}" data-tool="${esc(pick)}" tabindex="0" role="button"><div><h3>${esc(q)}</h3><p>${esc(why)}</p></div><div class="ans">${ico(t)}<div><b>${esc(t.n)}</b>${alts.length?`<span class="alt">대안 · ${alts.map(x=>esc(BY[x]?.n||x)).join(", ")}</span>`:""}</div></div>${CHEV}</div>`;}).join("");
+ const nw=ts.filter(t=>t.p.some(p=>p>=NEWFROM)).sort((x,y)=>Math.max(...y.p,0)-Math.max(...x.p,0)||tierRank[x.tier]-tierRank[y.tier]);
+ $("#a-new-sec").hidden=!nw.length;$("#a-newsub").textContent=`게시물 ${NEWFROM}~${POSTS.length}번에서 이 영역에 들어온 도구 ${nw.length}개예요.`;
+ $("#a-new").innerHTML=nw.slice(0,8).map(trow).join("");
+ $("#a-others").innerHTML=AREAS.filter(x=>x.id!==AREA).map(areaCard).join("");
+};
+$("#a-new").addEventListener("click",e=>{if(e.target.closest(".cp,.rcp,a"))return;const c=e.target.closest(".trow");if(c)openTool(c.dataset.id);});
+const applyArea=()=>{
+ document.body.style.setProperty("--ac",AREA?AR[AREA].c:"#007aff");
+ document.body.classList.toggle("in-area",!!AREA);
+ document.querySelectorAll("#areaSeg a").forEach(x=>{if((x.dataset.a||null)===AREA)x.setAttribute("aria-current","true");else x.removeAttribute("aria-current");});
+ document.querySelectorAll("nav a[data-v]").forEach(x=>{const v=x.dataset.v;x.href=v==="home"?(AREA?"#@"+AREA:"#home"):v==="tools"?aHash(state.cat||"all"):(v==="mcp"||v==="posts")?"#"+v:aHash(v);if(v==="home")x.textContent=AREA?"영역 홈":"홈";});
+ document.querySelectorAll(".phead h1.lt").forEach(h=>{let t=h.querySelector(".atag");if(!t){t=document.createElement("span");t.className="atag";h.prepend(t);}t.hidden=!AREA;t.textContent=AREA?AR[AREA].l:"";});
+ if(AREA&&state.cat!=="all"&&!T.some(t=>inArea(t)&&t.cats.includes(state.cat)))state.cat="all";
+ renderChips();render();renderStack();renderCompare();renderTerms();renderArea();
+ document.title=AREA?`${AR[AREA].l} · 팀 AI 툴킷`:"팀 AI 툴킷";
+};
+/* keep in-page links inside the chosen area; switching areas keeps the current screen */
+document.addEventListener("click",e=>{
+ const sw=e.target.closest("#areaSeg a");
+ if(sw){e.preventDefault();const id=sw.dataset.a||"";const rest=view==="tools"?"all":["stack","compare","terms"].includes(view)?view:"";location.hash=id?"#@"+id+(rest?"/"+rest:""):(rest?"#"+rest:"#home");return;}
+ const ah=e.target.closest("[data-ah]");if(ah){e.preventDefault();location.hash=aHash(ah.dataset.ah);return;}
+ if(!AREA)return;
+ const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.scroll||a.closest("#nav,.mnav,.areas,.road,.crumb,.atiles"))return;
+ const h=a.getAttribute("href").slice(1);
+ if(h==="all"||CAT[h]||["stack","compare","terms"].includes(h)){e.preventDefault();location.hash=aHash(h);}
+},true);
 /* network canvas (home hero) */
 const net=(()=>{
  const cv=$("#net"),tip=$("#tip"),ctx=cv.getContext("2d");
@@ -352,13 +410,17 @@ const showView=v=>{
  if(v==="terms"){loadAtlas();requestAnimationFrame(()=>{segThumb($("#tnav"));segThumb($("#akind"));});}
  if(v==="home")requestAnimationFrame(()=>segThumb($("#roleSeg")));
 };
+let routed=false;
 const route=()=>{
- const h=decodeURIComponent(location.hash.slice(1));
+ let h=decodeURIComponent(location.hash.slice(1)),a=null;
+ if(h.startsWith("@")){const p=h.slice(1).split("/");if(AR[p[0]]){a=p[0];h=p.slice(1).join("/");}else h="";}
+ if(a!==AREA||!routed){AREA=a;routed=true;applyArea();}
  if(h.startsWith("t-")){const t=BY[h.slice(2)];if(t){if(!t.cats.includes(state.cat)&&state.cat!=="all")state.cat=t.cats[0];showView("tools");renderChips();render();openTool(t.id,false);return;}}
  closeTool(true);
- if(!h||VIEWS.includes(h)){showView(h||"home");if((h||"home")==="home")net.init();return;}
+ if(!h){showView(AREA?"area":"home");if(!AREA)net.init();return;}
+ if(VIEWS.includes(h)&&h!=="area"){showView(h);if(h==="home")net.init();return;}
  const cat=h==="all"||CAT[h]?h:"all";
- const prev=view;state.cat=cat;save();showView("tools");document.querySelectorAll(".nav-tools").forEach(a=>a.href="#"+cat);renderChips();render();
+ const prev=view;state.cat=cat;save();showView("tools");document.querySelectorAll(".nav-tools").forEach(x=>x.href=aHash(cat));renderChips();render();
  if(prev==="tools"&&$("#tools").getBoundingClientRect().top<0)$("#tools").scrollIntoView();
 };
 addEventListener("hashchange",route);
@@ -367,7 +429,7 @@ addEventListener("hashchange",route);
 $("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;if(state.q){state.q="";$("#q").value="";}if(location.hash==="#"+b.dataset.cat)route();else location.hash=b.dataset.cat;});
 for(const [id,key] of [["#kind","kind"],["#tierSel","tier"],["#agSel","ag"]])$(id).addEventListener("change",e=>{state[key]=e.target.value;save();renderChips();render();});
 document.querySelectorAll("[data-vt]").forEach(b=>b.addEventListener("click",()=>{state.vt=b.dataset.vt;save();renderChips();render();}));
-let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim();if(view!=="tools"){location.hash=state.cat;return;}renderChips();render();},160);});
+let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim();if(view!=="tools"){location.hash=aHash(state.cat);return;}renderChips();render();},160);});
 const segRO=new ResizeObserver(()=>{segThumb($("#cats"));segThumb($("#roleSeg"));segThumb($("#tnav"));});
 segRO.observe(document.body);
 const edge=el=>{if(!el)return;const m=el.scrollWidth-el.clientWidth;el.classList.toggle("fade-r",m>2&&el.scrollLeft<m-2);el.classList.toggle("fade-l",el.scrollLeft>2);};
@@ -380,7 +442,7 @@ Promise.all(["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw n
  applyTerms(tj);
  UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=d.excluded||[];G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
  roll($("#s-n"),T.length);roll($("#s-p"),T.filter(t=>t.tier==="pick").length);roll($("#s-a"),AGS.filter(a=>T.some(t=>t.ag.includes(a))).length);roll($("#s-at"),d.atlasCount||630);
- renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();
+ renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();renderAreas();
  route();
 }).catch(err=>{console.error(err);$("#list").innerHTML='<p class="empty">도구 목록을 불러오지 못했어요. 페이지를 새로 고쳐 보세요.</p>';});
 }
