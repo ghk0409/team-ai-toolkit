@@ -124,7 +124,7 @@ const render=()=>{
 
 /* drawer (sheet) */
 let lastFocus=null;
-const XV="20261222i";let XP=null;
+const XV="20261223a";let XP=null;
 const loadEx=()=>XP||(XP=Promise.all([
  fetch("ex/examples.json?v="+XV).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),
  new Promise((res,rej)=>{if(window.XR)return res();const l=document.createElement("link");l.rel="stylesheet";l.href="ex/ex.css?v="+XV;document.head.appendChild(l);const s=document.createElement("script");s.src="ex/ex.js?v="+XV;s.onload=res;s.onerror=rej;document.head.appendChild(s);})
@@ -419,13 +419,13 @@ const ym=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?`${m[1]}년 ${+m[2]
 const due=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");if(!m)return false;const n=new Date();return n.getFullYear()*12+n.getMonth()+1>=(+m[1])*12+(+m[2]);};
 const insTile=x=>{const k=IK()[x.kind]||{l:x.kind,c:"#8e8e93"};return `<a class="ifl" href="${aHash("insights")}" data-ins="${esc(x.id)}" style="--c:${k.c}"><small>${esc(k.l)}${x.asOf?" · "+esc(ym(x.asOf))+" 기준":""}${x.trust==="low"?" · 출처 미확인":""}</small><b>${esc(x.title)}</b><span>${esc(x.short||"")}</span></a>`;};
 const SWH={hand:'<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M8 40 C20 10 30 50 44 24 S70 46 92 14"/><path class="k" d="M14 52 C30 44 52 58 84 46"/></svg>',type:"<i>TYPO</i>",collage:"<i>TICKET</i><i>No.27</i><i>2027</i>",whim:"<i>✦</i><i>✧</i><i>✦</i>",code:" ___ ___  _\n|_ _|   \\| |\n | || |) | |\n|___|___/|_|\n> run build_\n  ok 128ms",bling:"<i></i><i></i><i></i><i></i>",aero:"<i></i><i></i><i></i>"};
-const swatch=k=>`<div class="isw isw-${esc(k)}">${k==="code"?esc(SWH.code):SWH[k]||""}</div>`;
+const swatch=k=>k?`<div class="isw isw-${esc(k)}">${k==="code"?esc(SWH.code):SWH[k]||""}</div>`:"";
 const insCard=x=>{
  const k=IK()[x.kind]||{l:x.kind,c:"#8e8e93"},tr=INS.trust?.[x.trust]||"";
  const badges=`<span class="ib k" style="--c:${k.c}">${esc(k.l)}</span>${x.asOf?`<span class="ib">${esc(ym(x.asOf))} 기준</span>`:""}${x.recheck?`<span class="ib ${due(x.recheck)?"w":""}">${due(x.recheck)?"다시 확인할 때예요":esc(ym(x.recheck))+"에 다시 확인"}</span>`:""}${x.trust==="low"?`<span class="ib w">${esc(x.trustNote||tr)}</span>`:`<span class="ib">${esc(x.trustNote||tr)}</span>`}`;
  let body="";
  if(x.kind==="trend")body=`<div class="ikw">${x.points.map((p,i)=>`<button type="button" class="ikk" data-p="${i}" aria-pressed="${i===0}">${swatch(p.sw)}<b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join("")}</div><div class="iprompt"><p>${esc(x.points[0].p)}</p>${cpBtn(x.points[0].p,"","복사")}</div>`;
- else if(x.kind==="case")body=`<ol class="isteps">${x.steps.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol>`;
+ else if(x.steps)body=`<ol class="isteps">${x.steps.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol>`;
  else body=`<div class="group">${x.points.map(p=>`<div class="row noicon"><div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></div><div class="acts">${cpBtn(p.p,"","요청 문장 복사")}</div></div>`).join("")}</div>`;
  const tools=x.tools.filter(id=>BY[id]).map(id=>`<button type="button" class="tchip" data-tool="${esc(id)}" style="--c:${colorOf(BY[id])}"><i></i>${esc(BY[id].n)}</button>`).join("");
  const terms=x.terms.map(g=>`<a class="tchip" href="${aHash("terms")}" data-tg="${esc(g)}"><i style="background:var(--label3)"></i>${esc(g)} (용어)</a>`).join("");
