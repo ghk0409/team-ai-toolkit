@@ -87,23 +87,24 @@ const trow=t=>{const fc=firstCmd(t);return `<div class="row trow" data-id="${esc
 const tile=(t,i)=>{const fc=firstCmd(t);return `<article class="tile" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)};--i:${Math.min(i,18)}"><div class="hd">${ico(t)}<h4>${esc(t.n)}</h4>${tierB(t.tier)}</div><p>${esc(t.d)}</p>${agChips(t,4)}${fc?`<div class="q"><code>${esc(fc.split("\n")[0])}</code>${cpBtn(fc)}</div>`:""}</article>`;};
 const tchip=id=>{const t=BY[id];if(!t)return "";return `<button type="button" class="tchip ${t.tier}" data-tool="${esc(id)}" style="--c:${colorOf(t)}"><i></i>${esc(t.n)}</button>`;};
 
-const match=t=>{
- if(state.kind!=="all"&&t.k!==state.kind)return false;
- if(state.tier!=="all"&&t.tier!==state.tier)return false;
- if(!agOK(t,state.ag))return false;
- if(!state.q)return inArea(t)&&(state.cat==="all"||t.cats.includes(state.cat));
+const match=(t,skip)=>{
+ if(skip!=="kind"&&state.kind!=="all"&&t.k!==state.kind)return false;
+ if(skip!=="tier"&&state.tier!=="all"&&t.tier!==state.tier)return false;
+ if(skip!=="ag"&&!agOK(t,state.ag))return false;
+ if(skip!=="cat"&&state.cat!=="all"&&!t.cats.includes(state.cat))return false;
+ if(!state.q)return inArea(t);
  const h=[t.n,t.d,t.s,t.a,t.id,t.w,t.cats.map(c=>CAT[c]?.l).join(" "),KINDS[t.k],t.ag.join(" "),TIERS[t.tier]].join(" ").toLowerCase();
  return state.q.toLowerCase().split(/\s+/).every(w=>h.includes(w));
 };
 const tierRank={pick:0,use:1,watch:2};
 const sortT=a=>a.sort((x,y)=>tierRank[x.tier]-tierRank[y.tier]);
 const renderChips=()=>{
- const pool=T.filter(t=>(state.kind==="all"||t.k===state.kind)&&(state.tier==="all"||t.tier===state.tier)&&agOK(t,state.ag)&&(state.q?match(t):inArea(t)));
+ const pool=T.filter(t=>match(t,"cat"));
  const cs=CATS.filter(([k])=>!AREA||state.q||pool.some(t=>t.cats.includes(k)));
  $("#cats").innerHTML='<span class="thumb"></span>'+[["all",AREA&&!state.q?AR[AREA].l+" 전체":"전체",""],...cs].map(([k,l,c])=>{const n=k==="all"?pool.length:pool.filter(t=>t.cats.includes(k)).length;return `<button type="button" data-cat="${k}" aria-pressed="${state.cat===k}">${c?`<i style="background:${c}"></i>`:""}${l}<small>${n}</small></button>`;}).join("");
  const ks=["all",...Object.keys(KINDS).filter(k=>T.some(t=>t.k===k))];
  $("#kind").innerHTML=ks.map(k=>`<option value="${k}"${state.kind===k?" selected":""}>${k==="all"?"모든 형태":KINDS[k]}</option>`).join("");
- $("#tierSel").innerHTML=["all","pick","use","watch"].map(k=>`<option value="${k}"${state.tier===k?" selected":""}>${k==="all"?"모든 등급":TIERS[k]+" "+T.filter(t=>t.tier===k).length}</option>`).join("");
+ $("#tierSel").innerHTML=["all","pick","use","watch"].map(k=>`<option value="${k}"${state.tier===k?" selected":""}>${k==="all"?"모든 등급":TIERS[k]+" "+T.filter(t=>t.tier===k&&match(t,"tier")).length}</option>`).join("");
  $("#agSel").innerHTML=["all",...AGS].map(k=>`<option value="${k}"${state.ag===k?" selected":""}>${k==="all"?"모든 에이전트":k}</option>`).join("");
  document.querySelectorAll("[data-vt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vt===state.vt));
  requestAnimationFrame(()=>segThumb($("#cats")));
@@ -113,11 +114,11 @@ const render=()=>{
  const cnt=$("#count");cnt.innerHTML=`<b data-v="${cnt.querySelector("b")?.dataset.v||0}">0</b>개`;roll(cnt.querySelector("b"),vis.length);
  $("#agnote").textContent=state.ag!=="all"?`${state.ag}: README가 이름을 밝힌 도구와, 모든 MCP 클라이언트·skills CLI로 쓸 수 있는 도구를 함께 보여 줘요.`:"";
  {const hs=insHits(state.q),qi=$("#qins");qi.hidden=!hs.length;qi.innerHTML=hs.length?`<b>인사이트에서도 찾았어요</b>${hs.map(x=>`<a href="${aHash("insights")}" data-ins="${esc(x.id)}">${esc(x.title)}</a>`).join("")}`:"";}
- const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=state.q?`${AREA?"모든 영역":"전체 분류"}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
+ const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=state.q?`${AREA?"모든 영역":"전체"}${state.cat!=="all"&&CAT[state.cat]?`의 ${CAT[state.cat].l} 분류`:state.cat==="all"&&!AREA?" 분류":""}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
  let i=0;
  const body=g=>state.vt==="grid"?`<div class="tiles">${g.map(t=>tile(t,i++)).join("")}</div>`:`<div class="group rise">${g.map(trow).join("")}</div>`;
  if(!vis.length)$("#list").innerHTML='<p class="empty">조건에 맞는 도구가 없어요. 등급·에이전트·검색어를 바꿔 보세요.</p>';
- else if(state.cat==="all"||state.q)$("#list").innerHTML=CATS.map(([k,l,c])=>{const g=sortT(vis.filter(t=>t.cats[0]===k));return g.length?`<div class="grp"><i style="background:${c}"></i><h3>${l}</h3><span>${g.length}</span></div>${body(g)}`:"";}).join("");
+ else if(state.cat==="all")$("#list").innerHTML=CATS.map(([k,l,c])=>{const g=sortT(vis.filter(t=>t.cats[0]===k)),x=vis.filter(t=>t.cats[0]!==k&&t.cats.includes(k)).length;if(!g.length&&!x)return "";const more=x?`<button type="button" class="grpmore" data-gcat="${k}">${g.length?`다른 분류에 ${x}개 더`:`다른 분류에 ${x}개 있어요`}</button>`:"";return g.length?`<div class="grp"><i style="background:${c}"></i><h3>${l}</h3><span>${g.length}</span>${more}</div>${body(g)}`:`<div class="grp thin"><i style="background:${c}"></i><h3>${l}</h3><span>0</span>${more}</div>`;}).join("");
  else $("#list").innerHTML=body(sortT(vis));
  net.highlight(state.cat,vis);
 };
@@ -489,10 +490,12 @@ const route=()=>{
 addEventListener("hashchange",route);
 
 /* events */
-$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;if(state.q){state.q="";$("#q").value="";}if(location.hash==="#"+b.dataset.cat)route();else location.hash=b.dataset.cat;});
+const goCat=c=>{const h=aHash(c);if(location.hash===h)route();else location.hash=h;};
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)goCat(b.dataset.cat);});
+$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-gcat]");if(b){e.stopPropagation();goCat(b.dataset.gcat);}});
 for(const [id,key] of [["#kind","kind"],["#tierSel","tier"],["#agSel","ag"]])$(id).addEventListener("change",e=>{state[key]=e.target.value;save();renderChips();render();});
 document.querySelectorAll("[data-vt]").forEach(b=>b.addEventListener("click",()=>{state.vt=b.dataset.vt;save();renderChips();render();}));
-let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim();if(view!=="tools"){location.hash=aHash(state.cat);return;}keepQ();renderChips();render();},160);});
+let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{const nq=e.target.value.trim();if(nq&&!state.q&&state.cat!=="all"){state.cat="all";save();}state.q=nq;if(view!=="tools"){location.hash=aHash(state.cat);return;}keepQ();renderChips();render();},160);});
 const segRO=new ResizeObserver(()=>{segThumb($("#cats"));segThumb($("#roleSeg"));segThumb($("#tnav"));segThumb($("#ikind"));});
 segRO.observe(document.body);
 const edge=el=>{if(!el)return;const m=el.scrollWidth-el.clientWidth;el.classList.toggle("fade-r",m>2&&el.scrollLeft<m-2);el.classList.toggle("fade-l",el.scrollLeft>2);};

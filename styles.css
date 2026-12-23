@@ -625,3 +625,6 @@ body.pv-open .fab{opacity:0;pointer-events:none}
 .psw:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media (hover:none){.psw span{opacity:.85;font-size:8.5px}}
 @media (prefers-reduced-motion:reduce){.psw{transition:none}}
+.grpmore{margin-left:auto;border:0;background:none;padding:4px 2px;font:inherit;font-size:14px;color:var(--accent);cursor:pointer;align-self:center}
+.grpmore:hover{text-decoration:underline}
+.grp.thin{margin:22px 0 4px;opacity:.85}.grp.thin h3{font-size:17px}
