@@ -403,16 +403,16 @@ const MCP={
   ["개발 안전 점검","API 키 노출을 점검할 때 쓰는 요청 문장을 팀 툴킷에서 찾아서 이 저장소에 바로 실행해 줘."],
   ["이어서 맡기기","랜딩 페이지에 움직이는 제품 데모를 넣고 싶어. 팀 툴킷에서 도구를 골라 주고, 설치 명령은 실행하기 전에 나한테 보여 줘."]],
  upd:[
-  ["게시물 추가","이 페이지 저장소(team-ai-toolkit)만 고치면 돼요. 도구는 data.json, 용어는 terms.json이에요. 올리고 나면 MCP도 다음 대화부터 같은 내용을 보여 줘요."],
-  ["다시 설치?","필요 없어요. MCP 서버가 시작할 때마다 이 저장소 main 브랜치의 data.json, terms.json, atlas.json을 직접 읽어요."],
-  ["인터넷이 없을 때","4초 안에 못 읽으면 MCP에 들어 있는 예비 사본을 써요. 그 사본은 MCP 저장소에서 아래 명령으로 맞추고 올리면 돼요."]],
- sync:"npm install\nnpm run sync      # team-ai-toolkit에서 세 파일을 받아 data/에 덮어써요\nnpm test          # 서버를 띄워 세 기능을 불러 봐요\ngit add data && git commit -m \"기본 데이터 맞추기\" && git push"
+  ["게시물 추가","이 페이지 저장소(team-ai-toolkit)만 고치면 돼요. 도구는 data.json, 용어는 terms.json이에요. 올리면 toolkit.weissflow.dev에 반영되고, MCP도 다음 대화부터 같은 내용을 보여 줘요."],
+  ["다시 설치?","필요 없어요. MCP 서버가 시작할 때마다 toolkit.weissflow.dev에서 data.json, terms.json, atlas.json을 읽어요. 이 사이트는 이 저장소의 main 브랜치로 만들어져요."],
+  ["인터넷이 없을 때","파일마다 4초 안에 못 읽으면 MCP에 들어 있는 예비 사본으로 답하고, 답 끝에 예비 데이터라고 알려 줘요. 예비 사본은 MCP 저장소의 GitHub Actions가 매일 새벽 4시쯤 사이트와 비교해 자동으로 맞춰요. 바로 맞추려면 아래 명령을 쓰면 돼요."]],
+ sync:"npm install\nnpm run sync      # toolkit.weissflow.dev에서 세 파일을 받아 data/에 덮어써요\nnpm test          # 서버를 띄워 세 기능을 불러 봐요\ngit add data && git commit -m \"기본 데이터 맞추기\" && git push"
 };
 const renderMcp=()=>{
  $("#mcp-install").innerHTML=MCP.install.map(([h,cs])=>`<h3 style="font-size:17px;margin:18px 0 8px">${esc(h)}</h3>${cs.map(cmdHtml).join("")}`).join("");
  $("#mcp-fn").innerHTML=MCP.fns.map(([h,id,d])=>`<li><b>${esc(h)}<br><code style="font-size:12px;font-weight:500;color:var(--label3)">${esc(id)}</code></b><span>${esc(d)}</span></li>`).join("");
  $("#mcp-ask").innerHTML=MCP.ask.map(([l,c])=>cmdHtml({l,c})).join("");
- $("#mcp-upd").innerHTML=MCP.upd.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")+`<li style="display:block">${cmdHtml({l:"MCP 저장소(team-ai-toolkit-mcp)에서, 예비 사본 맞추기 (가끔만)",c:MCP.sync})}</li>`;
+ $("#mcp-upd").innerHTML=MCP.upd.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")+`<li style="display:block">${cmdHtml({l:"MCP 저장소(team-ai-toolkit-mcp)에서, 예비 사본을 바로 맞추고 싶을 때만",c:MCP.sync})}</li>`;
 };
 
 /* insights: trends, cases, methods (insights.json) */
