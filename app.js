@@ -14,7 +14,7 @@ const STEPS=[
 ["지도 그리기","archify","archify","사용자·화면·저장·알림 덩어리로 구조도.","Use Archify to diagram this to-do app: users, screens, storage and notifications.","#e0a000"],
 ["나눠 만들기","Spec Kit","speckit","설계서 → 계획 → 할 일 목록으로 쪼개기.","/speckit-specify 할 일 앱: 목록·추가·완료 화면 3개, 기기에 저장, 마감 알림","#ff7a45"],
 ["확인하기","gstack","gstack","실제 브라우저로 띄워 확인하고 리뷰.","/review","#ff5c8a"]];
-let TJ={meta:{},terms:[]},LISTS=[],TERMS=[],MOTION=[],CORE=[],LAYOUT=[],TRANS=[],TEXTFX=[],SAFETY=[],DIAG=[],DEMO_SLUGS=new Set();
+let TJ={meta:{},terms:[]},LISTS=[],PALS=[],TERMS=[],MOTION=[],CORE=[],LAYOUT=[],TRANS=[],TEXTFX=[],SAFETY=[],DIAG=[],DEMO_SLUGS=new Set();
 const applyTerms=tj=>{
  const M=tj.meta,X=tj.terms,of=g=>X.filter(x=>x.group===g);
  CATS=M.cats.map(c=>[c.id,c.l,c.c||"#8e8e93"]);CAT=Object.fromEntries(CATS.map(c=>[c[0],{l:c[1],c:c[2]}]));
@@ -29,7 +29,7 @@ const applyTerms=tj=>{
  MOTION=gv("motion").map(g=>[g.sub,of(g.group).map(x=>[x.name,x.prompt])]);
  DIAG=of("정리 그림").map(x=>[x.name,x.meaning,x.prompt]);
  SAFETY=of("개발 안전 용어").map(x=>[x.ko,x.en,x.meaning,x.prompt,x.tools||[]]);
- TJ=tj;LISTS=gv("list").map(g=>({...g,items:of(g.group)}));
+ TJ=tj;LISTS=gv("list").map(g=>({...g,items:of(g.group)}));PALS=gv("palette").map(g=>({...g,items:of(g.group)}));
 };
 
 /* glossary added from posts 25, 28, 29, 19. [key(en), ko, what it does, demo key] */
@@ -242,6 +242,7 @@ const renderPosts=()=>{
 /* terms with demos */
 const dmio=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("play",e.isIntersecting)),{rootMargin:"60px"});
 const atl=k=>{const u=atlasUrl(k);return u?`<a href="${u}" target="_blank" rel="noopener">Atlas에서 보기 ↗</a>`:"";};
+const ink=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||"");if(!m)return "inherit";const n=parseInt(m[1],16),f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4;},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.4?"rgba(0,0,0,.72)":"rgba(255,255,255,.9)";};
 const renderTerms=()=>{
  const D=window.DEMOS||{};
  const demo=(k,sm)=>`<div class="dm${sm?" sm":""}" aria-hidden="true">${D[k]||""}</div>`;
@@ -256,6 +257,7 @@ const renderTerms=()=>{
   {id:"tg4",t:"정리 그림",html:`<p class="src">${src(15)}. "정리해 줘" 대신 그림 이름으로 시키라는 내용이에요. 게시물 예시: "이 회의 내용 스윔레인으로 그려 줘"</p><div class="mgrid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))">${DIAG.map(([n,w,pr])=>{CP.push(pr);return `<div class="mt"><button type="button" class="mt" data-c="${CP.length-1}" aria-label="${esc(n)} 요청 문장 복사" style="width:100%">${demo(n)}</button><b>${esc(n)}</b><small>${esc(w)}</small>${atl(n).replace("<a ",'<a class="al" ')}</div>`;}).join("")}</div>`},
   {id:"tgs",t:"개발 안전 용어",html:`<p class="src">${src(19)}. AI가 만든 코드는 "돌아간다"에서 끝내지 말고 키 노출·권한·입력 검증부터 확인하라는 내용이에요. 뜻과 점검 요청 문장은 제가 썼어요.</p><ol class="sfl">${SAFETY.map(([ko,en,m,ask,rel],i)=>`<li><div class="h"><b>${esc(ko)}</b><span>${esc(en)}</span></div><p>${esc(m)}</p><div class="acts">${cpBtn(ask,"",'점검 요청 복사')}${rel.filter(id=>BY[id]).map(id=>`<a href="#t-${esc(id)}" data-tool="${esc(id)}">${esc(BY[id].n)}</a>`).join("")}</div></li>`).join("")}</ol>`},
   ...LISTS.map((g,gi)=>({id:"tq"+gi,t:g.group,html:`<p class="src">${g.post?src(g.post)+". ":""}${esc(g.note||"")}</p>`+(g.items.some(x=>D[x.key])?`<div class="tgrid">${g.items.map(x=>`<div class="tc">${demo(x.key)}<h4>${esc(x.ko||x.name)} <span class="en">${esc(x.en||"")}</span></h4><p>${esc(x.meaning)}</p><div class="acts">${cpBtn(x.prompt,"",'요청 문장 복사')}${x.atlas?atl(x.key):""}</div></div>`).join("")}</div>`:`<ol class="sfl">${g.items.map(x=>`<li><div class="h"><b>${esc(x.ko||x.name)}</b><span>${esc(x.en||"")}</span></div><p>${esc(x.meaning)}</p><div class="acts">${cpBtn(x.prompt,"",'요청 문장 복사')}${x.atlas?atl(x.key):""}${(x.tools||[]).filter(id=>BY[id]).map(id=>`<a href="#t-${esc(id)}" data-tool="${esc(id)}">${esc(BY[id].n)}</a>`).join("")}</div></li>`).join("")}</ol>`)})),
+  ...PALS.map((g,gi)=>{const sets=[...new Set(g.items.map(x=>x.set||""))];const ps=(g.posts||[g.post]).filter(n=>POSTS[n-1]);return {id:"tp"+gi,t:g.group,html:`<p class="src">${ps.map(n=>`<a href="${esc(safeUrl(POSTS[n-1].u))}" target="_blank" rel="noopener">게시물 ${n}</a>`).join(", ")}${ps.length?" · "+esc(POSTS[ps[0]-1].a||"")+". ":""}${esc(g.note||"")}</p>`+sets.map(st=>`${st?`<p class="msub">${esc(st)}</p>`:""}<div class="pgrid">${g.items.filter(x=>(x.set||"")===st).map(x=>`<div class="pal"><div class="pstrip">${(x.hex||[]).map(h=>{CP.push(h);return `<button type="button" class="psw" data-c="${CP.length-1}" style="--sw:${esc(h)};color:${ink(h)}" aria-label="${esc(h)} 복사" title="${esc(h)} 복사"><span>${esc(h.replace("#",""))}</span></button>`;}).join("")}</div><h4>${esc(x.ko||x.name)} <span class="en">${esc(x.en||"")}</span></h4><p>${esc(x.meaning)}</p>${x.pnote?`<small>${esc(x.pnote)}</small>`:""}<div class="acts">${cpBtn((x.hex||[]).join(" "),"","색 코드 전체 복사")}${cpBtn(x.prompt,"","요청 문장 복사")}</div></div>`).join("")}</div>`).join("")};}),
   {id:"tgall",t:"패턴 사전 전체",html:`<p class="src">UI Pattern Atlas(MIT)의 등록 패턴 전체를 이름·한 줄 설명·분류·원본 코드 경로로 옮겨 왔어요. 사이트가 닫혀도 프로젝트 폴더의 백업(backups/ui-pattern-atlas)에서 코드를 찾을 수 있어요.</p>
    <div class="afil"><label for="aq" class="sr">패턴 검색</label><input id="aq" type="search" placeholder="패턴 검색: 확인 창, 토글, toast" autocomplete="off"><label for="acat" class="sr">분류</label><select id="acat" class="fsel"></select><div class="segc" id="akind" role="group" aria-label="종류"><span class="thumb"></span><button type="button" data-k="all" aria-pressed="true">전체</button><button type="button" data-k="pattern" aria-pressed="false">UI 패턴</button><button type="button" data-k="concept" aria-pressed="false">UX 개념</button></div><span class="count" id="acount"></span></div>
    <div class="group" id="alist"><p class="empty">패턴 사전을 불러오는 중이에요…</p></div><div style="text-align:center;margin-top:14px"><button type="button" class="rcp" id="amore" hidden>더 보기</button></div>`}];
