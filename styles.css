@@ -628,3 +628,5 @@ body.pv-open .fab{opacity:0;pointer-events:none}
 .grpmore{margin-left:auto;border:0;background:none;padding:4px 2px;font:inherit;font-size:14px;color:var(--accent);cursor:pointer;align-self:center}
 .grpmore:hover{text-decoration:underline}
 .grp.thin{margin:22px 0 4px;opacity:.85}.grp.thin h3{font-size:17px}
+/* views that don't change by area: no area bar, no area tag */
+body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] .atag,body[data-view="posts"] .atag{display:none}

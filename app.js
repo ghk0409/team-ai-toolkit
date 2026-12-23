@@ -324,7 +324,7 @@ const applyArea=()=>{
  document.body.style.setProperty("--ac",AREA?AR[AREA].c:"#007aff");
  document.body.classList.toggle("in-area",!!AREA);
  document.querySelectorAll("#areaSeg a").forEach(x=>{if((x.dataset.a||null)===AREA)x.setAttribute("aria-current","true");else x.removeAttribute("aria-current");});
- document.querySelectorAll("nav a[data-v]").forEach(x=>{const v=x.dataset.v;x.href=v==="home"?(AREA?"#@"+AREA:"#home"):v==="tools"?aHash(state.cat||"all"):(v==="mcp"||v==="posts")?"#"+v:aHash(v);if(v==="home")x.textContent=AREA?"영역 홈":"홈";});
+ document.querySelectorAll("nav a[data-v]").forEach(x=>{const v=x.dataset.v;x.href=v==="home"?(AREA?"#@"+AREA:"#home"):v==="tools"?aHash(state.cat||"all"):aHash(v);if(v==="home")x.textContent=AREA?"영역 홈":"홈";});
  document.querySelectorAll(".phead h1.lt").forEach(h=>{let t=h.querySelector(".atag");if(!t){t=document.createElement("span");t.className="atag";h.prepend(t);}t.hidden=!AREA;t.textContent=AREA?AR[AREA].l:"";});
  if(AREA&&state.cat!=="all"&&!T.some(t=>inArea(t)&&t.cats.includes(state.cat)))state.cat="all";
  renderChips();render();renderStack();renderCompare();renderTerms();renderInsights();renderArea();
@@ -338,7 +338,7 @@ document.addEventListener("click",e=>{
  if(!AREA)return;
  const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.scroll||a.closest("#nav,.mnav,.areas,.road,.crumb,.atiles"))return;
  const h=a.getAttribute("href").slice(1);
- if(h==="all"||CAT[h]||["stack","compare","terms","insights"].includes(h)){e.preventDefault();location.hash=aHash(h);}
+ if(h==="all"||CAT[h]||["stack","compare","terms","insights","mcp","posts"].includes(h)){e.preventDefault();location.hash=aHash(h);}
 },true);
 /* network canvas (home hero) */
 const net=(()=>{
@@ -458,7 +458,7 @@ const insHits=q=>{if(!q)return [];const s=q.toLowerCase();return (INS.items||[])
 const VIEWS=[...document.querySelectorAll(".view[id^='v-']")].map(el=>el.id.slice(2)).filter(v=>v!=="tools");
 let view="home",UPD="",NEWFROM=1,G0=null;
 const showView=v=>{
- const changed=v!==view;view=v;
+ const changed=v!==view;view=v;document.body.dataset.view=v;
  document.querySelectorAll(".view").forEach(el=>el.hidden=el.id!=="v-"+v);
  document.querySelectorAll("nav a[data-v]").forEach(a=>{if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
  if(changed)scrollTo(0,0);
