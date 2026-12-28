@@ -632,7 +632,7 @@ body.pv-open .fab{opacity:0;pointer-events:none}
 body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] .atag,body[data-view="posts"] .atag{display:none}
 
 /* ===== topic shelf (주제 선반) ===== */
-.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:28px}
+.ttiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
 .ttile{--w:.5;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:5px;min-height:156px;padding:18px 18px 22px;border-radius:var(--r3);background:var(--cell);color:var(--label);box-shadow:0 0 0 .5px var(--sep);transition:transform var(--d) var(--ease),box-shadow var(--d) var(--ease)}
 .ttile:hover{text-decoration:none;transform:translateY(-3px);box-shadow:0 18px 36px -22px color-mix(in srgb,var(--ac,#007aff) 70%,transparent),0 0 0 1px color-mix(in srgb,var(--ac,#007aff) 45%,transparent)}
 .ttile b{font-size:19px;letter-spacing:-.02em;padding-right:22px}
@@ -687,7 +687,7 @@ body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] 
 .nmore[open]>summary::after{transform:rotate(225deg) translateY(-1px)}
 .nmore>summary:hover{color:var(--label)}
 .nmore:has(a[aria-current])>summary{color:var(--label);background:var(--fill)}
-.nmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;display:grid;padding:6px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 0 0 .5px var(--sep),0 18px 40px -16px rgba(0,0,0,.35);z-index:60;animation:mIn .18s var(--ease)}
+.nmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;display:grid;padding:6px;border-radius:14px;background:var(--cell);box-shadow:0 0 0 .5px var(--sep),0 18px 40px -16px rgba(0,0,0,.35);z-index:60;animation:mIn .18s var(--ease)}
 .nmenu a{display:block;padding:8px 12px!important;border-radius:9px!important;font-size:14px;color:var(--label)!important;background:none!important}
 .nmenu a:hover{background:var(--fill)!important;text-decoration:none}
 .nmenu a[aria-current]{color:var(--ac,#007aff)!important;font-weight:600}
