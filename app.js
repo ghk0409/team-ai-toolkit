@@ -87,14 +87,48 @@ const trow=t=>{const fc=firstCmd(t);return `<div class="row trow" data-id="${esc
 const tile=(t,i)=>{const fc=firstCmd(t);return `<article class="tile" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)};--i:${Math.min(i,18)}"><div class="hd">${ico(t)}<h4>${esc(t.n)}</h4>${tierB(t.tier)}</div><p>${esc(t.d)}</p>${agChips(t,4)}${fc?`<div class="q"><code>${esc(fc.split("\n")[0])}</code>${cpBtn(fc)}</div>`:""}</article>`;};
 const tchip=id=>{const t=BY[id];if(!t)return "";return `<button type="button" class="tchip ${t.tier}" data-tool="${esc(id)}" style="--c:${colorOf(t)}"><i></i>${esc(t.n)}</button>`;};
 
+const hasQ=(t,q)=>{
+ const h=[t.n,t.d,t.s,t.a,t.id,t.w,t.cats.map(c=>CAT[c]?.l).join(" "),KINDS[t.k],t.ag.join(" "),TIERS[t.tier]].join(" ").toLowerCase();
+ return q.toLowerCase().split(/\s+/).every(w=>h.includes(w));
+};
 const match=(t,skip)=>{
  if(skip!=="kind"&&state.kind!=="all"&&t.k!==state.kind)return false;
  if(skip!=="tier"&&state.tier!=="all"&&t.tier!==state.tier)return false;
  if(skip!=="ag"&&!agOK(t,state.ag))return false;
  if(skip!=="cat"&&state.cat!=="all"&&!t.cats.includes(state.cat))return false;
  if(!state.q)return inArea(t);
- const h=[t.n,t.d,t.s,t.a,t.id,t.w,t.cats.map(c=>CAT[c]?.l).join(" "),KINDS[t.k],t.ag.join(" "),TIERS[t.tier]].join(" ").toLowerCase();
- return state.q.toLowerCase().split(/\s+/).every(w=>h.includes(w));
+ return skip==="q"||hasQ(t,state.q);
+};
+/* Nearest search: used only when no tool holds every typed word, so short name searches stay exact.
+   Text is cut into two-letter pieces and rare pieces count more; topics also carry everyday words (terms.json topics[].k). */
+const JOSA=/(으로|에서|에게|까지|부터|처럼|보다|하고|이랑|한테|랑|은|는|이|가|을|를|로|에|와|과|도|만|의|요)$/;
+const STOPW=/^(하고|싶어|싶어요|싶은데|싶다|해줘|줘|주세요|좀|있어|있을까|있나|없나|없을까|어떻게|어떡해|뭐|뭘|무슨|어떤|그냥|너무|자꾸|계속|우리|내가|제가|나|할|수|때|거|것|게|데|건|좋은|좋을까|추천|도구|방법|알려줘|만들고|만들어|to|the|a|an|my|our|i|we|is|are|for|of|in|and|it|with|that|how|need|want|some|can|me)$/;
+const sWords=s=>String(s||"").normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(w=>w&&!STOPW.test(w)).map(w=>/[가-힣]{3,}/.test(w)?w.replace(JOSA,""):w);
+const pairs=w=>Array.from({length:Math.max(0,w.length-1)},(_,i)=>w.slice(i,i+2));
+const grams=w=>/[가-힣]/.test(w)?pairs(w):w.length>1?[w.replace(/(ing|ed|s)$/,"")]:[];
+const bag=s=>new Set(sWords(s).flatMap(grams));
+const makeIndex=docs=>{const df=new Map(),X=docs.map(d=>({id:d.id,f:d.f.map(([t,w])=>[bag(t),w])}));for(const x of X)for(const g of new Set(x.f.flatMap(([b])=>[...b])))df.set(g,(df.get(g)||0)+1);
+ return q=>{const Q=[...bag(q)],idf=g=>Math.log(1+X.length/(df.get(g)||.5)),max=Q.reduce((a,g)=>a+idf(g),0)||1;return X.map(x=>({id:x.id,s:x.f.reduce((a,[b,w])=>a+w*Q.reduce((n,g)=>n+(b.has(g)?idf(g):0),0)/max,0)}));};};
+/* spelling slips in a name: playright -> Playwright */
+const dice=(a,b)=>{const A=pairs(a),B=pairs(b);return A.length&&B.length?2*A.filter(x=>B.includes(x)).length/(A.length+B.length):0;};
+let NIX=null;
+const nearIndex=()=>{if(NIX)return NIX;const dec={};for(const [q,m,alts] of G.decide)for(const id of [m,...alts])(dec[id]=dec[id]||[]).push(q);
+ const tp=AREAS.flatMap(a=>(a.topics||[]).map(t=>({id:a.id+"."+t.id,a,t})));
+ const inT=t=>Object.entries(t.tp||{}).map(([a,v])=>a+"."+v.split("/")[0]);
+ return NIX={tp,inT,tools:makeIndex(T.map(t=>({id:t.id,f:[[t.n,2],[t.w,3],[t.d,2],[t.s,1],[(dec[t.id]||[]).join(" "),3]]}))),
+  topics:makeIndex(tp.map(({id,t})=>({id,f:[[t.l+" "+t.d+" "+(t.subs||[]).map(s=>s.l).join(" "),3],[t.k,3]]})))};};
+const near=(q,pool)=>{
+ const I=nearIndex(),ts=new Map(I.tools(q).map(x=>[x.id,x.s])),ps=new Map(I.topics(q).map(x=>[x.id,x.s])),flat=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,""),nq=flat(q);
+ const P=I.tp.map(p=>{const b=T.filter(t=>I.inT(t).includes(p.id)).map(t=>ts.get(t.id)).sort((x,y)=>y-x);return {...p,s:ps.get(p.id)+((b[0]||0)+(b[1]||0))/4};}).sort((x,y)=>y.s-x.s);
+ const pm=new Map(P.map(x=>[x.id,x.s])),W={pick:1.15,use:1,watch:.85};
+ const L=pool.map(t=>{const d=nq.length>3?Math.max(dice(nq,flat(t.n)),dice(nq,flat(t.id))):0;return {t,s:(ts.get(t.id)+.5*Math.max(0,...I.inT(t).map(k=>pm.get(k)||0)))*W[t.tier]+(d>=.6?6*d:0),slip:d>=.6};}).sort((x,y)=>y.s-x.s);
+ const top=L[0]?.s||0;
+ return {tools:L.filter(x=>x.s>=.25&&x.s>=top*.2).slice(0,6).map(x=>x.t),topics:L[0]?.slip?[]:P.filter(x=>x.s>=.12&&x.s>=P[0].s*.15).slice(0,3)};
+};
+const nearHtml=n=>{
+ const tpc=n.topics.length?`<div class="grp"><h3>가까운 주제</h3></div><div class="nears">${n.topics.map(({a,t})=>`<a class="near" href="${topicHref(a.id,t.id)}" style="--c:${a.c||"#8e8e93"}"><small>${esc(a.l)}</small><b>${esc(t.l)}</b><span>${esc(t.d)}</span></a>`).join("")}</div>`:"";
+ const tl=n.tools.length?`<div class="grp"><h3>가까운 도구</h3><span>${n.tools.length}</span></div>${state.vt==="grid"?`<div class="tiles">${n.tools.map(tile).join("")}</div>`:`<div class="group rise">${n.tools.map(trow).join("")}</div>`}`:"";
+ return tpc||tl?tpc+tl:`<p class="empty">비슷한 도구도 찾지 못했어요. 다른 말로 찾거나 영역에서 골라 보세요.</p><div class="nears">${AREAS.map(a=>`<a class="near" href="#@${a.id}" style="--c:${a.c||"#8e8e93"}"><b>${esc(a.l)}</b><span>${esc(a.d||"")}</span></a>`).join("")}</div>`;
 };
 const tierRank={pick:0,use:1,watch:2};
 const sortT=a=>a.sort((x,y)=>tierRank[x.tier]-tierRank[y.tier]);
@@ -110,14 +144,17 @@ const renderChips=()=>{
  requestAnimationFrame(()=>segThumb($("#cats")));
 };
 const render=()=>{
- const vis=T.filter(match);
+ /* no tool holds these words at all (not just hidden by a filter): show the nearest topics and tools */
+ let vis=T.filter(t=>match(t)),nr=null;
+ if(state.q&&!vis.length&&!T.some(t=>hasQ(t,state.q))){nr=near(state.q,T.filter(t=>match(t,"q")));vis=nr.tools;}
  const cnt=$("#count");cnt.innerHTML=`<b data-v="${cnt.querySelector("b")?.dataset.v||0}">0</b>개`;roll(cnt.querySelector("b"),vis.length);
  $("#agnote").textContent=state.ag!=="all"?`${state.ag}: README가 이름을 밝힌 도구와, 모든 MCP 클라이언트·skills CLI로 쓸 수 있는 도구를 함께 보여 줘요.`:"";
  {const hs=insHits(state.q),qi=$("#qins");qi.hidden=!hs.length;qi.innerHTML=hs.length?`<b>인사이트에서도 찾았어요</b>${hs.map(x=>`<a href="${aHash("insights")}" data-ins="${esc(x.id)}">${esc(x.title)}</a>`).join("")}`:"";}
- const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=state.q?`${AREA?"모든 영역":"전체"}${state.cat!=="all"&&CAT[state.cat]?`의 ${CAT[state.cat].l} 분류`:state.cat==="all"&&!AREA?" 분류":""}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
+ const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=nr?`"${state.q}"이라는 글자가 그대로 들어간 도구는 없어요.${nr.tools.length||nr.topics.length?" 대신 가까운 것을 골랐어요. 안 맞을 수도 있어요.":""}`:state.q?`${AREA?"모든 영역":"전체"}${state.cat!=="all"&&CAT[state.cat]?`의 ${CAT[state.cat].l} 분류`:state.cat==="all"&&!AREA?" 분류":""}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
  let i=0;
  const body=g=>state.vt==="grid"?`<div class="tiles">${g.map(t=>tile(t,i++)).join("")}</div>`:`<div class="group rise">${g.map(trow).join("")}</div>`;
- if(!vis.length)$("#list").innerHTML='<p class="empty">조건에 맞는 도구가 없어요. 등급·에이전트·검색어를 바꿔 보세요.</p>';
+ if(nr)$("#list").innerHTML=nearHtml(nr);
+ else if(!vis.length)$("#list").innerHTML='<p class="empty">조건에 맞는 도구가 없어요. 등급·에이전트·검색어를 바꿔 보세요.</p>';
  else if(state.cat==="all")$("#list").innerHTML=CATS.map(([k,l,c])=>{const g=sortT(vis.filter(t=>t.cats[0]===k)),x=vis.filter(t=>t.cats[0]!==k&&t.cats.includes(k)).length;if(!g.length&&!x)return "";const more=x?`<button type="button" class="grpmore" data-gcat="${k}">${g.length?`다른 분류에 ${x}개 더`:`다른 분류에 ${x}개 있어요`}</button>`:"";return g.length?`<div class="grp"><i style="background:${c}"></i><h3>${l}</h3><span>${g.length}</span>${more}</div>${body(g)}`:`<div class="grp thin"><i style="background:${c}"></i><h3>${l}</h3><span>0</span>${more}</div>`;}).join("");
  else $("#list").innerHTML=body(sortT(vis));
  net.highlight(state.cat,vis);
@@ -281,8 +318,11 @@ const loadAtlas=()=>{if(AT)return;AT={items:[],cats:[]};fetch("atlas.json").then
 const renderAtlas=()=>{
  if(!AT||!AT.items.length||!$("#alist"))return;
  const q=aState.q.toLowerCase();
- const vis=AT.items.filter(it=>(aState.cat==="all"||it.cat===aState.cat)&&(aState.k==="all"||it.kind===aState.k)&&(!q||[it.name,it.ko,it.sum,it.en,it.slug,(it.al||[]).join(" "),AT.cm[it.cat]].join(" ").toLowerCase().includes(q)));
- $("#acount").textContent=`${vis.length}개`;
+ const pool=AT.items.filter(it=>(aState.cat==="all"||it.cat===aState.cat)&&(aState.k==="all"||it.kind===aState.k));
+ let vis=pool.filter(it=>!q||[it.name,it.ko,it.sum,it.en,it.slug,(it.al||[]).join(" "),AT.cm[it.cat]].join(" ").toLowerCase().includes(q)),nearA=false;
+ if(q&&!vis.length){AT.ix=AT.ix||makeIndex(AT.items.map(it=>({id:it.slug,f:[[it.ko+" "+it.name,3],[(it.al||[]).join(" "),2],[it.sum,1.5],[it.en,1]]})));
+  const sc=new Map(AT.ix(q).map(x=>[x.id,x.s])),l=pool.map(it=>[it,sc.get(it.slug)]).sort((a,b)=>b[1]-a[1]);vis=l.filter(x=>x[1]>=.6&&x[1]>=l[0][1]*.4).slice(0,12).map(x=>x[0]);nearA=vis.length>0;}
+ $("#acount").textContent=nearA?`가까운 패턴 ${vis.length}개`:`${vis.length}개`;
  $("#alist").innerHTML=vis.length?vis.slice(0,aState.n).map(it=>{CP.push(it.files.join("\n"));const fi=CP.length-1;CP.push(`이 화면에 ${it.ko}(${it.name}) 패턴을 써 줘. ${it.sum}`);const ri=CP.length-1;
   return `<div class="row arow noicon" data-pv="${esc(it.slug)}" tabindex="0" role="button" aria-label="${esc(it.ko)} 미리보기 열기"><div class="nm"><b>${esc(it.ko)} <span>${esc(it.name)}</span>${DEMO_SLUGS.has(it.slug)?'<em>직접 그린 예시도 있음</em>':""}${it.kind==="concept"?'<em class="cn">UX 개념</em>':""}</b><p>${esc(it.sum)}</p><small>${esc(AT.cm[it.cat]||it.cat)} · ${esc(it.files[0]||"")}</small></div><div class="aact"><a href="${atlasHref(it)}" target="_blank" rel="noopener">Atlas ↗</a><button type="button" class="rcp" data-c="${ri}">요청 복사</button><button type="button" class="rcp" data-c="${fi}">코드 경로</button></div></div>`;}).join(""):'<p class="empty">맞는 패턴이 없어요.</p>';
  $("#amore").hidden=vis.length<=aState.n;$("#amore").textContent=`더 보기 (${vis.length-aState.n}개 남음)`;
