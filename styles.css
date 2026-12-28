@@ -702,7 +702,7 @@ body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] 
 /* nearest topics, shown when a search has no exact match */
 .nears{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
 .near{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 8px;min-height:44px;padding:12px 16px;border-radius:14px;background:var(--cell);border:1px solid var(--sep);color:var(--label);text-decoration:none}
-.near:hover{background:var(--tint)}
+.near:hover,.near:hover *{text-decoration:none}.near:hover{background:var(--tint)}
 .near::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .near small,.near span{font-size:13.5px;color:var(--label2)}
 .near b{font-size:16px;order:-1}

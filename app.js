@@ -76,7 +76,7 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 /* pointer spotlight for tiles */
 document.addEventListener("pointermove",e=>{const c=e.target.closest?.(".tile,.bt");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px");},{passive:true});
 
-const roll=(el,to)=>{const from=+el.dataset.v||0;el.dataset.v=to;if(reduce||from===to){el.textContent=to;return;}const t0=performance.now(),d=700;const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
+const roll=(el,to)=>{const from=+el.dataset.v||0;el.dataset.v=to;if(reduce||from===to){el.textContent=to;return;}const t0=performance.now(),d=700;const f=t=>{if(+el.dataset.v!==to)return;const k=Math.min(1,Math.max(0,(t-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
 /* segmented control thumb */
 const segThumb=seg=>{if(!seg)return;const b=seg.querySelector('[aria-pressed="true"]'),th=seg.querySelector(".thumb");if(!b||!th)return;th.style.width=b.offsetWidth+"px";th.style.transform=`translateX(${b.offsetLeft-2}px)`;th.style.left="2px";};
 
