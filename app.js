@@ -428,15 +428,16 @@ const MCP={
   ["Gemini CLI",[{l:"~/.gemini/settings.json의 mcpServers에 추가",c:`{\n  "mcpServers": {\n    "team-toolkit": { "command": "npx", "args": ["-y", "${MCP_PKG}"] }\n  }\n}`}]],
   ["그 밖의 에이전트",[{l:"Cursor, Windsurf, VS Code처럼 MCP를 지원하면 설정 화면에서 명령과 인수를 이렇게 넣어요",c:`명령: npx\n인수: -y ${MCP_PKG}`}]]],
  fns:[
-  ["도구 추천","recommend_tools","상황을 말하면 맞는 도구를 골라 줘요. 언제 쓰는지, 주의할 점, 첫 설치 명령, 대안까지 함께. 상황 없이 부르면 팀 기본 스택과 역할별 추가 도구를 보여 줘요. 쓰는 에이전트를 말하면 지원하는 것만 골라요."],
-  ["도구 상세","get_tool","도구 하나의 설치 명령 전체, 사용 명령, 지원 에이전트, 필요한 것, 링크, 라이선스, 명령 출처를 줘요. 이름을 조금 틀려도 찾아요."],
-  ["용어·패턴 검색","search_terms","이 페이지의 용어 사전과 UI Pattern Atlas 패턴 630개에서 찾아요. 용어마다 바로 붙여 쓰는 요청 문장이 같이 와요."]],
+  ["도구 추천","recommend_tools","에이전트가 하려는 일에 맞는 주제를 고르면 그 주제의 도구를 한 줄씩 보여 줘요. 보안이나 라이선스를 살펴봐야 하는 도구에는 표시가 붙어요. 아무것도 안 넣으면 팀 기본 스택을, 쓰는 에이전트를 말하면 지원하는 것만 보여 줘요."],
+  ["도구 상세","get_tool","도구 하나의 설치·사용 명령, 주의할 점, 지원 에이전트, 필요한 것, 링크, 라이선스, 명령 출처를 줘요. 이름을 조금 틀려도 찾아요."],
+  ["용어·패턴 검색","search_terms","이 페이지의 용어 사전과 UI Pattern Atlas 패턴 630개에서 찾아요. 용어마다 바로 붙여 쓰는 요청 문장이 같이 와요. 화면 점검, 개발 안전 용어 같은 점검표는 통째로 꺼내요."]],
  ask:[
   ["도구 추천","새 기능 만들기 전에 계획부터 잡게 해 주는 도구를 팀 툴킷에서 추천해 줘."],
   ["도구 추천 · 에이전트 지정","AI가 오래된 API로 코드를 짜. Codex에서 쓸 수 있는 도구로 추천해 줘."],
   ["팀 기본 스택","디자인 역할이 처음 깔아 둘 도구 목록을 팀 툴킷에서 보여 줘."],
   ["도구 상세","context7을 Codex에 설치하는 명령과 쓰는 법 알려 줘."],
   ["용어 찾기","아래에서 올라오는 창을 정확히 뭐라고 불러? 에이전트에게 줄 요청 문장도 같이 줘."],
+  ["화면 점검","방금 만든 화면을 팀 툴킷의 화면 점검 목록으로 확인하고 빠진 것만 고쳐 줘."],
   ["패턴 찾기","삭제하기 전에 한 번 더 묻는 확인 창 패턴을 찾아서 이 화면에 맞게 적용해 줘."],
   ["개발 안전 점검","API 키 노출을 점검할 때 쓰는 요청 문장을 팀 툴킷에서 찾아서 이 저장소에 바로 실행해 줘."],
   ["이어서 맡기기","랜딩 페이지에 움직이는 제품 데모를 넣고 싶어. 팀 툴킷에서 도구를 골라 주고, 설치 명령은 실행하기 전에 나한테 보여 줘."]],
@@ -446,7 +447,13 @@ const MCP={
   ["인터넷이 없을 때","파일마다 4초 안에 못 읽으면 MCP에 들어 있는 예비 사본으로 답하고, 답 끝에 예비 데이터라고 알려 줘요. 예비 사본은 MCP 저장소의 GitHub Actions가 매일 새벽 4시쯤 사이트와 비교해 자동으로 맞춰요. 바로 맞추려면 아래 명령을 쓰면 돼요."]],
  sync:"npm install\nnpm run sync      # toolkit.weissflow.dev에서 세 파일을 받아 data/에 덮어써요\nnpm test          # 서버를 띄워 세 기능을 불러 봐요\ngit add data && git commit -m \"기본 데이터 맞추기\" && git push"
 };
+/* screen-check skill: its checklist is terms.json meta.checks, so it is kept in one place */
+const SKILL=[
+ {l:"Claude Code에 설치 (모든 프로젝트)",c:"npx skills add ghk0409/team-ai-toolkit-mcp --skill screen-check -a claude-code -g"},
+ {l:"Codex에 설치 (모든 프로젝트)",c:"npx skills add ghk0409/team-ai-toolkit-mcp --skill screen-check -a codex -g"},
+ {l:"CLAUDE.md나 AGENTS.md에 넣을 한 줄",c:"화면을 만들거나 고치면 끝내기 전에 screen-check 스킬로 점검해요."}];
 const renderMcp=()=>{
+ $("#mcp-skill").innerHTML=SKILL.map(cmdHtml).join("");
  $("#mcp-install").innerHTML=MCP.install.map(([h,cs])=>`<h3 style="font-size:17px;margin:18px 0 8px">${esc(h)}</h3>${cs.map(cmdHtml).join("")}`).join("");
  $("#mcp-fn").innerHTML=MCP.fns.map(([h,id,d])=>`<li><b>${esc(h)}<br><code style="font-size:12px;font-weight:500;color:var(--label3)">${esc(id)}</code></b><span>${esc(d)}</span></li>`).join("");
  $("#mcp-ask").innerHTML=MCP.ask.map(([l,c])=>cmdHtml({l,c})).join("");
