@@ -547,7 +547,7 @@ addEventListener("claude:export",e=>e.detail.setRows("#list",T.map(t=>({"이름"
 
 Promise.all([...["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})),fetch("insights.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,tj,ins])=>{
  applyTerms(tj);INS=ins&&Array.isArray(ins.items)?ins:{items:[],kinds:[],trust:{}};
- UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=d.excluded||[];G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
+ UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=(d.excluded||[]).filter(x=>!x.hide);G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
  roll($("#s-n"),T.length);roll($("#s-p"),T.filter(t=>t.tier==="pick").length);roll($("#s-a"),AGS.filter(a=>T.some(t=>t.ag.includes(a))).length);roll($("#s-at"),d.atlasCount||630);
  renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();renderAreas();renderInsights();
  route();
