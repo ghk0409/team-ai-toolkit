@@ -363,9 +363,10 @@ const applyArea=()=>{
  document.body.style.setProperty("--ac",AREA?AR[AREA].c:"#007aff");
  document.body.classList.toggle("in-area",!!AREA);
  document.querySelectorAll("#areaSeg a").forEach(x=>{if((x.dataset.a||null)===AREA)x.setAttribute("aria-current","true");else x.removeAttribute("aria-current");});
- document.querySelectorAll("nav a[data-v]").forEach(x=>{const v=x.dataset.v;x.href=v==="home"?(AREA?"#@"+AREA:"#home"):v==="tools"?aHash(state.cat||"all"):aHash(v);if(v==="home")x.textContent=AREA?"영역 홈":"홈";});
+ document.querySelectorAll("nav a[data-v]").forEach(x=>{const v=x.dataset.v;x.href=v==="home"?(AREA?"#@"+AREA:"#home"):v==="tools"?aHash("all"):aHash(v);if(v==="home")x.textContent=AREA?"영역 홈":"홈";});
  document.querySelectorAll(".phead h1.lt").forEach(h=>{let t=h.querySelector(".atag");if(!t){t=document.createElement("span");t.className="atag";h.prepend(t);}t.hidden=!AREA;t.textContent=AREA?AR[AREA].l:"";});
  if(AREA&&state.cat!=="all"&&!T.some(t=>inArea(t)&&t.cats.includes(state.cat)))state.cat="all";
+ document.querySelectorAll("[data-ah]").forEach(x=>x.href=aHash(x.dataset.ah));
  renderChips();render();renderStack();renderCompare();renderTerms();renderInsights();renderArea();
  document.title=AREA?`${AR[AREA].l} · 팀 AI 툴킷`:"팀 AI 툴킷";
 };
@@ -526,7 +527,7 @@ const route=()=>{
  if(!h){showView(AREA?"area":"home");if(!AREA)net.init();return;}
  if(isV(h)){showView(h);if(h==="home")net.init();return;}
  const cat=h==="all"||CAT[h]?h:"all";
- const prev=view;state.cat=cat;save();showView("tools");document.querySelectorAll(".nav-tools").forEach(x=>x.href=aHash(cat));renderChips();render();
+ const prev=view;state.cat=cat;save();showView("tools");renderChips();render();
  if(prev==="tools"&&$("#tools").getBoundingClientRect().top<0)$("#tools").scrollIntoView();
 };
 addEventListener("hashchange",route);
