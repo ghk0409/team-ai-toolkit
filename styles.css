@@ -38,7 +38,7 @@ pre,.scroll{overflow-x:auto}
 .brand{display:flex;align-items:center;gap:9px;color:var(--label);flex:none;font-weight:700;font-size:16px}
 .brand:hover{text-decoration:none}
 .brand svg{width:24px;height:24px}
-.bar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.bar nav{display:flex;align-items:center;gap:2px;overflow:visible;flex:1;min-width:0}
 .bar nav::-webkit-scrollbar{display:none}
 .bar nav a{padding:6px 11px;border-radius:999px;color:var(--label2);font-size:14px;font-weight:500;white-space:nowrap;transition:color .2s,background .2s}
 .bar nav a:hover{color:var(--label);text-decoration:none}
@@ -687,7 +687,7 @@ body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] 
 .nmore[open]>summary::after{transform:rotate(225deg) translateY(-1px)}
 .nmore>summary:hover{color:var(--label)}
 .nmore:has(a[aria-current])>summary{color:var(--label);background:var(--fill)}
-.nmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;display:grid;padding:6px;border-radius:14px;background:var(--cell);box-shadow:0 0 0 .5px var(--sep),0 18px 40px -16px rgba(0,0,0,.35);z-index:60;animation:mIn .18s var(--ease)}
+.nmenu{position:absolute;left:0;top:calc(100% + 8px);min-width:168px;display:grid;padding:6px;border-radius:14px;background:var(--cell);box-shadow:0 0 0 .5px var(--sep),0 18px 40px -16px rgba(0,0,0,.35);z-index:60;animation:mIn .18s var(--ease)}
 .nmenu a{display:block;padding:8px 12px!important;border-radius:9px!important;font-size:14px;color:var(--label)!important;background:none!important}
 .nmenu a:hover{background:var(--fill)!important;text-decoration:none}
 .nmenu a[aria-current]{color:var(--ac,#007aff)!important;font-weight:600}
@@ -698,3 +698,4 @@ body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] 
 @media(max-width:480px){.ttiles{grid-template-columns:1fr}.ttile{min-height:0}}
 @media (prefers-reduced-motion:reduce){.ttile s,.nmenu{animation:none}}
 .acard .atops{margin:2px 0 4px;font-size:12.5px;line-height:1.5;color:var(--label3)}
+.mnav .nmenu{left:auto;right:0}
