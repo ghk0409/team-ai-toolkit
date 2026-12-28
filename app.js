@@ -173,7 +173,7 @@ const openTool=(id,push=true)=>{
  const t=BY[id];if(!t)return;
  lastFocus=document.activeElement;
  const u=safeUrl(t.u),src=safeUrl(t.src);
- const kv=[["형태",KINDS[t.k]||t.k],["분류",t.cats.map(k=>CAT[k]?.l).join(", ")],["별",t.st?starFmt(t.st)+" (대략)":""],["라이선스",t.li],["필요",t.rq]].filter(r=>r[1]);
+ const kv=[["형태",KINDS[t.k]||t.k],["분류",t.cats.map(k=>CAT[k]?.l).join(", ")],["별",t.st?starFmt(t.st)+" (대략)":""],["라이선스",t.li],["필요",t.rq],["확인한 날",t.ck?.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,"$1년 $2월 $3일")]].filter(r=>r[1]);
  const d=$("#drawer");
  d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}</div><p>${esc(t.d)}</p></div>
  <div class="dbody">
