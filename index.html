@@ -18,10 +18,10 @@
 <body>
 <div class="bar px"><div class="wrap">
  <a class="brand" href="#home" aria-label="홈"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#007aff"/><circle cx="10.5" cy="11" r="2.8" fill="#fff"/><circle cx="21.5" cy="10" r="2.2" fill="#fff" opacity=".8"/><circle cx="16" cy="21.5" r="3.2" fill="#fff"/><path d="M10.5 11 21.5 10 16 21.5Z" fill="none" stroke="#fff" stroke-width="1.3" opacity=".6"/></svg>팀 AI 툴킷</a>
- <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">출처·기준</a></div></details></nav>
+ <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">선정 기준</a></div></details></nav>
  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="q" class="sr">도구 검색</label><input id="q" type="search" placeholder="검색" autocomplete="off"><kbd>/</kbd></div>
 </div></div>
-<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">출처·기준</a></div></details></nav>
+<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">선정 기준</a></div></details></nav>
 <div class="abar px" id="abar"><div class="wrap"><div class="aseg" id="areaSeg" role="group" aria-label="영역"></div></div></div>
 
 <!-- HOME -->
@@ -31,7 +31,7 @@
  <div class="wrap"><div class="copy">
   <p class="eyebrow rise">에이전트 도구 · 오픈소스 앱 · 용어 사전 · <span id="upd"></span> 갱신</p>
   <h1 class="mega rise" style="--i:1">서비스를 만드는 데 필요한<br>AI 도구와 용어를<br><b>영역별로</b> 골라 보기</h1>
-  <p class="lead rise" style="--i:2">기획부터 디자인, 개발, AI 운영, 마케팅까지. 저장한 게시물 <span id="s-posts">0</span>개에 나온 도구를 공식 문서로 확인하고 팀 기준으로 등급을 매겼어요. 지금 하는 일의 영역을 고르면 그 영역만 보여요.</p>
+  <p class="lead rise" style="--i:2">기획부터 디자인, 개발, AI 운영, 마케팅까지. 모아 온 도구를 공식 문서로 확인하고 팀 기준으로 등급을 매겼어요. 지금 하는 일의 영역을 고르면 그 영역만 보여요.</p>
   <div class="cta rise" style="--i:3"><a class="btn pri" href="#home-areas" data-scroll="home-areas">영역 고르기</a><a class="btn" href="#all">전체 도구</a></div>
   <ul class="figs rise" style="--i:4" aria-label="요약">
    <li><b data-roll id="s-n">0</b><span>도구</span></li>
@@ -55,7 +55,7 @@
   <ol class="idx" id="idx"></ol>
  </section>
  <section class="sec" style="padding-top:0">
-  <div class="sh"><div><h2 class="t1">최근 추가</h2><p class="sub" id="newsub"></p></div><a class="more" href="#posts">출처 전체 보기 ›</a></div>
+  <div class="sh"><div><h2 class="t1">최근 추가</h2><p class="sub" id="newsub"></p></div><a class="more" href="#posts">선정 기준 ›</a></div>
   <div class="group" id="newlist"></div>
  </section>
  <section class="sec" style="padding-top:0" id="home-decide">
@@ -145,9 +145,9 @@
  <div id="layers" style="margin-top:22px"></div>
  <div class="cmpg" style="margin-top:20px" id="stepsec">
   <h2 class="t1">기획부터 검증까지 5단계</h2>
-  <p class="sub" style="margin:8px 0 22px">6번 게시물(ai.unzip 릴스)의 흐름이에요. 바로 "만들어 줘" 하면 다 만든 뒤 처음부터 다시 하게 된다는 내용이고, 각 단계를 맡는 도구가 위 '작업 방식' 층에 있어요.</p>
+  <p class="sub" style="margin:8px 0 22px">바로 "만들어 줘" 하면 다 만든 뒤 처음부터 다시 하게 되기 쉬워요. 단계를 나눠 시키고, 각 단계를 맡는 도구는 위 '작업 방식' 층에 있어요.</p>
   <ol class="flow" id="steps"></ol>
-  <p class="foot" style="margin-top:18px">예시 문장은 게시물의 할 일 앱 예시를 바탕으로 제가 적었어요. 3단계 archify와 5단계 gstack의 역할은 영상 화면만 보고 정리해서 추정이 섞여 있어요.</p>
+  <p class="foot" style="margin-top:18px">예시 문장은 할 일 앱을 예로 제가 적었어요. 3단계 archify와 5단계 gstack의 역할은 공식 문서로 다 확인하지 못해서 추정이 섞여 있어요.</p>
  </div>
 </div></section>
 </div>
@@ -178,7 +178,7 @@
  <p class="sub">AI에게 "깔끔하게"나 "안전하게" 대신 정확한 이름으로 시키기 위한 사전이에요. 디자인 용어의 예시 화면은 그 용어가 실제로 어떻게 보이는지 제가 직접 그린 거예요. 요청 문장을 복사해 에이전트에게 주거나, UI 패턴 사전(UI Pattern Atlas)에서 살아 있는 데모와 코드를 볼 수 있어요. 맨 끝 "패턴 사전 전체"에서 630개 패턴을 모두 찾아볼 수 있어요.</p>
  <div class="segc tnav" id="tnav" role="group" aria-label="용어 묶음"><span class="thumb"></span></div>
  <div id="termbox"></div>
- <p class="foot" style="margin-top:30px">예시 화면과 요청 문장은 게시물의 용어·수치를 바탕으로 제가 만들었고, 패턴 이름은 UI Pattern Atlas(MIT)와 맞춰 점검했어요. 15번 정리 그림의 설명은 릴스 소리를 들을 수 없어 일반적인 뜻으로 적었어요.</p>
+ <p class="foot" style="margin-top:30px">예시 화면과 요청 문장은 제가 만들었고, 패턴 이름은 UI Pattern Atlas(MIT)와 맞춰 점검했어요. 정리 그림의 설명은 일반적인 뜻으로 적었어요.</p>
 </div></section>
 </div>
 
@@ -198,8 +198,8 @@
 <!-- POSTS / CRITERIA -->
 <div class="view" id="v-posts" hidden>
 <section class="px phead"><div class="wrap">
- <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">출처와 정리 기준</h1>
- <p class="sub">어떤 게시물에서 왔는지, 등급을 어떻게 매겼는지, 무엇을 뺐고 무엇을 참고했는지 적어 뒀어요.</p>
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">선정 기준</h1>
+ <p class="sub">등급을 어떻게 매겼는지, 무엇을 뺐고 무엇을 참고했는지 적어 뒀어요.</p>
  <div class="cmpg" style="margin-top:24px"><h2>등급 기준</h2>
   <ul class="crit" style="margin-top:12px">
    <li><span class="tier pick" style="justify-self:start">팀 추천</span><span>공식 제공이거나 널리 쓰이고, 설치가 단순하고, 여러 사람이 바로 쓸 만한 것.</span></li>
@@ -210,12 +210,12 @@
  </div>
  <div class="cmpg"><h2>디자인에 참고한 것</h2><ul class="crit" id="credits" style="margin-top:12px"></ul></div>
  <div class="cmpg"><h2>정리하며 뺀 항목</h2><ul class="crit ex" id="excl" style="margin-top:12px"></ul></div>
- <div class="cmpg"><h2>출처 게시물</h2><p class="sub" style="margin:6px 0 14px">새 게시물이 생기면 여기에 이어 붙어요.</p><div class="group plist" id="plist"></div></div>
+ 
 </div></section>
 </div>
 
 <footer class="px"><div class="wrap">
- <p>설치·사용 명령과 저장소 주소는 2026년 12월 21일에 각 프로젝트의 공식 README나 문서에서 옮겼어요. 인스타 게시물 본문에서 가져온 명령은 없어요. 별 수는 깃허브 페이지 숫자를 반올림한 대략값이에요.</p>
+ <p>설치·사용 명령과 저장소 주소는 2026년 12월 21일에 각 프로젝트의 공식 README나 문서에서 옮겼어요. 별 수는 깃허브 페이지 숫자를 반올림한 대략값이에요.</p>
  <p>어떤 도구도 직접 설치하거나 실행해 보지 않았어요. curl … | sh 처럼 스크립트를 바로 실행하는 명령은 내용을 먼저 확인하고 쓰세요.</p>
 </div></footer>
 
@@ -253,6 +253,6 @@
 </div>
 <div id="toast" role="status"></div>
 <script src="demos.js?v=20261222i"></script>
-<script src="app.js?v=20261228b"></script>
+<script src="app.js?v=20261228c"></script>
 </body>
 </html>
