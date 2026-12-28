@@ -700,9 +700,12 @@ body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] 
 .acard .atops{margin:2px 0 4px;font-size:12.5px;line-height:1.5;color:var(--label3)}
 .mnav .nmenu{left:auto;right:0}
 /* nearest topics, shown when a search has no exact match */
-.nears{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
-.near{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:14px 16px;border-radius:14px;background:var(--cell);border:1px solid var(--sep);color:var(--label);text-decoration:none}
+.nears{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.near{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 8px;min-height:44px;padding:12px 16px;border-radius:14px;background:var(--cell);border:1px solid var(--sep);color:var(--label);text-decoration:none}
 .near:hover{background:var(--tint)}
+.near::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .near small,.near span{font-size:13.5px;color:var(--label2)}
-.near b{font-size:16.5px}
-.near::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);margin-bottom:4px}
+.near b{font-size:16px;order:-1}
+.near::before{order:-2}
+.near span{flex-basis:100%}
+@media (max-width:640px){.nears{gap:6px}.near{padding:10px 14px}.near b~span{display:none}}
