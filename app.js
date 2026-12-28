@@ -133,12 +133,12 @@ const nearHtml=n=>{
 const tierRank={pick:0,use:1,watch:2};
 const sortT=a=>a.sort((x,y)=>tierRank[x.tier]-tierRank[y.tier]);
 const renderChips=()=>{
- const pool=T.filter(t=>match(t,"cat"));
+ const pool=T.filter(t=>match(t,"cat")),nq=state.q&&!T.some(t=>hasQ(t,state.q)); /* nearest results have no counts per category */
  const cs=CATS.filter(([k])=>!AREA||state.q||pool.some(t=>t.cats.includes(k)));
- $("#cats").innerHTML='<span class="thumb"></span>'+[["all",AREA&&!state.q?AR[AREA].l+" 전체":"전체",""],...cs].map(([k,l,c])=>{const n=k==="all"?pool.length:pool.filter(t=>t.cats.includes(k)).length;return `<button type="button" data-cat="${k}" aria-pressed="${state.cat===k}">${c?`<i style="background:${c}"></i>`:""}${l}<small>${n}</small></button>`;}).join("");
+ $("#cats").innerHTML='<span class="thumb"></span>'+[["all",AREA&&!state.q?AR[AREA].l+" 전체":"전체",""],...cs].map(([k,l,c])=>{const n=k==="all"?pool.length:pool.filter(t=>t.cats.includes(k)).length;return `<button type="button" data-cat="${k}" aria-pressed="${state.cat===k}">${c?`<i style="background:${c}"></i>`:""}${l}${nq?"":`<small>${n}</small>`}</button>`;}).join("");
  const ks=["all",...Object.keys(KINDS).filter(k=>T.some(t=>t.k===k))];
  $("#kind").innerHTML=ks.map(k=>`<option value="${k}"${state.kind===k?" selected":""}>${k==="all"?"모든 형태":KINDS[k]}</option>`).join("");
- $("#tierSel").innerHTML=["all","pick","use","watch"].map(k=>`<option value="${k}"${state.tier===k?" selected":""}>${k==="all"?"모든 등급":TIERS[k]+" "+T.filter(t=>t.tier===k&&match(t,"tier")).length}</option>`).join("");
+ $("#tierSel").innerHTML=["all","pick","use","watch"].map(k=>`<option value="${k}"${state.tier===k?" selected":""}>${k==="all"?"모든 등급":TIERS[k]+(nq?"":" "+T.filter(t=>t.tier===k&&match(t,"tier")).length)}</option>`).join("");
  $("#agSel").innerHTML=["all",...AGS].map(k=>`<option value="${k}"${state.ag===k?" selected":""}>${k==="all"?"모든 에이전트":k}</option>`).join("");
  document.querySelectorAll("[data-vt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vt===state.vt));
  requestAnimationFrame(()=>segThumb($("#cats")));

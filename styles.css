@@ -701,7 +701,8 @@ body[data-view="mcp"] .abar,body[data-view="posts"] .abar,body[data-view="mcp"] 
 .mnav .nmenu{left:auto;right:0}
 /* nearest topics, shown when a search has no exact match */
 .nears{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
-.near{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:14px 16px;border-radius:14px;background:var(--cell);border:1px solid var(--sep);border-left:4px solid var(--c);color:var(--label);text-decoration:none}
+.near{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:14px 16px;border-radius:14px;background:var(--cell);border:1px solid var(--sep);color:var(--label);text-decoration:none}
 .near:hover{background:var(--tint)}
 .near small,.near span{font-size:13.5px;color:var(--label2)}
 .near b{font-size:16.5px}
+.near::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);margin-bottom:4px}
