@@ -26,7 +26,7 @@ export function place(name) {
   };
   // 물어보는 설치기: 가짜 터미널에서 정해진 키를 차례로 눌러요 (기본은 Enter만)
   const pty = (cmd, o = {}) => new Promise((res) => {
-    const p = spawn("script", ["-qfec", cmd, "/dev/null"], { cwd: o.cwd || cwd, env: { ...env, COLUMNS: "160", LINES: "50" }, detached: true });
+    const p = spawn("script", ["-qfec", `stty cols 160 rows 50; ${cmd}`, "/dev/null"], { cwd: o.cwd || cwd, env: { ...env, COLUMNS: "160", LINES: "50" }, detached: true });
     let out = "", quiet = Date.now(), n = 0, done = false;
     const keys = o.keys || [];
     const grab = (d) => { out += d; quiet = Date.now(); };
