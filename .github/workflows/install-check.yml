@@ -1,0 +1,55 @@
+# 팀 추천 도구의 설치 명령을 실제로 돌려 봐요. 손으로 누를 때만 돌고, 예약은 없어요.
+# 남이 만든 설치 프로그램을 돌리는 곳이라 권한과 시크릿을 하나도 주지 않아요. 도구마다 새 가상 컴퓨터를 써요.
+name: 설치 시험
+
+on:
+  workflow_dispatch:
+    inputs:
+      tools:
+        description: "시험할 도구 id (비우면 전부, 여러 개는 띄어쓰기)"
+        default: ""
+
+permissions: {}
+
+jobs:
+  list:
+    name: 시험할 도구 고르기
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: ids
+        env:
+          TOOLS: ${{ inputs.tools }}
+        run: echo "ids=$(node tools/install-check/run.mjs --list "$TOOLS")" >> "$GITHUB_OUTPUT"
+
+  install:
+    needs: list
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.list.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 시험에 쓸 프로그램 준비 (Claude Code, Codex, uv, Bun)
+        run: |
+          sudo mkdir -p /opt/install-check && sudo chown "$USER" /opt/install-check
+          npm install -g --prefix /opt/install-check @anthropic-ai/claude-code @openai/codex bun
+          python3 -m venv /opt/install-check/py && /opt/install-check/py/bin/pip -q install uv
+          ln -s /opt/install-check/py/bin/uv /opt/install-check/py/bin/uvx /opt/install-check/bin/
+      - name: 설치해 보기
+        env:
+          ID: ${{ matrix.id }}
+        run: node tools/install-check/run.mjs "$ID"
