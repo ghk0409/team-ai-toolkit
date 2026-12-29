@@ -53,3 +53,16 @@ jobs:
         env:
           ID: ${{ matrix.id }}
         run: node tools/install-check/run.mjs "$ID"
+
+  # Infisical의 Homebrew 설치는 Mac에서만 돼서, 이 방법 하나만 Mac에서 시험해요
+  mac:
+    needs: list
+    if: contains(fromJSON(needs.list.outputs.ids), 'infisical')
+    name: infisical (Mac)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node tools/install-check/run.mjs infisical 0

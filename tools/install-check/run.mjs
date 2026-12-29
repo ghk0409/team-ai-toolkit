@@ -34,7 +34,7 @@ async function once(c, name) {
 }
 
 const base = place("versions");
-const out = { id, n: tool.n, at: new Date().toISOString(), os: base.sh(". /etc/os-release; echo $PRETTY_NAME $(uname -m)").out.trim(), claude: base.sh("claude --version").out.trim(), node: process.version, routes: [] };
+const out = { id, n: tool.n, at: new Date().toISOString(), os: base.sh("if [ -f /etc/os-release ]; then . /etc/os-release; echo $PRETTY_NAME $(uname -m); else echo macOS $(sw_vers -productVersion) $(uname -m); fi").out.trim(), claude: base.sh("claude --version 2>/dev/null").out.trim(), node: process.version, routes: [] };
 for (const [i, c] of cases.entries()) {
   if (only.length && !only.includes(String(i))) continue;
   const r = { i, l: tool.i[i].l, listed: tool.i[i].c };

@@ -14,7 +14,7 @@ export function place(name) {
   // CI 변수를 넘기지 않아 팀원이 터미널에서 칠 때와 비슷하게 해요. 사용 통계는 꺼요.
   const env = {
     HOME: home, USER: "tester", SHELL: "/bin/bash", LANG: "C.UTF-8", TERM: "xterm-256color",
-    PATH: [`${home}/.npm-global/bin`, `${home}/.local/bin`, `${home}/.bun/bin`, "/opt/install-check/bin", NODE_DIR, "/home/linuxbrew/.linuxbrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/snap/bin"].join(":"),
+    PATH: [`${home}/.npm-global/bin`, `${home}/.local/bin`, `${home}/.bun/bin`, "/opt/install-check/bin", NODE_DIR, "/opt/homebrew/bin", "/home/linuxbrew/.linuxbrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/snap/bin"].join(":"),
     NPM_CONFIG_PREFIX: `${home}/.npm-global`, npm_config_yes: "true", npm_config_update_notifier: "false",
     DO_NOT_TRACK: "1", DISABLE_TELEMETRY: "1", HYPERFRAMES_NO_TELEMETRY: "1", HOMEBREW_NO_ANALYTICS: "1", HOMEBREW_NO_AUTO_UPDATE: "1",
   };
