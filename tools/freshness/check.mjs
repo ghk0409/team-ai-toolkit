@@ -203,7 +203,12 @@ async function check(t) {
     const r = await get(u);
     if (r.s === 200) { docs.push(text(r)); now.docs[u] = 1; }
     else if (gone(r)) { now.docs[u] = 0; if (was?.docs?.[u] === 1) add("읽던 문서가 없어졌어요", u, `응답 ${r.s}`); }
-    else { partial = true; if (was?.docs?.[u] !== undefined) now.docs[u] = was.docs[u]; }
+    else { // 한 번도 못 읽은 문서(-1)는 기다리지 않고, 읽히던 문서가 막힌 때만 판단을 미뤄요
+      const b = was?.docs?.[u];
+      if (b === undefined || b === 1) partial = true;
+      now.docs[u] = b ?? -1;
+      if (b === -1) unknown.push(u);
+    }
   }
   if (partial) unknown.push("문서");
   const all = norm(docs.join("\n")), lines = docLines(docs.join("\n"));
@@ -241,7 +246,7 @@ async function check(t) {
     if (v !== "ok" && was?.pk?.[p] !== v) add(v === "gone" ? "패키지가 없어졌어요" : "패키지가 지원 종료됐어요", p, v === "gone" ? "찾을 수 없음" : "지원 종료 표시");
   }
   now.web = {};
-  const pages = repo ? (isGit(t.u) ? [] : [t.u]) : [...new Set([t.u, ...urlsIn(t.src)])];
+  const pages = repo ? (isGit(t.u) ? [] : [t.u]) : [...new Set([t.u, ...urlsIn(t.src), ...(extra[t.id] || []).filter((u) => !u.startsWith(RAW))])];
   for (const u of new Set([...pages, ...linksIn(t)])) {
     const r = await get(u), b = was?.web?.[u];
     if (gone(r)) { now.web[u] = { s: 0 }; if (b?.s !== 0) add("주소가 안 열려요", u, `응답 ${r.s}`); continue; }
@@ -257,7 +262,7 @@ async function check(t) {
     e.host = host;
     if (b?.host && b.host !== host) add("주소가 다른 곳으로 넘어가요", b.host, host);
     if (repo || r.s !== 200) { if (r.s !== 200) { unknown.push(`${u} (응답 ${r.s})`); if (b?.price) e.price = b.price; } continue; }
-    e.price = [...new Set(text(r).match(/[$€£]\s?\d[\d,.]*\d|[$€£]\s?\d/g) || [])].map((x) => x.replace(/\s/g, "")).sort().slice(0, 40);
+    e.price = [...new Set((text(r).match(/[$€£]\s?\d[\d,.]*\d|[$€£]\s?\d/g) || []).map((x) => x.replace(/\s/g, "")))].sort().slice(0, 40);
     if (b?.price?.length) {
       const [out, inn] = [b.price.filter((x) => !e.price.includes(x)), e.price.filter((x) => !b.price.includes(x))];
       if (out.length || inn.length) add(`가격 표시가 바뀌었어요 (${u})`, out.join(", ") || "그대로", inn.join(", ") || "사라짐");

@@ -4,6 +4,9 @@
   "ideogram": ["https://ideogram.ai/features/mcp/"],
   "neaticons": ["https://neaticons.com/mcp", "https://neaticons.com/docs"],
   "openseo": ["https://openseo.so/docs/claude-code-plugin"],
-  "60fps": ["https://raw.githubusercontent.com/60fps-Design/plugin/HEAD/README.md"],
-  "ralphloop": ["https://raw.githubusercontent.com/anthropics/claude-plugins-official/HEAD/plugins/ralph-loop/README.md"]
+  "60fps": ["https://raw.githubusercontent.com/60fps-Design/plugin/HEAD/README.md", "https://60fps.design/mcp"],
+  "ralphloop": ["https://raw.githubusercontent.com/anthropics/claude-plugins-official/HEAD/plugins/ralph-loop/README.md"],
+  "vibrant": ["https://vibrant.design/pricing"],
+  "mockupcloud": ["https://www.mockupcloud.com/subscription"],
+  "ultramock": ["https://www.ultramock.io/pricing"]
 }
