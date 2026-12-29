@@ -1,0 +1,2056 @@
+{
+ "date": "2026-12-29",
+ "run": "https://github.com/ghk0409/team-ai-toolkit/actions/runs/52458034896",
+ "rule": "README의 \"설치 시험\" 참고",
+ "tools": [
+  {
+   "id": "superpowers",
+   "n": "Superpowers",
+   "at": "2026-12-29T05:39:27.229Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 공식 마켓플레이스",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin install superpowers@claude-plugins-official"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "7.0.2",
+      "commit": "",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 15,
+      "commands": 15,
+      "agents": 0,
+      "mcp": [],
+      "hooks": [
+       {
+        "name": "SessionStart:startup",
+        "exit": 0,
+        "outcome": "success",
+        "err": ""
+       }
+      ]
+     }
+    },
+    {
+     "i": 1,
+     "l": "Superpowers 마켓플레이스 등록",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 2,
+     "l": "Superpowers 마켓플레이스에서 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add obra/superpowers-marketplace",
+      "claude plugin install superpowers@superpowers-marketplace"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "7.1.0",
+      "commit": "1657301",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 15,
+      "commands": 15,
+      "agents": 0,
+      "mcp": [],
+      "hooks": [
+       {
+        "name": "SessionStart:startup",
+        "exit": 0,
+        "outcome": "success",
+        "err": ""
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mattpocock",
+   "n": "Matt Pocock Skills",
+   "at": "2026-12-29T05:39:58.222Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 플러그인",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin install mattpocock-skills@claude-plugins-official"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.3.1",
+      "commit": "",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 27,
+      "commands": 27,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 1,
+     "l": "기타 에이전트 (skills CLI)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills@latest add mattpocock/skills -a cursor -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 39,
+      "names": [
+       "ask-matt",
+       "claude-handoff",
+       "code-review",
+       "codebase-design",
+       "diagnosing-bugs",
+       "domain-modeling",
+       "ea",
+       "git-guardrails-claude-code",
+       "grill-me",
+       "grill-with-docs",
+       "grilling",
+       "handoff",
+       "implement",
+       "implement-spec",
+       "improve-codebase-architecture"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.agents/skills"
+      ]
+     },
+     "note": "<agent> 자리에 cursor를 넣고 -y로 묻는 단계를 건너뜀"
+    }
+   ]
+  },
+  {
+   "id": "speckit",
+   "n": "Spec Kit",
+   "at": "2026-12-29T05:39:25.940Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Specify CLI 설치 (uv)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "uv tool install specify-cli"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "specify 1.5.1"
+     }
+    },
+    {
+     "i": 1,
+     "l": "프로젝트 생성 (README 예시는 Copilot)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "specify init my-project --integration copilot"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "uiuxpromax",
+   "n": "UI UX Pro Max",
+   "at": "2026-12-29T05:39:30.953Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 마켓플레이스 등록",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 플러그인 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill",
+      "claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "2.15.0",
+      "commit": "c5bf3c9",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 7,
+      "commands": 7,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 2,
+     "l": "CLI로 설치 (권장 경로)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npm install -g ui-ux-pro-max-cli",
+      "uipro init --ai claude"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 7,
+      "names": [
+       "banner-design",
+       "brand",
+       "design",
+       "design-system",
+       "slides",
+       "ui-styling",
+       "ui-ux-pro-max"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 7,
+      "notLoaded": [],
+      "hooks": [],
+      "cli": {
+       "ok": true,
+       "version": "2.15.0"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "taste",
+   "n": "Taste",
+   "at": "2026-12-29T05:39:25.414Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "skills CLI",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add https://github.com/Leonxlnx/taste-skill --skill \"design-taste-frontend\" -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "design-taste-frontend"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 마켓플레이스 등록",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 2,
+     "l": "Claude Code 플러그인 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add Leonxlnx/taste-skill",
+      "claude plugin install taste-skill@taste-skill"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "2.6.0",
+      "commit": "033b4aa",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 2,
+      "commands": 2,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "impeccable",
+   "n": "Impeccable",
+   "at": "2026-12-29T05:39:29.468Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "공식 설치기 (프로젝트 루트에서)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx impeccable install"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "impeccable"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": [
+       {
+        "name": "SessionStart:startup",
+        "exit": 0,
+        "outcome": "success",
+        "err": ""
+       }
+      ]
+     },
+     "note": "빈 프로젝트에서 물음마다 기본값(Enter)을 고름"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 마켓플레이스 등록",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add pbakaus/impeccable",
+      "claude plugin install impeccable@impeccable"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "4.13.22",
+      "commit": "627cccb",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 1,
+      "commands": 1,
+      "agents": 5,
+      "mcp": [],
+      "hooks": [
+       {
+        "name": "SessionStart:startup",
+        "exit": 0,
+        "outcome": "success",
+        "err": ""
+       }
+      ]
+     },
+     "note": "등록한 뒤 /plugin 화면 대신 터미널 명령으로 설치"
+    }
+   ]
+  },
+  {
+   "id": "frontend-design",
+   "n": "frontend-design",
+   "at": "2026-12-29T05:39:27.278Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "공식 마켓플레이스 (README 형식에 이름을 넣음)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin install frontend-design@claude-plugins-official"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.1.1",
+      "commit": "",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 1,
+      "commands": 1,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 1,
+     "l": "anthropics/skills 마켓플레이스 등록",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 2,
+     "l": "example-skills 묶음 설치 (frontend-design 포함)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add anthropics/skills",
+      "claude plugin install example-skills@anthropic-agent-skills"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "719bc4d77075",
+      "commit": "719bc4d",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 12,
+      "commands": 12,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "planningfiles",
+   "n": "planning-with-files",
+   "at": "2026-12-29T05:39:50.364Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "skills CLI (전역)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add OthmanAdi/planning-with-files --skill planning-with-files -g -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "planning-with-files"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "~/.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 마켓플레이스 등록",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 2,
+     "l": "Claude Code 플러그인 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add OthmanAdi/planning-with-files",
+      "claude plugin install planning-with-files@planning-with-files"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "3.37.1",
+      "commit": "649f842",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 7,
+      "commands": 15,
+      "agents": 0,
+      "mcp": [],
+      "hooks": [
+       {
+        "name": "SessionStart:startup",
+        "exit": 0,
+        "outcome": "success",
+        "err": ""
+       },
+       {
+        "name": "UserPromptSubmit",
+        "exit": 0,
+        "outcome": "success",
+        "err": ""
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "karpathy",
+   "n": "Karpathy CLAUDE.md (andrej-karpathy-skills)",
+   "at": "2026-12-29T05:40:14.427Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 마켓플레이스 등록",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 플러그인 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add forrestchang/andrej-karpathy-skills",
+      "claude plugin install andrej-karpathy-skills@karpathy-skills"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.0.0",
+      "commit": "2c60614",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 1,
+      "commands": 1,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 2,
+     "l": "프로젝트에 CLAUDE.md로 받기",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "bytes": 2345
+     }
+    }
+   ]
+  },
+  {
+   "id": "chromedevtools",
+   "n": "Chrome DevTools MCP",
+   "at": "2026-12-29T05:40:08.702Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 플러그인 (마켓플레이스 추가)",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 플러그인 (설치)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add ChromeDevTools/chrome-devtools-mcp",
+      "claude plugin install chrome-devtools-mcp@chrome-devtools-plugins"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.17.0",
+      "commit": "82a3d7e",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 8,
+      "commands": 8,
+      "agents": 0,
+      "mcp": [
+       "plugin:chrome-devtools-mcp:chrome-devtools: npx --prefix ~test/home/.claude/plugins/data/chrome-devtools-mcp-chrome-devtools-plugins chrome-devtools-mcp@1.17.0 - - Not checked (folder not trusted; run `claude` here)"
+      ],
+      "hooks": []
+     }
+    },
+    {
+     "i": 2,
+     "l": "범용 MCP 설정 (JSON)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "{\n  \"mcpServers\": {\n    \"chrome-devtools\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"]\n    }\n  }\n}"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [],
+     "check": {
+      "ok": true,
+      "tools": 38,
+      "names": [
+       "click",
+       "close_page",
+       "drag",
+       "emulate",
+       "evaluate_script",
+       "fill",
+       "fill_form",
+       "get_console_message"
+      ]
+     },
+     "note": "설정의 command와 args를 그대로 띄움"
+    }
+   ]
+  },
+  {
+   "id": "playwright",
+   "n": "Playwright MCP",
+   "at": "2026-12-29T05:39:25.694Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code (MCP 추가)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude mcp add playwright npx @playwright/mcp@latest"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true
+     }
+    },
+    {
+     "i": 1,
+     "l": "범용 MCP 설정 (JSON)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "{\n  \"mcpServers\": {\n    \"playwright\": {\n      \"command\": \"npx\",\n      \"args\": [\n        \"@playwright/mcp@latest\"\n      ]\n    }\n  }\n}"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [],
+     "check": {
+      "ok": true,
+      "tools": 25,
+      "names": [
+       "browser_close",
+       "browser_resize",
+       "browser_console_messages",
+       "browser_handle_dialog",
+       "browser_emulate_media",
+       "browser_evaluate",
+       "browser_file_upload",
+       "browser_drop"
+      ]
+     },
+     "note": "설정의 command와 args를 그대로 띄움"
+    }
+   ]
+  },
+  {
+   "id": "context7",
+   "n": "Context7",
+   "at": "2026-12-29T05:40:00.559Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "원클릭 설정 (OAuth·API 키·스킬 설치)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx ctx7 setup"
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      null
+     ],
+     "check": {
+      "ok": true,
+      "version": "0.13.9",
+      "needs": "login",
+      "asked": true,
+      "skills": []
+     },
+     "note": "기본값(Enter)을 고름"
+    },
+    {
+     "i": 1,
+     "l": "원격 MCP 서버 URL",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude mcp add --transport http context7 https://mcp.context7.com/mcp"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "status": 200,
+      "tools": 2,
+      "names": [
+       "resolve-library-id",
+       "query-docs"
+      ],
+      "connected": true
+     },
+     "note": "주소를 Claude Code에 등록해서 시험"
+    }
+   ]
+  },
+  {
+   "id": "hyperframes",
+   "n": "HyperFrames",
+   "at": "2026-12-29T05:39:52.583Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "에이전트 스킬 (Core Skills 선택)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add heygen-com/hyperframes -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 10,
+      "names": [
+       "agent-wrapped",
+       "figma",
+       "hyperframes",
+       "hyperframes-cli",
+       "hyperframes-registry",
+       "media-use",
+       "remotion-to-hyperframes",
+       "reverse-any-video",
+       "slideshow",
+       "style-sampling"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 10,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 플러그인 (마켓플레이스 추가)",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 2,
+     "l": "Claude Code 플러그인 (설치)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add heygen-com/hyperframes",
+      "claude plugin install hyperframes@hyperframes"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "0.10.81",
+      "commit": "b503ec1",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 9,
+      "commands": 9,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "remotion",
+   "n": "Remotion Skills",
+   "at": "2026-12-29T05:39:59.252Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Remotion 미설치 프로젝트",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add remotion-dev/skills -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 14,
+      "names": [
+       "remotion-best-practices",
+       "remotion-captions",
+       "remotion-create",
+       "remotion-docs",
+       "remotion-elements",
+       "remotion-interactivity",
+       "remotion-license",
+       "remotion-maps",
+       "remotion-markup",
+       "remotion-multimedia",
+       "remotion-render",
+       "remotion-saas",
+       "remotion-studio",
+       "remotion-upgrade"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 14,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    },
+    {
+     "i": 1,
+     "l": "Remotion 프로젝트 안에서",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "cd my-video && npx remotion skills add"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 14,
+      "names": [
+       "remotion-best-practices",
+       "remotion-captions",
+       "remotion-create",
+       "remotion-docs",
+       "remotion-elements",
+       "remotion-interactivity",
+       "remotion-license",
+       "remotion-maps",
+       "remotion-markup",
+       "remotion-multimedia",
+       "remotion-render",
+       "remotion-saas",
+       "remotion-studio",
+       "remotion-upgrade"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills",
+       "./.agents/skills"
+      ]
+     },
+     "note": "빈 Remotion 프로젝트를 먼저 만들고 기본값(Enter)을 고름"
+    },
+    {
+     "i": 2,
+     "l": "새 프로젝트 + 스킬 일괄",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "SHELL=/bin/true npx create-video@latest --skills"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 14,
+      "names": [
+       "remotion-best-practices",
+       "remotion-captions",
+       "remotion-create",
+       "remotion-docs",
+       "remotion-elements",
+       "remotion-interactivity",
+       "remotion-license",
+       "remotion-maps",
+       "remotion-markup",
+       "remotion-multimedia",
+       "remotion-render",
+       "remotion-saas",
+       "remotion-studio",
+       "remotion-upgrade"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills",
+       "./.agents/skills"
+      ],
+      "project": ".",
+      "remotion": "    \"@remotion/cli\": \"4.0.552\",\n    \"remotion\": \"4.0.552\"\n    \"@remotion/eslint-config-flat\": \"4.0.552\",\n    \"dev\": \"remotion studio\",\n    \"build\": \"remotion bundle\",\n    \"upgrade\": \"remotion upgrade\",\n"
+     },
+     "note": "기본값(Enter)을 고름. 끝나면 프로젝트 폴더에서 셸을 열어 줘서, 시험에서는 바로 닫히게 함"
+    }
+   ]
+  },
+  {
+   "id": "anthropicskills",
+   "n": "Anthropic Skills",
+   "at": "2026-12-29T05:39:32.008Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 마켓플레이스 추가",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 1,
+     "l": "문서 스킬 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add anthropics/skills",
+      "claude plugin install document-skills@anthropic-agent-skills"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "719bc4d77075",
+      "commit": "719bc4d",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 4,
+      "commands": 4,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 2,
+     "l": "예제 스킬 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add anthropics/skills",
+      "claude plugin install example-skills@anthropic-agent-skills"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "719bc4d77075",
+      "commit": "719bc4d",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 12,
+      "commands": 12,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "markitdown",
+   "n": "MarkItDown",
+   "at": "2026-12-29T05:39:25.604Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "pip 설치 (전체 옵션)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      ". venv/bin/activate && pip install 'markitdown[all]'"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "markitdown 0.1.10\n2026-12-29 05:39:41.070060027 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at \"/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171\" because filename \"5620e0c7-8062-4dce-aeb7-520c7ef76171\" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+",
+      "out": "US:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171\" because filename \"5620e0c7-8062-4dce-aeb7-520c7ef76171\" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+\n"
+     },
+     "note": "가상환경(venv) 안에서 설치"
+    }
+   ]
+  },
+  {
+   "id": "knowledgework",
+   "n": "Knowledge Work Plugins",
+   "at": "2026-12-29T05:40:02.872Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "마켓플레이스 추가",
+     "with": "다음 줄과 함께 시험"
+    },
+    {
+     "i": 1,
+     "l": "플러그인 설치 (예: sales)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add anthropics/knowledge-work-plugins",
+      "claude plugin install sales@knowledge-work-plugins"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "2.1.0",
+      "commit": "cda82fc",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 36,
+      "commands": 36,
+      "agents": 0,
+      "mcp": [
+       "plugin:sales:slack: https://mcp.slack.com/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:hubspot: https://mcp.hubspot.com/anthropic (HTTP) - ✘ Failed to connect — Incompatible auth server: does not support dynamic client registration",
+       "plugin:sales:salesforce: https://api.salesforce.com/platform/mcp/v1/platform/headless-360 (HTTP) - ! Needs authentication",
+       "plugin:sales:close: https://mcp.close.com/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:monday: https://mcp.monday.com/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:clay: https://api.clay.com/v3/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:zoominfo: https://mcp.zoominfo.com/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:notion: https://mcp.notion.com/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:atlassian: https://mcp.atlassian.com/v1/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:fireflies: https://api.fireflies.ai/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:apollo: https://mcp.apollo.io/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:outreach: https://api.outreach.io/mcp/ (HTTP) - ! Needs authentication",
+       "plugin:sales:google calendar:  (HTTP) - - Not configured",
+       "plugin:sales:gmail:  (HTTP) - - Not configured",
+       "plugin:sales:microsoft-365: https://microsoft365.mcp.claude.com/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:similarweb: https://mcp.similarweb.com/mcp (HTTP) - ✘ Failed to connect — Sign-in unavailable (HTTP 403). Check your proxy or firewall, or ask the server's owner.",
+       "plugin:sales:google drive:  (HTTP) - - Not configured",
+       "plugin:sales:gong: https://mcp.gong.io/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:zoom: https://mcp.zoom.us/mcp/zoom/streamable (HTTP) - ✘ Failed to connect — Incompatible auth server: does not support dynamic client registration",
+       "plugin:sales:otter-ai: https://mcp.otter.ai/mcp (HTTP) - ! Needs authentication",
+       "plugin:sales:calendly: https://mcp.calendly.com/ (HTTP) - ! Needs authentication",
+       "plugin:sales:lusha: https://mcp.lusha.com/mcp/claude (HTTP) - ! Needs authentication",
+       "plugin:sales:crunchbase: https://mcp.crunchbase.com/ (HTTP) - ! Needs authentication"
+      ],
+      "hooks": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "marketingskills",
+   "n": "Marketing Skills",
+   "at": "2026-12-29T05:40:02.212Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 플러그인",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add coreyhaines31/marketingskills",
+      "claude plugin install marketing-skills"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "2.14.65",
+      "commit": "52e78c7",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 53,
+      "commands": 53,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 1,
+     "l": "npx skills (전체 설치)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add coreyhaines31/marketingskills --all"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 53,
+      "names": [
+       "ab-testing",
+       "ad-creative",
+       "ads",
+       "ai-seo",
+       "analytics",
+       "aso",
+       "attribution",
+       "churn-prevention",
+       "co-marketing",
+       "cold-email",
+       "community-marketing",
+       "competitor-profiling",
+       "competitors",
+       "content-strategy",
+       "conversion-tracking"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills",
+       "./.agents/skills"
+      ],
+      "loaded": 53,
+      "notLoaded": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 2,
+     "l": "특정 스킬만 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add coreyhaines31/marketingskills --skill cro copywriting -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 2,
+      "names": [
+       "copywriting",
+       "cro"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 2,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    }
+   ]
+  },
+  {
+   "id": "wshobson",
+   "n": "wshobson Agents",
+   "at": "2026-12-29T05:39:32.113Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 플러그인",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add wshobson/agents",
+      "claude plugin install python-development@claude-code-workflows"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.2.6",
+      "commit": "6bd8827",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 16,
+      "commands": 17,
+      "agents": 3,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 1,
+     "l": "npx skills (스킬 하나)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add wshobson/agents --skill python-testing-patterns -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "python-testing-patterns"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    }
+   ]
+  },
+  {
+   "id": "githubmcp",
+   "n": "GitHub MCP Server",
+   "at": "2026-12-29T05:39:28.786Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "원격 서버 (Claude Code 2.1.1+)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer YOUR_GITHUB_PAT\"}}'"
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "needs": "login",
+      "server": {
+       "ok": false,
+       "status": 401,
+       "auth": "Bearer error=\"invalid_request\", error_description=\"No access token was provided in this request\", resource_metadata=\"https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp\"",
+       "why": "bad request: missing required Authorization header\n"
+      }
+     },
+     "note": "토큰 자리에는 예시 글자를 그대로 둠"
+    },
+    {
+     "i": 1,
+     "l": "원격 서버 (Claude Code 2.1.0 이하)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude mcp add --transport http github https://api.githubcopilot.com/mcp -H \"Authorization: Bearer YOUR_GITHUB_PAT\""
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "needs": "login"
+     },
+     "note": "토큰 자리에는 예시 글자를 그대로 둠. 2.1.0 이하가 아니라 최신 Claude Code에서 시험"
+    },
+    {
+     "i": 2,
+     "l": "로컬 Docker",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN=YOUR_GITHUB_PAT -- docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server"
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "tools": 48,
+      "names": [
+       "add_comment_to_pending_review",
+       "add_issue_comment",
+       "add_reply_to_pull_request_comment",
+       "assign_copilot_to_issue",
+       "create_branch",
+       "create_or_update_file",
+       "create_pull_request",
+       "create_repository"
+      ],
+      "needs": "login"
+     },
+     "note": "토큰 자리에는 예시 글자를 그대로 둠"
+    }
+   ]
+  },
+  {
+   "id": "ccusage",
+   "n": "ccusage",
+   "at": "2026-12-29T05:40:01.382Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "npx로 바로 실행",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx ccusage@latest"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [],
+     "check": {
+      "ok": true,
+      "version": "ccusage 20.1.6",
+      "out": "     1,234 │       567 │           0 │           0 │      1,801 │      $0.01 │\n└──────────┴─────────────┴───────────────┴───────────┴───────────┴─────────────┴─────────────┴────────────┴────────────┘\n"
+     },
+     "note": "지어낸 사용 기록 한 줄로 표가 나오는지 확인"
+    },
+    {
+     "i": 1,
+     "l": "bunx로 실행",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "bunx ccusage"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [],
+     "check": {
+      "ok": true,
+      "version": "ccusage 20.1.6",
+      "out": "\n└──────────┴─────────────┴───────────────┴───────────┴───────────┴─────────────┴─────────────┴────────────┴────────────┘\nResolving dependencies\nResolved, downloaded and extracted [17]\nSaved lockfile\n"
+     },
+     "note": "지어낸 사용 기록 한 줄로 표가 나오는지 확인"
+    }
+   ]
+  },
+  {
+   "id": "codereview",
+   "n": "code-review",
+   "at": "2026-12-29T05:40:02.044Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "공식 마켓플레이스 (README 형식에 이름을 넣음)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin install code-review@claude-plugins-official"
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.0.1",
+      "commit": "",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 0,
+      "commands": 1,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     },
+     "note": "리뷰를 돌리려면 GitHub CLI 로그인이 필요해 설치까지만 확인"
+    }
+   ]
+  },
+  {
+   "id": "securityguidance",
+   "n": "security-guidance",
+   "at": "2026-12-29T05:40:01.034Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "공식 마켓플레이스",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin install security-guidance@claude-plugins-official"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "2.0.27",
+      "commit": "",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 0,
+      "commands": 0,
+      "agents": 0,
+      "mcp": [],
+      "hooks": [
+       {
+        "name": "SessionStart:startup",
+        "exit": 1,
+        "outcome": "cancelled",
+        "err": ""
+       }
+      ],
+      "warning": "…0027}, \"hookSpecificOutput\": {\"hookEventName\": \"PostToolUse\", \"additionalContext\": \"[from security-guidance@claude-code-plugins plugin]\\n\\n\\u26a0\\ufe0f Security Warning: Loading pickle data (or equivalents: cPickle, cloudpickle, dill, the standard l",
+      "rc": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "trailofbits",
+   "n": "Trail of Bits Skills",
+   "at": "2026-12-29T05:39:30.865Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 마켓플레이스 추가 후 메뉴에서 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add trailofbits/skills",
+      "claude plugin install static-analysis@trailofbits"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.5.1",
+      "commit": "c8b8821",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 5,
+      "commands": 5,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     },
+     "note": "묶음에서 static-analysis 하나를 골라 시험"
+    },
+    {
+     "i": 1,
+     "l": "Codex",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "codex plugin marketplace add trailofbits/skills",
+      "codex plugin add static-analysis@trailofbits"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true
+     },
+     "note": "<plugin-name> 자리에 static-analysis를 넣음"
+    }
+   ]
+  },
+  {
+   "id": "awesomedesignmd",
+   "n": "awesome-design-md",
+   "skip": "설치 명령이 없음"
+  },
+  {
+   "id": "infisical",
+   "n": "Infisical",
+   "at": "2026-12-29T05:39:29.567Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "CLI (Homebrew)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "brew install infisical/get-cli/infisical"
+     ],
+     "result": "fail",
+     "tries": 2,
+     "exit": [
+      1
+     ],
+     "check": {
+      "ok": false,
+      "version": "bash: line 1: infisical: command not found",
+      "needs": "login",
+      "scan": {
+       "rc": 127,
+       "out": "bash: line 1: infisical: command not found\n"
+      }
+     },
+     "why": "_64_linux.jws.json\n==> Trusted formula infisical/get-cli/infisical\ninfisical: This formula requires macOS.\nError: An unsatisfied requirement failed this build."
+    },
+    {
+     "i": 1,
+     "l": "CLI (npm)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npm install -g @infisical/cli"
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "infisical version 0.46.4",
+      "needs": "login",
+      "scan": {
+       "rc": 0,
+       "out": "2026-12-29T05:39:47Z INF scanning for exposed secrets...\n2026-12-29T05:39:47Z INF scan completed in 16.3ms\n2026-12-29T05:39:47Z INF no leaks found\n"
+      }
+     }
+    },
+    {
+     "i": 2,
+     "l": "셀프호스트 (Docker)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "git clone https://github.com/Infisical/infisical && cd \"$(basename $_ .git)\" && cp .env.example .env && docker compose -f docker-compose.prod.yml up -d"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "http": "200"
+     },
+     "note": "끝나지 않는 명령이라 -d를 붙여 뒤에서 띄움"
+    },
+    {
+     "i": 0,
+     "l": "CLI (Homebrew)",
+     "os": "macOS 26.7.3 arm64",
+     "run": [
+      "brew install infisical/get-cli/infisical"
+     ],
+     "result": "login",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "infisical version 0.46.4",
+      "needs": "login",
+      "scan": {
+       "rc": 0,
+       "out": "2026-12-29T05:39:28Z INF scanning for exposed secrets...\n2026-12-29T05:39:28Z INF scan completed in 56.4ms\n2026-12-29T05:39:28Z INF no leaks found\n"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "uipatternatlas",
+   "n": "UI Pattern Atlas",
+   "at": "2026-12-29T05:40:01.557Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code에 MCP 연결",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude mcp add --transport http ui-pattern-atlas https://ui-pattern-atlas.pages.dev/mcp"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "status": 200,
+      "tools": 12,
+      "names": [
+       "plan_page",
+       "audit_page",
+       "search_patterns",
+       "recommend_patterns",
+       "get_pattern",
+       "list_topics",
+       "list_comparisons",
+       "get_comparison"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "appledesign",
+   "n": "Apple Design Skill",
+   "at": "2026-12-29T05:39:33.991Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "skills CLI (여러 에이전트)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add dickwu/apple-design-skill -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "apple-design"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    },
+    {
+     "i": 1,
+     "l": "Claude Code 플러그인",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add dickwu/apple-design-skill",
+      "claude plugin install apple-design@apple-design-skill"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.3.4",
+      "commit": "1a49b22",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 1,
+      "commands": 1,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 2,
+     "l": "Codex 플러그인",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "codex plugin marketplace add dickwu/apple-design-skill",
+      "codex plugin add apple-design@apple-design-skill"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "modernweb",
+   "n": "Modern Web Guidance",
+   "at": "2026-12-29T05:40:06.684Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "Claude Code 플러그인",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "claude plugin marketplace add GoogleChrome/modern-web-guidance",
+      "claude plugin install modern-web-guidance@googlechrome"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0,
+      0
+     ],
+     "check": {
+      "ok": true,
+      "version": "1.0.5",
+      "commit": "f86bda7",
+      "enabled": true,
+      "loaded": true,
+      "sessionErrors": [],
+      "skills": 2,
+      "commands": 2,
+      "agents": 0,
+      "mcp": [],
+      "hooks": []
+     }
+    },
+    {
+     "i": 1,
+     "l": "공식 CLI 설치 마법사(권장)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx modern-web-guidance@latest install"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 2,
+      "names": [
+       "modern-web-guidance",
+       "find-skills"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills",
+       "./.agents/skills",
+       "~/.claude/skills",
+       "~/.agents/skills"
+      ]
+     },
+     "note": "기본값(Enter)을 고름"
+    },
+    {
+     "i": 2,
+     "l": "skills CLI",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add GoogleChrome/modern-web-guidance -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 2,
+      "names": [
+       "chrome-extensions",
+       "modern-web-guidance"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 2,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    }
+   ]
+  },
+  {
+   "id": "skillscli",
+   "n": "skills CLI + find-skills",
+   "at": "2026-12-29T05:40:13.482Z",
+   "os": "Ubuntu 26.04.1 LTS x86_64",
+   "claude": "2.1.358 (Claude Code)",
+   "node": "v24.24.0",
+   "routes": [
+    {
+     "i": 0,
+     "l": "find-skills 스킬 설치(skills.sh 공식 페이지)",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add https://github.com/vercel-labs/skills --skill find-skills -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "find-skills"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    },
+    {
+     "i": 1,
+     "l": "예: 특정 스킬을 Claude Code에 설치",
+     "os": "Ubuntu 26.04.1 LTS x86_64",
+     "run": [
+      "npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code -y"
+     ],
+     "result": "ok",
+     "tries": 1,
+     "exit": [
+      0
+     ],
+     "check": {
+      "ok": true,
+      "count": 1,
+      "names": [
+       "web-design-guidelines"
+      ],
+      "missing": [],
+      "broken": [],
+      "at": [
+       "./.claude/skills"
+      ],
+      "loaded": 1,
+      "notLoaded": [],
+      "hooks": []
+     },
+     "note": "-y로 묻는 단계를 건너뜀"
+    }
+   ]
+  }
+ ]
+}

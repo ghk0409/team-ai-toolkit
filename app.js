@@ -45,7 +45,8 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CP=[];
 const cpBtn=(text,cls="cp",label="복사")=>{CP.push(text);return `<button type="button" class="${cls}" data-c="${CP.length-1}">${esc(label)}</button>`;};
 const risky=c=>/\|\s*(ba|z)?sh\b|\|\s*(iex|invoke-expression)\b|\b(iex|invoke-expression)\s*[("'$]/i.test(c);
-const cmdHtml=x=>`<div class="cmd">${x.l?`<div class="l">${esc(x.l)}</div>`:""}<div class="row2"><pre><code>${esc(x.c)}</code></pre>${cpBtn(x.c)}</div>${risky(x.c)?'<p class="caution">스크립트를 바로 실행하는 명령이에요. 공식 주소인지, 내용이 무엇인지 먼저 확인하세요.</p>':""}</div>`;
+const INV={ok:["ok","확인됨"],login:["","로그인 필요"],fail:["no","설치 안 됨"]};
+const cmdHtml=x=>`<div class="cmd">${x.l?`<div class="l">${esc(x.l)}${INV[x.v]?`<span class="iv ${INV[x.v][0]}">${INV[x.v][1]}</span>`:""}</div>`:""}<div class="row2"><pre><code>${esc(x.c)}</code></pre>${cpBtn(x.c)}</div>${risky(x.c)?'<p class="caution">스크립트를 바로 실행하는 명령이에요. 공식 주소인지, 내용이 무엇인지 먼저 확인하세요.</p>':""}</div>`;
 const starFmt=n=>n?`${n>=10000?(Math.round(n/1000)/10)+"만":n.toLocaleString("ko-KR")}`:"";
 const initial=n=>{const m=n.match(/[A-Za-z0-9가-힣]/);return m?m[0].toUpperCase():"·";};
 const inArea=t=>!AREA||(t.areas||[]).includes(AREA);
@@ -169,16 +170,20 @@ const loadEx=()=>XP||(XP=Promise.all([
 ]).then(([j])=>j).catch(e=>{XP=null;throw e;}));
 const SEC={ok:["pick","의심스러운 점 없음"],warn:["watch","확인할 점 있음"],none:["","점검 안 함"]};
 const secHtml=s=>{if(!s||!SEC[s.r])return "";const [c,l]=SEC[s.r];return `<h5>보안 점검</h5><div class="scanres"><p class="scanhd"><span class="tier ${c}">${l}</span>${s.d?`<time datetime="${esc(s.d)}">${esc(s.d.replace(/-/g,"."))}</time>`:""}</p>${s.t?`<p>${esc(s.t)}</p>`:""}${s.r==="none"?"":`<p class="foot">공개된 코드를 훑어본 결과예요. 안전을 보장하지는 않아요.</p>`}</div>`;};
+/* 설치 시험: data.json의 ins(결과·날짜·한 줄)와 installCheck(시험한 컴퓨터) */
+const ICK={ok:["pick","설치 확인됨"],login:["use","설치 확인됨 · 로그인 필요"],fail:["watch","설치 안 됨"],skip:["","설치 명령 없음"]};
+const insHtml=s=>{if(!s||!ICK[s.r])return "";const [c,l]=ICK[s.r],e=(G0||{}).installCheck||{};return `<h5 id="insres" tabindex="-1">설치 시험</h5><div class="scanres"><p class="scanhd"><span class="tier ${c}">${l}</span>${s.r==="skip"?"":`<time datetime="${esc(s.d)}">${esc(s.d.replace(/-/g,"."))}</time>`}</p>${s.t?`<p>${esc(s.t)}</p>`:""}${s.r==="skip"?"":`<p class="foot">${esc(s.os||e.os)}에 새로 설치해 본 결과예요. 지금 보는 컴퓨터에 깔려 있다는 뜻은 아니고, ${s.os?"다른 환경":"Mac이나 Windows"}에서는 다를 수 있어요.</p>`}</div>`;};
 const openTool=(id,push=true)=>{
  const t=BY[id];if(!t)return;
  lastFocus=document.activeElement;
  const u=safeUrl(t.u),src=safeUrl(t.src);
  const kv=[["형태",KINDS[t.k]||t.k],["분류",t.cats.map(k=>CAT[k]?.l).join(", ")],["별",t.st?starFmt(t.st)+" (대략)":""],["라이선스",t.li],["필요",t.rq],["확인한 날",t.ck?.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,"$1년 $2월 $3일")]].filter(r=>r[1]);
  const d=$("#drawer");
- d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}</div><p>${esc(t.d)}</p></div>
+ d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}${t.ins&&t.ins.r!=="skip"&&ICK[t.ins.r]?`<button type="button" class="insb ${t.ins.r}" id="insb">${ICK[t.ins.r][1]} · ${esc(t.ins.d.replace(/-/g,"."))}</button>`:""}</div><p>${esc(t.d)}</p></div>
  <div class="dbody">
  <section class="xv" id="xv" aria-label="적용 예시"><p class="xsub">예시를 불러오는 중이에요…</p></section>
  <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c?`<b style="margin-top:10px">주의</b><p class="cw">${esc(t.c)}</p>`:""}${t.mn?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}</div>
+ ${insHtml(t.ins)}
  ${secHtml(t.sec)}
  ${t.alt.length?`<h5>대안·비슷한 도구</h5><div class="chips">${t.alt.map(tchip).join("")}</div>`:""}
  <h5>지원 에이전트 (공식 README 기준)</h5>${t.ag.length?`<div class="ags">${t.ag.map(a=>`<span class="ag">${esc(AGSHORT[a]||a)}</span>`).join("")}</div>`:"<p>확인하지 못했어요</p>"}
@@ -199,7 +204,7 @@ const closeTool=quiet=>{const was=$("#drawer").classList.contains("on");$("#draw
 $("#scrim").addEventListener("click",()=>closeTool());
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jumpto]");if(j)JUMP=j.dataset.jumpto;document.querySelectorAll(".nmore[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".nmenu a"))d.open=false;});});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".nmore[open]").forEach(d=>{d.open=false;d.querySelector("summary").focus();});});
-$("#drawer").addEventListener("click",e=>{if(e.target.closest("#dx"))closeTool();});
+$("#drawer").addEventListener("click",e=>{if(e.target.closest("#dx"))closeTool();if(e.target.closest("#insb")){const h=$("#insres");h.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});h.focus({preventScroll:true});}});
 addEventListener("keydown",e=>{
  if(e.key==="Escape"&&$("#drawer").classList.contains("on"))closeTool();
  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus();}
