@@ -1,0 +1,9 @@
+{
+  "gstack": ["https://raw.githubusercontent.com/garrytan/gstack/HEAD/docs/claude-plugin.md"],
+  "ffmpegskill": ["https://raw.githubusercontent.com/kajisho5/ffmpeg-skill/HEAD/docs/changes-5.0.md"],
+  "ideogram": ["https://ideogram.ai/features/mcp/"],
+  "neaticons": ["https://neaticons.com/mcp", "https://neaticons.com/docs"],
+  "openseo": ["https://openseo.so/docs/claude-code-plugin"],
+  "60fps": ["https://raw.githubusercontent.com/60fps-Design/plugin/HEAD/README.md"],
+  "ralphloop": ["https://raw.githubusercontent.com/anthropics/claude-plugins-official/HEAD/plugins/ralph-loop/README.md"]
+}
