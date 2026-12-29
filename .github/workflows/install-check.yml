@@ -58,7 +58,7 @@ jobs:
   mac:
     needs: list
     if: contains(fromJSON(needs.list.outputs.ids), 'infisical')
-    name: infisical (Mac)
+    name: infisical-mac
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
