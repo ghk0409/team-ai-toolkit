@@ -37,8 +37,8 @@
 | motiongfx_1.webp | https://raw.githubusercontent.com/charlie947/motion-graphics-skills/HEAD/assets/readme/demo-milestone.gif | MIT |
 | openmausbot_0.webp | https://raw.githubusercontent.com/milind-soni/OpenMausBot/HEAD/docs/screenshots/hero.png | Apache-2.0 |
 | openmausbot_1.webp | https://raw.githubusercontent.com/milind-soni/OpenMausBot/HEAD/docs/screenshots/model-picker.png | Apache-2.0 |
-| openmontage_0.webp | https://raw.githubusercontent.com/calesthio/OpenMontage/HEAD/docs/images/backlot/board-live.png | GPL |
-| openmontage_1.webp | https://raw.githubusercontent.com/calesthio/OpenMontage/HEAD/docs/images/backlot/storyboard.png | GPL |
+| openmontage_0.webp | https://raw.githubusercontent.com/OpenMontageInc/OpenMontage/HEAD/docs/images/backlot/board-live.png | GPL |
+| openmontage_1.webp | https://raw.githubusercontent.com/OpenMontageInc/OpenMontage/HEAD/docs/images/backlot/storyboard.png | GPL |
 | openproject_0.webp | https://raw.githubusercontent.com/opf/openproject/HEAD/GitHub-tab-new.png | GPL |
 | openseo_0.webp | https://raw.githubusercontent.com/every-app/open-seo/HEAD/docs/images/openseo-keyword-research.png | MIT |
 | openshorts_0.webp | https://raw.githubusercontent.com/mutonby/openshorts/HEAD/screenshots/split-before-after.gif | MIT |
