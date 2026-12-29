@@ -123,6 +123,11 @@ pre,.scroll{overflow-x:auto}
 .bt.intro:hover{transform:none;box-shadow:none}
 .bt.intro .big{font-size:clamp(64px,9vw,112px);font-weight:700;letter-spacing:-.05em;line-height:.9}
 .bt.intro p{-webkit-line-clamp:unset;font-size:16px}
+.onego{margin-bottom:12px;padding:20px;border-radius:var(--r3);background:var(--cell)}
+.onego>.sub{margin:6px 0 14px}
+.onego .crit a{color:var(--accent-text)}
+.onego>details{margin-top:4px}
+.onego summary{cursor:pointer;padding:8px 0;font-size:14px;font-weight:500;color:var(--accent-text)}
 @media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.bt.intro{grid-row:span 1}}
 @media(max-width:480px){.bento{grid-template-columns:minmax(0,1fr)}.bt.intro{grid-column:auto}}
 

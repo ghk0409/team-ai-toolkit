@@ -109,6 +109,10 @@ python3 -m http.server 8000
 - **못 보는 것:** 로그인한 뒤의 기능, 에이전트가 실제로 일을 잘하는지, Mac·Windows에서의 설치(Infisical의 Homebrew 명령만 Mac에서 시험했어요)
 - **결과 올리기:** 시험은 `data.json`을 고치지 않아요. 로그의 결과를 읽고 `ins`와 `v`를 직접 적어요
 
+### 팀 기본 스택 한 번에 설치
+
+홈의 "팀 기본 스택" 위에 있는 명령(`npx -y github:ghk0409/team-ai-toolkit-mcp setup`)은 MCP 저장소의 `lib/setup.mjs`예요. `data.json`의 `guide.base`를 바꾸면 그 파일의 `BASE`와 이 페이지 `app.js`의 `ONEGO` 안내도 함께 고쳐요. 자세한 설명과 시험 방법은 [MCP 저장소 README](https://github.com/ghk0409/team-ai-toolkit-mcp#readme)에 있어요.
+
 ## 인사이트 추가하기
 
 `insights.json`의 `items`에 카드를 더하면 인사이트 화면과 영역 홈의 "지금 흐름" 띠에 나와요.

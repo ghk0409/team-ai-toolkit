@@ -248,8 +248,25 @@ const renderLanding=()=>{
 $("#newlist").addEventListener("click",e=>{if(e.target.closest(".cp,.rcp,a"))return;const c=e.target.closest(".trow");if(c)openTool(c.dataset.id);});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-scroll]");if(a){e.preventDefault();document.getElementById(a.dataset.scroll)?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}});
 document.addEventListener("pointermove",e=>{const r=e.target.closest&&e.target.closest(".ix");if(!r)return;const b=r.getBoundingClientRect();r.style.setProperty("--mx",(e.clientX-b.left)+"px");r.style.setProperty("--my",(e.clientY-b.top)+"px");},{passive:true});
+/* one command for the whole base stack: lib/setup.mjs in the MCP repo */
+const SETUP="npx -y github:ghk0409/team-ai-toolkit-mcp setup";
+const out=(u,l)=>`<a href="${u}" target="_blank" rel="noopener">${l}</a>`;
+const ONEGO=`<h3 class="t2">한 번에 설치하기</h3>
+ <p class="sub">터미널에 붙여 넣으면 무엇을 설치할지 먼저 보여 주고 물어봐요. 이미 있는 도구는 그대로 둬요. Claude Code용이에요.</p>
+ ${cmdHtml({c:SETUP})}
+ <ul class="crit">
+  <li><b>설치 뒤 로그인</b><span>code-review는 ${out("https://cli.github.com","GitHub CLI")}를 깔고 <code>gh auth login</code>을 실행해요. GitHub MCP는 ${out("https://github.com/settings/personal-access-tokens/new","토큰을 만들어")} 환경 변수 <code>GITHUB_PERSONAL_ACCESS_TOKEN</code>에 넣어요. 나머지는 바로 쓸 수 있어요.</span></li>
+ </ul>
+ <details><summary>저절로 도는 것, 되돌리기, 다른 에이전트</summary><ul class="crit">
+  <li><b>저절로 도는 것</b><span>Superpowers는 대화를 시작할 때, security-guidance는 파일을 고칠 때와 답이 끝날 때 훅이 돌아요. security-guidance의 AI 검토는 사용량이 들어요.</span></li>
+  <li><b>설치하지 않는 것</b><span>ccusage는 쓸 때마다 <code>npx ccusage@latest</code>로 바로 실행해요.</span></li>
+  <li><b>되돌리기</b><span>끝에 <code>--remove</code>를 붙이면 이 명령이 설치한 것만 지워요.</span></li>
+  <li><b>Codex 등</b><span>아래 타일을 눌러 하나씩 설치해요. Codex에서는 Superpowers, Context7, Playwright MCP, GitHub MCP, ccusage를 쓸 수 있어요.</span></li>
+  <li><b>시험한 곳</b><span>2026-12-29에 빈 Linux와 Mac에서 설치, 다시 실행, 되돌리기를 돌려 봤어요. Windows는 설치와 되돌리기까지만 확인했어요. 로그인한 뒤의 기능은 못 봤어요.</span></li>
+ </ul></details>`;
 const renderHome=()=>{
  $("#decide").innerHTML=G.decide.map(([q,pick,alts,why],i)=>{const t=BY[pick];return `<div class="row qa noicon rise" style="--i:${i}" data-tool="${esc(pick)}" tabindex="0" role="button"><div><h3>${esc(q)}</h3><p>${esc(why)}</p></div><div class="ans">${ico(t)}<div><b>${esc(t.n)}</b>${alts.length?`<span class="alt">대안 · ${alts.map(a=>esc(BY[a]?.n||a)).join(", ")}</span>`:""}</div></div>${CHEV}</div>`;}).join("");
+ $("#onego").innerHTML=ONEGO;
  $("#base").innerHTML=`<div class="bt intro"><div class="big">${G.base.length}</div><div><h3 style="font-size:24px;margin:0 0 8px">누구나 먼저 깔아 둘 것</h3><p>지원 에이전트가 넓고, 공식이거나 널리 쓰이고, 설치가 단순한 것으로 골랐어요. 타일을 누르면 설치 명령이 열려요.</p></div></div>`+
   G.base.map((id,i)=>{const t=BY[id];return `<div class="bt rise" style="--c:${colorOf(t)};--i:${i+2}" data-tool="${esc(id)}" tabindex="0" role="button">${ico(t)}<h3>${esc(t.n)}</h3><p>${esc(t.w)}</p></div>`;}).join("");
  renderRole();
