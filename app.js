@@ -275,6 +275,7 @@ const ONEGO=`<h3 class="t2">한 번에 설치하기</h3>
  <details><summary>저절로 도는 것, 되돌리기, 다른 에이전트</summary><ul class="crit">
   <li><b>저절로 도는 것</b><span>Superpowers는 대화를 시작할 때, security-guidance는 파일을 고칠 때와 답이 끝날 때 훅이 돌아요. security-guidance의 AI 검토는 사용량이 들어요.</span></li>
   <li><b>설치하지 않는 것</b><span>ccusage는 쓸 때마다 <code>npx ccusage@latest</code>로 바로 실행해요.</span></li>
+  <li><b>예제 스킬</b><span>Anthropic Skills는 문서 스킬만 깔아요. 2026-12-30 전에 이 명령을 썼다면 예제 묶음이 남아 있어요. 안 쓰면 <code>claude plugin uninstall example-skills@anthropic-agent-skills</code>로 빼요. 대화마다 1,000토큰쯤 줄어요.</span></li>
   <li><b>되돌리기</b><span>끝에 <code>--remove</code>를 붙이면 이 명령이 설치한 것만 지워요.</span></li>
   <li><b>Codex 등</b><span>아래 타일을 눌러 하나씩 설치해요. Codex에서는 Superpowers, Context7, Playwright MCP, GitHub MCP, ccusage를 쓸 수 있어요.</span></li>
   <li><b>시험한 곳</b><span>2026-12-29에 빈 Linux와 Mac에서 설치, 다시 실행, 되돌리기를 돌려 봤어요. Windows는 설치와 되돌리기까지만 확인했어요. 로그인한 뒤의 기능은 못 봤어요.</span></li>
@@ -553,6 +554,7 @@ const OFF="@claude-plugins-official",SETX={
  impeccable:{one:["claude plugin marketplace add pbakaus/impeccable","claude plugin install impeccable@impeccable"]},
  serena:{sep:"uv tool install -p 3.13 serena-agent\nserena setup claude-code"},
  graphify:{sep:"uv tool install graphifyy\ngraphify install"},
+ anthropicskills:{one:["claude plugin marketplace add anthropics/skills","claude plugin install document-skills@anthropic-agent-skills"],note:"문서 스킬만 깔아요. skill-creator 같은 예제 스킬은 도구를 눌러 따로 깔 수 있어요."},
  ccusage:{none:"설치하지 않아요. 쓸 때 터미널에서 npx ccusage@latest를 실행해요."},
  gstack:{sep:0}};
 /* 한 줄 설치가 넣는 도구 (team-ai-toolkit-mcp/lib/setup.mjs와 같아요) */

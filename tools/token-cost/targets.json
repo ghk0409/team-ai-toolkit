@@ -20,7 +20,7 @@
 "hyperframes": {"repo": "heygen-com/hyperframes", "plugin": "hyperframes", "w": "hyperframes 플러그인"},
 "lemoopuscar": {"repo": "lemomo-ai/lemo-opuscar", "plugin": "lemo-opuscar", "w": "lemo-opuscar 플러그인"},
 "ffmpegskill": {"repo": "kajisho5/ffmpeg-skill", "plugin": "ffmpeg-skill", "w": "ffmpeg-skill 플러그인"},
-"anthropicskills": {"repo": "anthropics/skills", "plugin": ["document-skills", "example-skills"], "w": "document-skills와 example-skills 둘 다", "x": "document-skills만 깔면 절반쯤이에요"},
+"anthropicskills": {"repo": "anthropics/skills", "plugin": "document-skills", "w": "document-skills 묶음만", "p": "part", "x": "예제 묶음(example-skills)까지 깔면 1,000토큰쯤 더 들어요"},
 "pptmaster": {"repo": "hugohe3/ppt-master", "skills": "all", "w": "저장소의 스킬 전체"},
 "obsidian": {"repo": "obsidianmd/obsidian-skills", "plugin": "obsidian", "w": "obsidian 플러그인"},
 "knowledgework": {"repo": "anthropics/knowledge-work-plugins", "plugin": "sales", "w": "sales 묶음만", "p": "part"},
