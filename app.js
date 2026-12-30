@@ -538,11 +538,11 @@ const renderMcp=()=>{
 };
 
 /* 내 조합: 담은 도구의 토큰 합계, 겹침, 설치 명령 */
-const SKEY="tk-set";let SET=[],setQ="",setAll=false;
+const SKEY="tk-set";let SET=[],setQ="",setAll=false,setPrev=null;
 try{SET=JSON.parse(localStorage.getItem(SKEY)||"[]").filter(x=>typeof x==="string");}catch(e){}
 const canSet=t=>["plugin","skill","mcp","cli"].includes(t.k)&&t.ag.includes("Claude Code")&&t.i.length>0;
 const setSave=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}};
-const setLoad=ids=>{SET=[...new Set(ids)].filter(id=>BY[id]&&canSet(BY[id]));setSave();renderSet();};
+const setLoad=ids=>{const had=SET;SET=[...new Set(ids)].filter(id=>BY[id]&&canSet(BY[id]));setPrev=had.length&&[...had].sort().join()!==[...SET].sort().join()?had:null;setSave();renderSet();};
 const setTog=id=>{SET=SET.includes(id)?SET.filter(x=>x!==id):[...SET,id];setSave();renderSet();toast(SET.includes(id)?"내 조합에 담았어요":"내 조합에서 뺐어요");};
 const setBtn=id=>`<button type="button" class="insb set" data-set="${esc(id)}" aria-pressed="${SET.includes(id)}">${SET.includes(id)?"내 조합에서 빼기":"내 조합에 담기"}</button>`;
 /* 표에 적힌 명령만으로는 끝까지 안 깔리거나, 한 줄 설치(setup)와 맞춰야 하는 도구. one: 붙여 넣는 명령, sep: 따로 할 것 */
@@ -585,13 +585,14 @@ const renderSet=()=>{
  renderSetList();
  const ts=SET.map(id=>BY[id]),S=setSum(ts),box=$("#set-out");
  document.querySelectorAll("[data-setn]").forEach(e=>{e.textContent=SET.length||"";e.hidden=!SET.length;});
+ $("#set-mini").hidden=!ts.length;$("#set-mini").innerHTML=`<span>${ts.length}개 · <b>${num(S.n)}토큰</b></span><span>합계와 명령 보기 ↓</span>`;
  if(!ts.length){box.innerHTML='<h2>아직 담은 도구가 없어요</h2><p class="sub">"팀 기본"을 누르거나 도구를 하나씩 골라 보세요. 토큰 합계와 겹치는 도구, 설치 명령이 여기 나와요.</p>';return;}
  const mxs=S.m.filter(t=>tokOf(t).p==="max"),over=S.n>=TOKHI,mx=Math.max(1,...S.m.map(t=>tokOf(t).n)),top=[...S.m].sort((a,b)=>tokOf(b).n-tokOf(a).n);
  const ov=G.compare.map(([h,v,ids])=>[h,v,ids.filter(id=>SET.includes(id))]).filter(g=>g[2].length>1).map(g=>[...g,/하나만/.test(g[1].split(".")[0])]).sort((a,b)=>b[3]-a[3]);
  const base=setBase(),bAll=base.every(id=>SET.includes(id)),rest=ts.filter(t=>!(bAll&&base.includes(t.id))).map(t=>[t,setCmd(t)]),lines=[...(bAll?[SETUP]:[]),...new Set(rest.flatMap(([,c])=>c.one||[]).filter(c=>!risky(c)))];
  const sep=rest.filter(([,c])=>c.sep||c.none||c.note||(c.one&&c.one.some(risky)));
  const names=l=>l.map(t=>esc(t.n)).join(", ");
- box.innerHTML=`<div class="sethd"><h2>${ts.length}개를 담았어요</h2><button type="button" class="rcp" id="set-clear">모두 빼기</button></div>
+ box.innerHTML=`${setPrev?`<p class="setback">링크로 받은 조합이에요. <button type="button" class="rcp" id="set-back">내가 담았던 ${setPrev.length}개로 되돌리기</button></p>`:""}<div class="sethd"><h2>${ts.length}개를 담았어요</h2><button type="button" class="rcp" id="set-clear">모두 빼기</button></div>
  <p class="setsum${over?" hi":""}"><b>${num(S.n)}</b> 토큰</p><p class="sub">켜 두기만 해도 대화마다 드는 양이에요. ${S.m.length}개를 더한 추정치예요.</p>
  <div class="setm" role="img" aria-label="스킬 설명 자리 2,000토큰 중 ${num(S.n)}토큰"><i style="width:${Math.min(100,S.n/TOKHI*100).toFixed(1)}%"></i></div>
  <p class="foot">${over?`20만 토큰 모델에서는 Claude Code가 스킬 설명에 2,000토큰쯤만 써요. 넘친 만큼 덜 쓰는 스킬이 덜 불려요. 100만 토큰 모델은 10,000토큰까지예요.`:`20만 토큰 모델에서 스킬 설명에 쓰는 자리(2,000토큰쯤)의 ${Math.round(S.n/TOKHI*100)}%예요.`}</p>
@@ -601,13 +602,15 @@ const renderSet=()=>{
  <h3>설치 명령</h3>${lines.length?`<p class="sub">터미널에 한 번에 붙여 넣으세요. Claude Code의 모든 프로젝트에 설치돼요.${bAll&&lines.length>1?" 첫 칸이 끝난 뒤에 둘째 칸을 붙여 넣으세요.":""}</p>${bAll?cmdHtml({l:"팀 기본 도구 한 번에 (깔기 전에 한 번 물어봐요)",c:SETUP}):""}${lines.length>(bAll?1:0)?cmdHtml({l:"터미널",c:lines.slice(bAll?1:0).join("\n")}):""}`:""}
  ${sep.length?`<h4>따로 할 것 ${sep.length}개</h4><p class="sub">묻는 단계가 있거나 스크립트를 바로 실행하는 도구예요. 뒤에 이어지는 단계가 있을 수 있으니 도구를 눌러 확인하세요.</p>${sep.map(([t,c])=>c.none||c.note?`<p class="setnote"><b>${esc(t.n)}</b> ${esc(c.none||c.note)}</p>`:cmdHtml({l:`${t.n} · ${c.at||"터미널에서 따로"}${c.l?` · ${c.l}`:""}`,c:c.sep||c.one.join("\n")})).join("")}`:""}
  <p class="foot">명령은 각 도구의 공식 문서에 적힌 것을 터미널용으로 바꾼 거예요. Codex나 Gemini CLI 명령은 도구 이름을 눌러 확인하세요.</p>
- <div class="setend">${cpBtn(toolLink("").replace("#t-","#set/"+SET.join(",")),"btn","이 조합 링크 복사")}<span class="foot">링크를 열면 같은 조합이 담겨요. 열어 본 사람이 담아 둔 조합은 바뀌어요.</span></div>`;
+ <div class="setend">${cpBtn(toolLink("").replace("#t-","#set/"+SET.join(",")),"btn","이 조합 링크 복사")}<span class="foot">링크를 열면 같은 조합이 담겨요. 받은 사람은 원래 담았던 것으로 되돌릴 수 있어요.</span></div>`;
 };
 $("#v-set").addEventListener("change",e=>{const id=e.target.dataset.sid;if(id)setTog(id);});
 $("#v-set").addEventListener("input",e=>{if(e.target.id==="set-q"){setQ=e.target.value.trim();renderSetList();}});
 $("#v-set").addEventListener("click",e=>{
  const p=e.target.closest("[data-pre]");if(p){const a=p.dataset.pre.split(","),on=a.every(id=>SET.includes(id));SET=on?SET.filter(x=>!a.includes(x)):[...new Set([...SET,...a])];setSave();renderSet();return;}
  if(e.target.closest("#set-more")){setAll=true;renderSetList();return;}
+ if(e.target.closest("#set-mini")){$("#set-out").scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});return;}
+ if(e.target.closest("#set-back")){SET=setPrev;setPrev=null;setSave();renderSet();return;}
  if(e.target.closest("#set-clear")){SET=[];setSave();renderSet();}});
 
 /* insights: trends, cases, methods (insights.json) */
