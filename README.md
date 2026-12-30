@@ -25,6 +25,7 @@ demos.js/.css     용어 사전의 움직이는 예시
 data.json         도구·게시물·뺀 항목·출처 데이터
 terms.json        분류·등급·스택 층과 용어 사전 데이터
 insights.json     트렌드·사례·방법론 인사이트 카드 (기준 시점·다시 확인할 때·출처 신뢰도 포함)
+tokens.json       켜 두면 드는 토큰 (매달 스크립트가 다시 써요. 직접 고치지 않아요)
 atlas.json        UI Pattern Atlas 패턴 목록 (tools/extract_atlas.py로 생성)
 pv/               패턴 미리보기 묶음 (tools/pv-build로 생성, MIT)
 ex/               도구 상세 패널의 적용 예시 (열 때만 불러와요)
@@ -56,7 +57,7 @@ python3 -m http.server 8000
 
 ## 데이터 고치기
 
-데이터는 이 저장소 한 곳에만 있어요. 페이지와 [팀 AI 툴킷 MCP](https://github.com/ghk0409/team-ai-toolkit-mcp)가 모두 이 저장소 `main` 브랜치의 `data.json`, `terms.json`, `atlas.json`을 읽어요. 그래서 여기만 고쳐서 올리면 페이지와 MCP에 함께 반영돼요.
+데이터는 이 저장소 한 곳에만 있어요. 페이지와 [팀 AI 툴킷 MCP](https://github.com/ghk0409/team-ai-toolkit-mcp)가 모두 이 저장소 `main` 브랜치의 `data.json`, `terms.json`, `atlas.json`, `tokens.json`을 읽어요. 그래서 여기만 고쳐서 올리면 페이지와 MCP에 함께 반영돼요.
 
 ### data.json: 도구와 게시물
 
@@ -98,6 +99,18 @@ python3 -m http.server 8000
 - **못 보는 것:** 설명 문구가 아직 맞는지, 명령이 실제로 설치되는지(아래 "설치 시험"에서 봐요), 문서에서 처음부터 못 찾은 명령, 스크립트를 막는 사이트
 - **바로 돌리기:** Actions → 도구 정보 점검 → Run workflow. 내 컴퓨터에서는 `node tools/freshness/check.mjs`가 결과만 보여 줘요
 
+### 켜 두면 드는 토큰 (tokens.json)과 새 도구 후보
+
+매달 5일 오전 9시 53분(한국 시간)에 GitHub Actions(`.github/workflows/monthly.yml`)가 두 가지를 해요. 둘 다 AI를 부르지 않아서 토큰을 쓰지 않아요.
+
+- **토큰 재기:** `tools/token-cost/measure.mjs`가 플러그인과 스킬의 설명 파일만 받아서, Claude Code의 `claude plugin details`가 알려 주는 추정치를 `tokens.json`에 적어요. 로그인하지 않고, 받은 코드는 실행하지 않아요. 사이트와 MCP가 이 파일을 읽어요
+- **무엇을 재는지:** `tools/token-cost/targets.json`에 도구마다 저장소와 플러그인(`plugin`)이나 스킬(`skills`), 무엇을 잰 숫자인지(`w`)를 적어요. 큰 모음은 일부만 잰 것(`p: "part"`)과 다 깔았을 때(`p: "max"`)를 나눠요. 새 플러그인이나 스킬을 넣을 때 여기에도 한 줄 넣어 주세요. 없으면 화면에 "안 쟀어요"로 나와요
+- **숫자에 없는 것:** 훅과 MCP 서버의 몫, 스킬을 실제로 부를 때 드는 양
+- **새 도구 후보:** `tools/new-tools/find.mjs`가 최근 넉 달 안에 생겨 별 3,000개를 넘긴 저장소 중 툴킷에 없는 것을 스무 개까지 이슈로 알려요. 새 후보가 없으면 이슈도 없어요. 알린 것은 `seen.json`에 적어 두고 다시 알리지 않아요. 툴킷에는 아무것도 넣지 않아요
+- **내 컴퓨터에서:** `node tools/token-cost/measure.mjs superpowers`나 `node tools/new-tools/find.mjs`는 결과만 보여 줘요
+
+"내 조합" 화면의 설치 명령은 `app.js`의 `setCmd`가 `i[]`에서 만들어요. 그대로는 안 되는 도구만 `SETX`에 따로 적어 뒀어요. 팀 기본 스택의 명령은 아래 한 줄 설치와 맞춰요.
+
 ### 설치 시험
 
 팀 추천 도구의 설치 명령을 GitHub Actions의 빈 컴퓨터에서 실제로 돌려 봐요. 예약은 없고, Actions → 설치 시험 → Run workflow를 눌렀을 때만 돌아요. 도구 id를 적으면 그 도구만 시험해요.
@@ -123,7 +136,7 @@ python3 -m http.server 8000
 - `trust`: `high`(공식 자료로 확인) · `mid`(여러 출처에서 반복) · `low`(출처 미확인)와 `trustNote`
 - `points`(트렌드·방법론) 또는 `steps`(사례), 관련 `tools`(도구 id) · `terms`(용어 묶음 이름) · `cand`(아직 없는 도구 후보)
 
-MCP는 지금 `data.json`·`terms.json`·`atlas.json`만 읽어서 이 파일을 더해도 그대로 돌아가요.
+MCP는 `data.json`·`terms.json`·`atlas.json`·`tokens.json`만 읽어서 이 파일을 더해도 그대로 돌아가요.
 
 ## UI Pattern Atlas 목록과 미리보기 다시 만들기
 

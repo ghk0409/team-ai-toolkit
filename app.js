@@ -84,8 +84,19 @@ const segThumb=seg=>{if(!seg)return;const b=seg.querySelector('[aria-pressed="tr
 /* tools */
 const agChips=(t,max=3)=>{const hit=state.ag!=="all"?state.ag:null;const list=[...t.ag].sort((a,b)=>(a===hit?-1:b===hit?1:0));return `<div class="ags">${list.slice(0,max).map(a=>`<span class="ag${a===hit?" hit":""}">${esc(AGSHORT[a]||a)}</span>`).join("")}${list.length>max?`<span class="ag">+${list.length-max}</span>`:""}</div>`;};
 const firstCmd=t=>t.i[0]?.c||t.us[0]?.c||"";
-const trow=t=>{const fc=firstCmd(t);return `<div class="row trow" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)}">${ico(t)}<div class="nm"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div>${agChips(t,2)}${tierB(t.tier)}${fc?cpBtn(fc,"rcp",t.i[0]?"설치 복사":"복사"):"<span></span>"}${CHEV}</div>`;};
-const tile=(t,i)=>{const fc=firstCmd(t);return `<article class="tile" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)};--i:${Math.min(i,18)}"><div class="hd">${ico(t)}<h4>${esc(t.n)}</h4>${tierB(t.tier)}</div><p>${esc(t.d)}</p>${agChips(t,4)}${fc?`<div class="q"><code>${esc(fc.split("\n")[0])}</code>${cpBtn(fc)}</div>`:""}</article>`;};
+/* 켜 두면 드는 토큰: tokens.json (tools/token-cost가 매달 재요). 0과 안 잰 것을 꼭 나눠서 보여 줘요 */
+let TK={tools:{}};
+const tokOf=t=>TK.tools[t.id]||null,num=n=>n.toLocaleString("ko-KR"),TOKHI=2000;
+const attaches=t=>["plugin","skill","mcp"].includes(t.k);
+const tokTxt=(t,long)=>{const k=tokOf(t);if(!k)return attaches(t)?(long?"안 쟀어요":"토큰 안 잼"):"";if(!k.n)return k.h?(long?"0토큰 + 훅":"0 + 훅"):"0토큰";return (k.p==="max"?"최대 ":"")+num(k.n)+(k.p==="part"?"토큰~":"토큰");};
+const tokB=t=>{const x=tokTxt(t),k=tokOf(t);return `<span class="tok${k&&k.n>=TOKHI?" hi":""}${k?"":" no"}"${x?` title="켜 두기만 해도 대화마다 드는 토큰"`:""}>${x}</span>`;};
+const tokHtml=t=>{const k=tokOf(t);if(!k&&!attaches(t))return "";
+ const d=k?k.d||TK.date:"",h=`<h5 id="tokres">켜 두면 대화마다 드는 토큰</h5><div class="scanres"><p class="scanhd"><span class="tier ${k?k.n>=TOKHI?"watch":k.n||!k.h?"use":"":""}">${tokTxt(t,true)}</span>${d?`<time datetime="${esc(d)}">${esc(d.replace(/-/g,"."))}</time>`:""}</p>`;
+ if(!k)return h+`<p>${t.k==="mcp"?"MCP 서버라서 재지 못했어요. Claude Code는 처음에 기능 이름만 싣고, 자세한 설명은 쓸 때 불러와요.":"공개된 스킬 파일을 찾지 못해 재지 못했어요."}</p></div>`;
+ const has=[k.s?`스킬 ${k.s}개`:"",k.a?`에이전트 ${k.a}개`:""].filter(Boolean).join(", "),ex=[k.h?"훅":"",k.m?`MCP 서버${k.m>1?` ${k.m}개`:""}`:""].filter(Boolean).join("·");
+ return h+`<p>잰 것: ${esc(k.w)}${has?` (${has})`:""}.${k.p==="part"?" 묶음마다 달라요.":k.p==="max"?" 필요한 것만 고르면 훨씬 줄어요.":""}</p>${ex?`<p>${ex} 몫은 이 숫자에 빠져 있어요.${k.x&&k.h?` ${esc(k.x)}.`:""}</p>`:""}${k.x&&!k.h?`<p>${esc(k.x)}.</p>`:""}${k.n>=TOKHI?`<p>Claude Code는 대화 창이 20만 토큰인 모델에서 스킬 설명에 2,000토큰쯤만 써요. 넘치면 덜 쓰는 스킬의 설명부터 빠져서 덜 불려요.</p>`:""}<p class="foot">Claude Code(${esc(TK.cli||"")})가 알려 준 추정치예요. 스킬을 실제로 부르면 그 내용만큼 더 들어요.</p></div>`;};
+const trow=t=>{const fc=firstCmd(t);return `<div class="row trow" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)}">${ico(t)}<div class="nm"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div>${agChips(t,2)}<span class="tt">${tierB(t.tier)}${tokB(t)}</span>${fc?cpBtn(fc,"rcp",t.i[0]?"설치 복사":"복사"):"<span></span>"}${CHEV}</div>`;};
+const tile=(t,i)=>{const fc=firstCmd(t);return `<article class="tile" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)};--i:${Math.min(i,18)}"><div class="hd">${ico(t)}<h4>${esc(t.n)}</h4><span class="tt">${tierB(t.tier)}${tokB(t)}</span></div><p>${esc(t.d)}</p>${agChips(t,4)}${fc?`<div class="q"><code>${esc(fc.split("\n")[0])}</code>${cpBtn(fc)}</div>`:""}</article>`;};
 const tchip=id=>{const t=BY[id];if(!t)return "";return `<button type="button" class="tchip ${t.tier}" data-tool="${esc(id)}" style="--c:${colorOf(t)}"><i></i>${esc(t.n)}</button>`;};
 
 const hasQ=(t,q)=>{
@@ -179,11 +190,12 @@ const openTool=(id,push=true)=>{
  const u=safeUrl(t.u),src=safeUrl(t.src);
  const kv=[["형태",KINDS[t.k]||t.k],["분류",t.cats.map(k=>CAT[k]?.l).join(", ")],["별",t.st?starFmt(t.st)+" (대략)":""],["라이선스",t.li],["필요",t.rq],["확인한 날",t.ck?.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,"$1년 $2월 $3일")]].filter(r=>r[1]);
  const d=$("#drawer");
- d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}${t.ins&&t.ins.r!=="skip"&&ICK[t.ins.r]?`<button type="button" class="insb ${t.ins.r}" id="insb">${ICK[t.ins.r][1]} · ${esc(t.ins.d.replace(/-/g,"."))}</button>`:""}</div><p>${esc(t.d)}</p></div>
+ d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}${t.ins&&t.ins.r!=="skip"&&ICK[t.ins.r]?`<button type="button" class="insb ${t.ins.r}" id="insb">${ICK[t.ins.r][1]} · ${esc(t.ins.d.replace(/-/g,"."))}</button>`:""}${tokOf(t)?`<button type="button" class="insb" id="tokb">${tokTxt(t,true)}</button>`:""}${canSet(t)?setBtn(id):""}</div><p>${esc(t.d)}</p></div>
  <div class="dbody">
  <section class="xv" id="xv" aria-label="적용 예시"><p class="xsub">예시를 불러오는 중이에요…</p></section>
  <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c?`<b style="margin-top:10px">주의</b><p class="cw">${esc(t.c)}</p>`:""}${t.mn?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}</div>
  ${insHtml(t.ins)}
+ ${tokHtml(t)}
  ${secHtml(t.sec)}
  ${t.alt.length?`<h5>대안·비슷한 도구</h5><div class="chips">${t.alt.map(tchip).join("")}</div>`:""}
  <h5>지원 에이전트 (공식 README 기준)</h5>${t.ag.length?`<div class="ags">${t.ag.map(a=>`<span class="ag">${esc(AGSHORT[a]||a)}</span>`).join("")}</div>`:"<p>확인하지 못했어요</p>"}
@@ -192,19 +204,22 @@ const openTool=(id,push=true)=>{
  ${t.us.length?`<h5>${t.k==="site"?"쓰는 법":"사용"}</h5>${t.us.map(cmdHtml).join("")}`:""}
  <h5>정보</h5><dl class="kv">${kv.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
  ${t.nt?`<h5>참고</h5><p style="color:var(--label2);font-size:15px">${esc(t.nt)}</p>`:""}
- <h5>링크</h5><div class="dlinks">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${u.includes("github.com")?"공식 저장소":"공식 사이트"} ↗</a>`:""}${src&&src!==u?`<a href="${esc(src)}" target="_blank" rel="noopener">확인한 문서 ↗</a>`:""}</div>
+ <h5>링크</h5><div class="dlinks">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${u.includes("github.com")?"공식 저장소":"공식 사이트"} ↗</a>`:""}${src&&src!==u?`<a href="${esc(src)}" target="_blank" rel="noopener">확인한 문서 ↗</a>`:""}${cpBtn(toolLink(id),"rcp","이 도구 링크 복사")}</div>
  </div>`;
  $("#scrim").classList.add("on");d.classList.add("on");d.querySelector(".dbody").scrollTop=0;
  d.dataset.tid=id;const xv=d.querySelector("#xv");
  loadEx().then(j=>{if(xv.isConnected&&d.dataset.tid===id)window.XR.render(xv,t,j.tools[id],j.base);}).catch(()=>{if(xv.isConnected)xv.remove();});
  setTimeout(()=>$("#dx")?.focus(),60);
- if(push&&view==="tools")try{history.replaceState(history.state,"",aHash("t-"+id));}catch(e){}
+ if(push)try{if(!THASH.test(location.hash))backHash=location.hash||"#home";history.replaceState(history.state,"",aHash("t-"+id));}catch(e){}
 };
-const closeTool=quiet=>{const was=$("#drawer").classList.contains("on");$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");if(quiet===true||!was)return;if(view==="tools"&&/^#(@[a-z]+\/)?t-/.test(location.hash))try{history.replaceState(history.state,"",aHash(state.cat));}catch(e){}lastFocus?.focus?.();};
+/* 도구를 열면 어느 화면에서든 주소가 그 도구 것으로 바뀌고, 닫으면 돌아와요 */
+const THASH=/^#(@[a-z]+\/)?t-/;let backHash=null;
+const toolLink=id=>(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)?location.origin+location.pathname:"https://toolkit.weissflow.dev/")+"#t-"+id;
+const closeTool=quiet=>{const was=$("#drawer").classList.contains("on");$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");const back=backHash;backHash=null;if(quiet===true||!was)return;if(THASH.test(location.hash))try{history.replaceState(history.state,"",back||aHash(state.cat));}catch(e){}lastFocus?.focus?.();};
 $("#scrim").addEventListener("click",()=>closeTool());
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jumpto]");if(j)JUMP=j.dataset.jumpto;document.querySelectorAll(".nmore[open]").forEach(d=>{if(!d.contains(e.target)||e.target.closest(".nmenu a"))d.open=false;});});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".nmore[open]").forEach(d=>{d.open=false;d.querySelector("summary").focus();});});
-$("#drawer").addEventListener("click",e=>{if(e.target.closest("#dx"))closeTool();if(e.target.closest("#insb")){const h=$("#insres");h.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});h.focus({preventScroll:true});}});
+$("#drawer").addEventListener("click",e=>{if(e.target.closest("#dx"))closeTool();if(e.target.closest("#tokb"))$("#tokres").scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});const sb=e.target.closest("[data-set]");if(sb){setTog(sb.dataset.set);sb.outerHTML=setBtn(sb.dataset.set);}if(e.target.closest("#insb")){const h=$("#insres");h.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});h.focus({preventScroll:true});}});
 addEventListener("keydown",e=>{
  if(e.key==="Escape"&&$("#drawer").classList.contains("on"))closeTool();
  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus();}
@@ -290,7 +305,7 @@ const renderStack=()=>{
 
 /* compare */
 const renderCompare=()=>{
- $("#cmp").innerHTML=G.compare.filter(g=>!AREA||g[2].some(id=>BY[id]&&inArea(BY[id]))).map(([h,verdict,ids])=>`<div class="cmpg"><h2>${esc(h)}</h2><p class="verdict">${esc(verdict)}</p><div class="tbl scroll"><table class="stack"><thead><tr><th>도구</th><th>등급</th><th>이럴 때</th><th>주의</th><th>지원 에이전트</th></tr></thead><tbody>${ids.map(id=>{const t=BY[id];const n=t.ag.filter(a=>AGS.includes(a)).length;return `<tr><td><a data-tool="${esc(id)}" href="#">${esc(t.n)}</a></td><td>${tierB(t.tier)}</td><td>${esc(t.w)}</td><td>${esc(t.c||"—")}</td><td>${n?`코딩 에이전트 ${n}종`:esc(t.ag.map(a=>AGSHORT[a]||a).join(", ")||"—")}</td></tr>`;}).join("")}</tbody></table></div></div>`).join("");
+ $("#cmp").innerHTML=G.compare.filter(g=>!AREA||g[2].some(id=>BY[id]&&inArea(BY[id]))).map(([h,verdict,ids])=>`<div class="cmpg"><h2>${esc(h)}</h2><p class="verdict">${esc(verdict)}</p><div class="tbl scroll"><table class="stack"><thead><tr><th>도구</th><th>등급</th><th>이럴 때</th><th>주의</th><th>켜 두면 드는 토큰</th><th>지원 에이전트</th></tr></thead><tbody>${ids.map(id=>{const t=BY[id];const n=t.ag.filter(a=>AGS.includes(a)).length;return `<tr><td><a data-tool="${esc(id)}" href="#">${esc(t.n)}</a></td><td>${tierB(t.tier)}</td><td>${esc(t.w)}</td><td>${esc(t.c||"—")}</td><td>${tokTxt(t,true)||"—"}</td><td>${n?`코딩 에이전트 ${n}종`:esc(t.ag.map(a=>AGSHORT[a]||a).join(", ")||"—")}</td></tr>`;}).join("")}</tbody></table></div></div>`).join("");
 };
 
 /* posts, credits, excluded */
@@ -433,12 +448,12 @@ const applyArea=()=>{
 /* keep in-page links inside the chosen area; switching areas keeps the current screen */
 document.addEventListener("click",e=>{
  const sw=e.target.closest("#areaSeg a");
- if(sw){e.preventDefault();clearQ();const id=sw.dataset.a||"";const rest=view==="tools"?"all":["stack","compare","terms","insights"].includes(view)?view:"";location.hash=id?"#@"+id+(rest?"/"+rest:""):(rest?"#"+rest:"#home");return;}
+ if(sw){e.preventDefault();clearQ();const id=sw.dataset.a||"";const rest=view==="tools"?"all":["stack","compare","terms","insights","set"].includes(view)?view:"";location.hash=id?"#@"+id+(rest?"/"+rest:""):(rest?"#"+rest:"#home");return;}
  const ah=e.target.closest("[data-ah]");if(ah){e.preventDefault();location.hash=aHash(ah.dataset.ah);return;}
  if(!AREA)return;
  const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.scroll||a.closest("#nav,.mnav,.areas,.road,.crumb,.atiles"))return;
  const h=a.getAttribute("href").slice(1);
- if(h==="all"||CAT[h]||["stack","compare","terms","insights","mcp","posts"].includes(h)){e.preventDefault();location.hash=aHash(h);}
+ if(h==="all"||CAT[h]||["stack","compare","terms","insights","mcp","posts","set"].includes(h)){e.preventDefault();location.hash=aHash(h);}
 },true);
 /* network canvas (home hero) */
 const net=(()=>{
@@ -522,6 +537,79 @@ const renderMcp=()=>{
  $("#mcp-upd").innerHTML=MCP.upd.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join("")+`<li style="display:block">${cmdHtml({l:"MCP 저장소(team-ai-toolkit-mcp)에서, 예비 사본을 바로 맞추고 싶을 때만",c:MCP.sync})}</li>`;
 };
 
+/* 내 조합: 담은 도구의 토큰 합계, 겹침, 설치 명령 */
+const SKEY="tk-set";let SET=[],setQ="",setAll=false;
+try{SET=JSON.parse(localStorage.getItem(SKEY)||"[]").filter(x=>typeof x==="string");}catch(e){}
+const canSet=t=>["plugin","skill","mcp","cli"].includes(t.k)&&t.ag.includes("Claude Code")&&t.i.length>0;
+const setSave=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}};
+const setLoad=ids=>{SET=[...new Set(ids)].filter(id=>BY[id]&&canSet(BY[id]));setSave();renderSet();};
+const setTog=id=>{SET=SET.includes(id)?SET.filter(x=>x!==id):[...SET,id];setSave();renderSet();toast(SET.includes(id)?"내 조합에 담았어요":"내 조합에서 뺐어요");};
+const setBtn=id=>`<button type="button" class="insb set" data-set="${esc(id)}" aria-pressed="${SET.includes(id)}">${SET.includes(id)?"내 조합에서 빼기":"내 조합에 담기"}</button>`;
+/* 표에 적힌 명령만으로는 끝까지 안 깔리거나, 한 줄 설치(setup)와 맞춰야 하는 도구. one: 붙여 넣는 명령, sep: 따로 할 것 */
+const OFF="@claude-plugins-official",SETX={
+ context7:{one:["claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp"]},
+ playwright:{one:["claude plugin install playwright"+OFF]},
+ githubmcp:{one:["claude plugin install github"+OFF],note:"GitHub 토큰을 넣어야 연결돼요. 도구를 눌러 확인하세요."},
+ impeccable:{one:["claude plugin marketplace add pbakaus/impeccable","claude plugin install impeccable@impeccable"]},
+ serena:{sep:"uv tool install -p 3.13 serena-agent\nserena setup claude-code"},
+ graphify:{sep:"uv tool install graphifyy\ngraphify install"},
+ ccusage:{none:"설치하지 않아요. 쓸 때 터미널에서 npx ccusage@latest를 실행해요."},
+ gstack:{sep:0}};
+/* 한 줄 설치가 넣는 도구 (team-ai-toolkit-mcp/lib/setup.mjs와 같아요) */
+const setBase=()=>G.base.filter(id=>id!=="ccusage");
+const setCmd=t=>{
+ const x=SETX[t.id];if(x&&x.none)return {none:x.none};if(x&&x.one)return x;
+ const I=t.i.filter(e=>/Claude Code/.test(e.l)||!/Codex|Gemini|Copilot|Windows|Docker|업데이트|점검|SDK/.test(e.l)),sep=e=>{const c=e.c.trim();return {sep:c,l:e.l,at:/^\/plugin/.test(c)?"Claude Code 안에서":/^(https?:|~|[{[])/.test(c)?"직접 열거나 넣기":/^(Install|Help) |[가-힣].*(줘|세요)/.test(c)?"에이전트에게 말하기":"터미널에서 따로"};};
+ if(x)return sep(typeof x.sep==="string"?{l:"두 줄 차례로",c:x.sep}:t.i[x.sep]);
+ const L=I.filter(e=>!/Codex 플/.test(e.l)).flatMap(e=>e.c.split(/\n| && /)).map(c=>c.trim().replace(/^\/plugin /,"claude plugin "));
+ let mk=null,got=[],gm;for(const c of L){if(/^claude plugin marketplace add/.test(c)){if(got.length)break;mk=c;}else if(/^claude plugin install [^<]+$/.test(c)){if(!got.length)gm=mk;got.push(c);}else if(got.length)break;}
+ if(got.length)return {one:[...(gm?[gm]:[]),...got]};
+ const m=I.find(e=>/^claude mcp add/.test(e.c));if(m&&!/YOUR|your-/.test(m.c))return {one:[/ (-s|--scope) /.test(m.c)?m.c:m.c.replace("claude mcp add","claude mcp add --scope user")]};
+ const s=I.find(e=>/^npx skills(@latest)? add/.test(e.c)),k=tokOf(t);
+ if(s&&!/\n/.test(s.c)&&(/ --skill /.test(s.c)||(k&&k.p!=="max"))){const c=s.c.replace(/ -g\b| -a \S+| --global| --agent \S+| -y\b/g,"");return {one:[c+(k&&k.s>1&&!/--skill/.test(c)?" --skill '*'":"")+" -a claude-code -g -y"]};}
+ if(s)return {...sep({...s,l:"설치할 스킬을 고르는 화면이 나와요"})};
+ const g=I.find(e=>/^git clone \S+ (~\/\.claude\/skills\/\S+)$/.test(e.c));if(g)return {one:[g.c]};
+ return I[0]?sep(I[0]):{none:"설치 명령을 찾지 못했어요. 도구를 눌러 확인하세요."};};
+const setSum=ts=>{const m=ts.filter(tokOf);return {n:m.reduce((a,t)=>a+tokOf(t).n,0),m,no:ts.filter(t=>!tokOf(t)),hk:m.filter(t=>tokOf(t).h)};};
+const setRow=t=>{const on=SET.includes(t.id);return `<li><label class="srow"><input type="checkbox" data-sid="${esc(t.id)}"${on?" checked":""}>${ico(t)}<span class="nm"><b>${esc(t.n)}</b><small>${esc(t.w)}</small></span>${tokB(t)}</label><button type="button" class="sinfo" data-tool="${esc(t.id)}" aria-label="${esc(t.n)} 자세히">${CHEV}</button></li>`;};
+const renderSetList=()=>{
+ const pool=T.filter(canSet),q=setQ.toLowerCase();let l=q?pool.filter(t=>hasQ(t,q)):sortT([...pool]);
+ if(q)l=[...l].sort((a,b)=>b.n.toLowerCase().includes(q)-a.n.toLowerCase().includes(q));
+ const max=setAll||q?999:14;
+ $("#set-list").innerHTML=l.length?l.slice(0,max).map(setRow).join(""):'<li class="empty">맞는 도구가 없어요. 도구 이름이나 하는 일을 짧게 적어 보세요.</li>';
+ $("#set-more").hidden=l.length<=max;$("#set-more").textContent=`나머지 ${l.length-max}개 더 보기`;
+};
+const renderSet=()=>{
+ if(!G)return;SET=SET.filter(id=>BY[id]&&canSet(BY[id]));
+ $("#set-pre").innerHTML=[["팀 기본",G.base],...G.roles.map(([r,...ids])=>[r,ids])].map(([l,ids])=>{const a=ids.filter(id=>BY[id]&&canSet(BY[id])),on=a.length&&a.every(id=>SET.includes(id));return `<button type="button" class="rcp" data-pre="${esc(a.join(","))}" aria-pressed="${!!on}">${on?"✓ ":"+ "}${esc(l)} ${a.length}개</button>`;}).join("");
+ renderSetList();
+ const ts=SET.map(id=>BY[id]),S=setSum(ts),box=$("#set-out");
+ document.querySelectorAll("[data-setn]").forEach(e=>{e.textContent=SET.length||"";e.hidden=!SET.length;});
+ if(!ts.length){box.innerHTML='<h2>아직 담은 도구가 없어요</h2><p class="sub">"팀 기본"을 누르거나 도구를 하나씩 골라 보세요. 토큰 합계와 겹치는 도구, 설치 명령이 여기 나와요.</p>';return;}
+ const mxs=S.m.filter(t=>tokOf(t).p==="max"),over=S.n>=TOKHI,mx=Math.max(1,...S.m.map(t=>tokOf(t).n)),top=[...S.m].sort((a,b)=>tokOf(b).n-tokOf(a).n);
+ const ov=G.compare.map(([h,v,ids])=>[h,v,ids.filter(id=>SET.includes(id))]).filter(g=>g[2].length>1).map(g=>[...g,/하나만/.test(g[1].split(".")[0])]).sort((a,b)=>b[3]-a[3]);
+ const base=setBase(),bAll=base.every(id=>SET.includes(id)),rest=ts.filter(t=>!(bAll&&base.includes(t.id))).map(t=>[t,setCmd(t)]),lines=[...(bAll?[SETUP]:[]),...new Set(rest.flatMap(([,c])=>c.one||[]).filter(c=>!risky(c)))];
+ const sep=rest.filter(([,c])=>c.sep||c.none||c.note||(c.one&&c.one.some(risky)));
+ const names=l=>l.map(t=>esc(t.n)).join(", ");
+ box.innerHTML=`<div class="sethd"><h2>${ts.length}개를 담았어요</h2><button type="button" class="rcp" id="set-clear">모두 빼기</button></div>
+ <p class="setsum${over?" hi":""}"><b>${num(S.n)}</b> 토큰</p><p class="sub">켜 두기만 해도 대화마다 드는 양이에요. ${S.m.length}개를 더한 추정치예요.</p>
+ <div class="setm" role="img" aria-label="스킬 설명 자리 2,000토큰 중 ${num(S.n)}토큰"><i style="width:${Math.min(100,S.n/TOKHI*100).toFixed(1)}%"></i></div>
+ <p class="foot">${over?`20만 토큰 모델에서는 Claude Code가 스킬 설명에 2,000토큰쯤만 써요. 넘친 만큼 덜 쓰는 스킬이 덜 불려요. 100만 토큰 모델은 10,000토큰까지예요.`:`20만 토큰 모델에서 스킬 설명에 쓰는 자리(2,000토큰쯤)의 ${Math.round(S.n/TOKHI*100)}%예요.`}</p>
+ <ul class="setbars">${top.map(t=>`<li><button type="button" data-tool="${esc(t.id)}">${esc(t.n)}</button><s><i style="width:${(tokOf(t).n/mx*100).toFixed(1)}%"></i></s><span>${tokTxt(t).replace("토큰","")}</span></li>`).join("")}</ul>
+ ${S.no.length?`<p class="setnote"><b>안 잰 도구 ${S.no.length}개</b> ${names(S.no)}. 합계에 없어요.</p>`:""}${mxs.length?`<p class="setnote"><b>다 깔았을 때 숫자</b> ${names(mxs)}. 필요한 스킬만 고르면 합계가 줄어요.</p>`:""}${S.hk.length?`<p class="setnote"><b>훅이 도는 도구 ${S.hk.length}개</b> ${names(S.hk)}. 쓰는 동안 토큰이 더 들 수 있어요.</p>`:""}
+ ${ov.length?`<h3>겹치는 도구</h3>${ov.map(([h,v,ids,one])=>`<div class="setov${one?" one":""}"><b>${esc(h)} ${ids.length}개</b><p>${ids.map(id=>esc(BY[id].n)).join(", ")}</p><p class="foot">${esc(v)}</p></div>`).join("")}`:""}
+ <h3>설치 명령</h3>${lines.length?`<p class="sub">터미널에 한 번에 붙여 넣으세요. Claude Code의 모든 프로젝트에 설치돼요.${bAll&&lines.length>1?" 첫 칸이 끝난 뒤에 둘째 칸을 붙여 넣으세요.":""}</p>${bAll?cmdHtml({l:"팀 기본 도구 한 번에 (깔기 전에 한 번 물어봐요)",c:SETUP}):""}${lines.length>(bAll?1:0)?cmdHtml({l:"터미널",c:lines.slice(bAll?1:0).join("\n")}):""}`:""}
+ ${sep.length?`<h4>따로 할 것 ${sep.length}개</h4><p class="sub">묻는 단계가 있거나 스크립트를 바로 실행하는 도구예요. 뒤에 이어지는 단계가 있을 수 있으니 도구를 눌러 확인하세요.</p>${sep.map(([t,c])=>c.none||c.note?`<p class="setnote"><b>${esc(t.n)}</b> ${esc(c.none||c.note)}</p>`:cmdHtml({l:`${t.n} · ${c.at||"터미널에서 따로"}${c.l?` · ${c.l}`:""}`,c:c.sep||c.one.join("\n")})).join("")}`:""}
+ <p class="foot">명령은 각 도구의 공식 문서에 적힌 것을 터미널용으로 바꾼 거예요. Codex나 Gemini CLI 명령은 도구 이름을 눌러 확인하세요.</p>
+ <div class="setend">${cpBtn(toolLink("").replace("#t-","#set/"+SET.join(",")),"btn","이 조합 링크 복사")}<span class="foot">링크를 열면 같은 조합이 담겨요. 열어 본 사람이 담아 둔 조합은 바뀌어요.</span></div>`;
+};
+$("#v-set").addEventListener("change",e=>{const id=e.target.dataset.sid;if(id)setTog(id);});
+$("#v-set").addEventListener("input",e=>{if(e.target.id==="set-q"){setQ=e.target.value.trim();renderSetList();}});
+$("#v-set").addEventListener("click",e=>{
+ const p=e.target.closest("[data-pre]");if(p){const a=p.dataset.pre.split(","),on=a.every(id=>SET.includes(id));SET=on?SET.filter(x=>!a.includes(x)):[...new Set([...SET,...a])];setSave();renderSet();return;}
+ if(e.target.closest("#set-more")){setAll=true;renderSetList();return;}
+ if(e.target.closest("#set-clear")){SET=[];setSave();renderSet();}});
+
 /* insights: trends, cases, methods (insights.json) */
 let INS={items:[],kinds:[],trust:{}},ikind="all";
 const IK=()=>Object.fromEntries((INS.kinds||[]).map(([k,l,c])=>[k,{l,c}]));
@@ -583,7 +671,7 @@ const route=()=>{
  if(h.startsWith("@")){const p=h.slice(1).split("/");if(AR[p[0]]){a=p[0];h=p.slice(1).join("/");}else h="";}
  if(a&&h.startsWith("s/")){const p=h.split("/");clearQ();clearAQ();if(a!==AREA||!routed){AREA=a;routed=true;applyArea();}closeTool(true);if(!topicsOf(a).some(x=>x.id===p[1])){location.replace("#@"+a);return;}const same=view==="topic"&&TOPIC===p[1];TOPIC=p[1];TSUB=p[2]||"";renderTopic();showView("topic");if(same&&$("#p-subs").getBoundingClientRect().top<0)$("#p-subs").scrollIntoView();return;}
  const isV=x=>VIEWS.includes(x)&&x!=="area"&&x!=="topic";
- const toTools=h.startsWith("t-")||!!(h&&!isV(h));
+ const toTools=h.startsWith("t-")||!!(h&&!isV(h)&&!h.startsWith("set/"));
  const hq=history.state&&typeof history.state.q==="string"?history.state.q:"";
  if(!toTools)clearQ();else if(!state.q&&hq){state.q=hq;$("#q").value=hq;}
  if(h!=="terms")clearAQ();
@@ -592,6 +680,7 @@ const route=()=>{
  if(h.startsWith("t-")){const t=BY[h.slice(2)];if(t){if(!t.cats.includes(state.cat)&&state.cat!=="all")state.cat=t.cats[0];showView("tools");renderChips();render();openTool(t.id,false);return;}}
  closeTool(true);
  if(!h){showView(AREA?"area":"home");if(!AREA)net.init();return;}
+ if(h.startsWith("set/")){setLoad(h.slice(4).split(","));h="set";try{history.replaceState(null,"",aHash("set"));}catch(e){}}
  if(isV(h)){showView(h);if(h==="home")net.init();return;}
  const cat=h==="all"||CAT[h]?h:"all";
  const prev=view;state.cat=cat;save();showView("tools");renderChips();render();
@@ -614,11 +703,12 @@ addEventListener("hashchange",()=>setTimeout(()=>["#cats","#tnav","#roleSeg"].fo
 
 addEventListener("claude:export",e=>e.detail.setRows("#list",T.map(t=>({"이름":t.n,"등급":TIERS[t.tier],"분류":t.cats.map(c=>CAT[c]?.l).join(", "),"형태":KINDS[t.k]||t.k,"하는 일":t.d,"이럴 때":t.w,"주의":t.c,"지원 에이전트":t.ag.join(", "),"설치":t.i.map(x=>x.l+": "+x.c).join("\n"),"사용":t.us.map(x=>x.l+": "+x.c).join("\n"),"공식 출처":t.u}))));
 
-Promise.all([...["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})),fetch("insights.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,tj,ins])=>{
+Promise.all([...["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})),fetch("insights.json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("tokens.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,tj,ins,tk])=>{
+ if(tk&&tk.tools)TK=tk;
  applyTerms(tj);INS=ins&&Array.isArray(ins.items)?ins:{items:[],kinds:[],trust:{}};
  UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=(d.excluded||[]).filter(x=>!x.hide);G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));
  roll($("#s-n"),T.length);roll($("#s-p"),T.filter(t=>t.tier==="pick").length);roll($("#s-a"),AGS.filter(a=>T.some(t=>t.ag.includes(a))).length);roll($("#s-at"),d.atlasCount||630);
- renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();renderAreas();renderInsights();
+ renderLanding();renderHome();renderStack();renderCompare();renderPosts();renderTerms();renderMcp();renderSet();renderAreas();renderInsights();
  route();
 }).catch(err=>{console.error(err);$("#list").innerHTML='<p class="empty">도구 목록을 불러오지 못했어요. 페이지를 새로 고쳐 보세요.</p>';});
 }

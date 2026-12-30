@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>팀 AI 툴킷</title>
+<meta name="description" content="코딩 에이전트에 붙여 쓰는 도구와 디자인·개발 용어를 팀 기준으로 골라 정리했어요. 등급, 설치 명령, 켜 두면 드는 토큰까지 한곳에서 봐요.">
+<link rel="canonical" href="https://toolkit.weissflow.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="팀 AI 툴킷">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://toolkit.weissflow.dev/">
+<meta property="og:title" content="팀 AI 툴킷">
+<meta property="og:description" content="코딩 에이전트에 붙여 쓰는 도구와 디자인·개발 용어를 팀 기준으로 골라 정리했어요. 등급, 설치 명령, 켜 두면 드는 토큰까지 한곳에서 봐요.">
+<meta property="og:image" content="https://toolkit.weissflow.dev/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="팀 AI 툴킷: 서비스를 만드는 데 필요한 AI 도구와 용어">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="alternate icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -11,17 +24,17 @@
 <meta name="theme-color" content="#007aff">
 <meta name="claude:search" content="Claude Code, Codex, Gemini CLI, Cursor 같은 코딩 에이전트에 붙여 쓰는 스킬·플러그인·MCP 도구를 팀 기준으로 검토해 정리한 툴킷 페이지예요. 랜딩에서 기획·디자인·개발·AI·마케팅 영역을 골라 볼 수 있어요. 도구마다 등급, 지원 에이전트, 적용 전후 예시나 공식 데모, 공식 설치 명령과 복사 버튼이 있어요. 트렌드·사례·방법론은 기준 시점과 출처 신뢰도를 단 인사이트 카드로 모았어요. 이럴 땐 이걸 추천 목록, 팀 기본 스택, 에이전트 스택 구조도, 비슷한 도구 비교표, UI 패턴 사전과 연결된 움직이는 디자인 용어 예시가 있어요. 애플 HIG 원칙을 따른 단정한 목록형 기술 레이더, 사내 도구 카탈로그예요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=20261229b">
+<link rel="stylesheet" href="styles.css?v=20261230a">
 <link rel="stylesheet" href="demos.css?v=20261222i">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="bar px"><div class="wrap">
  <a class="brand" href="#home" aria-label="홈"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#007aff"/><circle cx="10.5" cy="11" r="2.8" fill="#fff"/><circle cx="21.5" cy="10" r="2.2" fill="#fff" opacity=".8"/><circle cx="16" cy="21.5" r="3.2" fill="#fff"/><path d="M10.5 11 21.5 10 16 21.5Z" fill="none" stroke="#fff" stroke-width="1.3" opacity=".6"/></svg>팀 AI 툴킷</a>
- <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">선정 기준</a></div></details></nav>
+ <nav aria-label="화면" id="nav"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#set" data-v="set">내 조합 <i class="setn" data-setn hidden></i></a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">선정 기준</a></div></details></nav>
  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><label for="q" class="sr">도구 검색</label><input id="q" type="search" placeholder="검색" autocomplete="off"><kbd>/</kbd></div>
 </div></div>
-<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">선정 기준</a></div></details></nav>
+<nav class="mnav" aria-label="화면"><a href="#home" data-v="home">홈</a><a href="#all" data-v="tools" class="nav-tools">도구</a><a href="#insights" data-v="insights">인사이트</a><details class="nmore"><summary>더 보기</summary><div class="nmenu"><a href="#terms" data-v="terms">용어 사전</a><a href="#compare" data-v="compare">비교</a><a href="#set" data-v="set">내 조합 <i class="setn" data-setn hidden></i></a><a href="#stack" data-v="stack">스택 구조</a><a href="#mcp" data-v="mcp">MCP 연결</a><a href="#posts" data-v="posts">선정 기준</a></div></details></nav>
 <div class="abar px" id="abar"><div class="wrap"><div class="aseg" id="areaSeg" role="group" aria-label="영역"></div></div></div>
 
 <!-- HOME -->
@@ -63,7 +76,7 @@
   <div class="group" id="decide"></div>
  </section>
  <section class="sec" style="padding-top:0">
-  <div class="sh"><div><h2 class="t1">팀 기본 스택</h2></div><a class="more" href="#stack">스택 구조 보기 ›</a></div>
+  <div class="sh"><div><h2 class="t1">팀 기본 스택</h2></div><a class="more" href="#set">내 조합 만들기 ›</a></div>
   <div class="onego" id="onego"></div>
   <div class="bento" id="base"></div>
   <div style="margin-top:34px">
@@ -119,7 +132,7 @@
 
 <!-- TOOLS -->
 <div class="view" id="v-tools" hidden>
-<div class="px phead"><div class="wrap"><h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">도구</h1><p class="sub">등급과 지원 에이전트로 걸러 보세요. 줄을 누르면 고를 때·주의할 점, 대안, 설치·사용 명령이 열려요.</p></div></div>
+<div class="px phead"><div class="wrap"><h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">도구</h1><p class="sub">등급과 지원 에이전트로 걸러 보세요. 줄을 누르면 고를 때·주의할 점, 대안, 설치·사용 명령이 열려요. 토큰은 켜 두기만 해도 대화마다 드는 양이에요.</p></div></div>
 <div class="tbar px"><div class="wrap">
  <div class="segc" id="cats" role="group" aria-label="분류"><span class="thumb"></span></div>
  <div class="fsels">
@@ -159,6 +172,23 @@
  <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">비슷한 도구 비교</h1>
  <p class="sub">역할이 겹치는 도구끼리 묶었어요. 굵은 한 줄이 고르는 기준이고, 표에는 고를 때와 주의할 점, 지원 에이전트를 적었어요.</p>
  <div id="cmp" style="margin-top:18px"></div>
+</div></section>
+</div>
+
+<!-- SET -->
+<div class="view" id="v-set" hidden>
+<section class="px phead"><div class="wrap">
+ <h1 class="lt" style="font-size:clamp(34px,4.4vw,48px)">내 조합 만들기</h1>
+ <p class="sub">Claude Code에 켜 둘 도구를 골라 담으면 토큰 합계와 겹치는 도구, 설치 명령을 한 번에 보여 줘요. 담은 조합은 이 브라우저에만 남아요.</p>
+ <div class="setg">
+  <div class="setl">
+   <div class="setpre" id="set-pre" role="group" aria-label="묶음으로 담기"></div>
+   <label for="set-q" class="sr">담을 도구 검색</label><input id="set-q" type="search" placeholder="담을 도구 찾기: 디자인, 테스트, seo" autocomplete="off">
+   <ul class="setlist" id="set-list"></ul>
+   <button type="button" class="rcp" id="set-more" hidden></button>
+  </div>
+  <div class="setr" id="set-out" aria-live="polite"></div>
+ </div>
 </div></section>
 </div>
 
@@ -255,6 +285,6 @@
 </div>
 <div id="toast" role="status"></div>
 <script src="demos.js?v=20261222i"></script>
-<script src="app.js?v=20261229b"></script>
+<script src="app.js?v=20261230a"></script>
 </body>
 </html>

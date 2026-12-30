@@ -1,0 +1,87 @@
+# 한 달에 한 번, 켜 두면 드는 토큰을 다시 재고(tokens.json) 새 도구 후보를 이슈로 알려요. 둘 다 AI를 부르지 않아요.
+name: 토큰 재기와 새 도구 찾기
+
+on:
+  schedule:
+    - cron: "53 0 5 * *" # 매달 5일 09:53 (한국 시간). 도구 정보 점검이 끝난 뒤예요
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: monthly
+
+jobs:
+  # 남이 만든 플러그인 파일을 읽는 곳이라 쓰기 권한도 시크릿도 주지 않아요. 결과 파일만 다음 작업에 넘겨요
+  measure:
+    name: 토큰 재기
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Claude Code 받기 (로그인하지 않아요)
+        run: |
+          npm install -g --prefix "$RUNNER_TEMP/cc" @anthropic-ai/claude-code
+          echo "$RUNNER_TEMP/cc/bin" >> "$GITHUB_PATH"
+      - run: node tools/token-cost/measure.mjs
+      - id: out
+        name: 결과 넘기기
+        run: echo "tokens=$(base64 -w0 tokens.json)" >> "$GITHUB_OUTPUT"
+    outputs:
+      tokens: ${{ steps.out.outputs.tokens }}
+
+  save:
+    name: 토큰 저장하기
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          TOKENS: ${{ needs.measure.outputs.tokens }}
+        run: |
+          printf '%s' "$TOKENS" | base64 -d > tokens.json
+          node tools/token-cost/verify.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tokens.json
+          git diff --cached --quiet && exit 0
+          git commit -m "켜 두면 드는 토큰 다시 재기"
+          git pull --rebase
+          git push
+
+  find:
+    name: 새 도구 찾기
+    needs: save
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # 알린 목록(seen.json) 저장
+      issues: write # 후보 알리기
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/new-tools/find.mjs --write
+      - name: 알린 목록 저장하기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/new-tools
+          git diff --cached --quiet && exit 0
+          git commit -m "알린 새 도구 후보 저장"
+          git pull --rebase
+          git push
