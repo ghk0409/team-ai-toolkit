@@ -278,7 +278,7 @@ const ONEGO=`<h3 class="t2">한 번에 설치하기</h3>
   <li><b>예제 스킬</b><span>Anthropic Skills는 문서 스킬만 깔아요. 2026-12-30 전에 이 명령을 썼다면 예제 묶음이 남아 있어요. 안 쓰면 <code>claude plugin uninstall example-skills@anthropic-agent-skills</code>로 빼요. 대화마다 1,000토큰쯤 줄어요.</span></li>
   <li><b>되돌리기</b><span>끝에 <code>--remove</code>를 붙이면 이 명령이 설치한 것만 지워요.</span></li>
   <li><b>Codex 등</b><span>아래 타일을 눌러 하나씩 설치해요. Codex에서는 Superpowers, Context7, Playwright MCP, GitHub MCP, ccusage를 쓸 수 있어요.</span></li>
-  <li><b>시험한 곳</b><span>2026-12-29에 빈 Linux와 Mac에서 설치, 다시 실행, 되돌리기를 돌려 봤어요. Windows는 설치와 되돌리기까지만 확인했어요. 로그인한 뒤의 기능은 못 봤어요.</span></li>
+  <li><b>시험한 곳</b><span>2026-12-30에 빈 Linux에서 설치, 다시 실행, 되돌리기를 돌려 봤어요. Windows에서는 설치와 되돌리기는 됐지만 security-guidance의 시작 훅이 오류로 끝난 적이 있어요. Mac은 2026-12-29에 예제 묶음이 있던 구성으로 확인했어요. 로그인한 뒤의 기능은 못 봤어요.</span></li>
  </ul></details>`;
 const renderHome=()=>{
  $("#decide").innerHTML=G.decide.map(([q,pick,alts,why],i)=>{const t=BY[pick];return `<div class="row qa noicon rise" style="--i:${i}" data-tool="${esc(pick)}" tabindex="0" role="button"><div><h3>${esc(q)}</h3><p>${esc(why)}</p></div><div class="ans">${ico(t)}<div><b>${esc(t.n)}</b>${alts.length?`<span class="alt">대안 · ${alts.map(a=>esc(BY[a]?.n||a)).join(", ")}</span>`:""}</div></div>${CHEV}</div>`;}).join("");
