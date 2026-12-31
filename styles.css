@@ -791,3 +791,14 @@ body:has(#drawer.on) .totop,body.pv-open .totop,body.ib-open .totop{opacity:0;po
 .rv textarea,.rv form>input{width:100%;box-sizing:border-box;border:.5px solid var(--sep);border-radius:10px;background:var(--cell);color:var(--label);font:16px/1.45 var(--font);padding:9px 12px;resize:vertical}
 .rv textarea:focus,.rv form>input:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:0}
 .rvw{margin:4px 0;font-size:14px;color:var(--label)}.rva{display:flex;flex-wrap:wrap;gap:8px}.rvm{margin:0;font-size:14px;font-weight:600;color:var(--green)}.rvm:empty{display:none}.rvm.bad{color:var(--red)}.rvm textarea{margin-top:8px;font-weight:400;font-size:13px}
+
+/* 지켜보기 접기 */
+.wfold{margin-top:8px}
+.wfold>summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--accent-text);cursor:pointer;list-style:none;border-radius:10px}
+.wfold>summary::-webkit-details-marker{display:none}
+.wfold>summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.wfold[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.wfold>summary:hover{text-decoration:underline}
+.wfold:not([open]) .wc,.wfold[open] .wo{display:none}
+.wfold[open]>summary{margin-bottom:4px}
+.count small{font-size:13px;color:var(--label2)}

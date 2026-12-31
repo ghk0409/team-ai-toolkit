@@ -58,6 +58,7 @@ const ico=(t,cls="")=>`<span class="ico ${cls}" aria-hidden="true" style="--c:${
 const CHEV='<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 let T=[],BY={},POSTS=[],EXCL=[],G={},CRED=[],state={cat:"all",kind:"all",tier:"all",ag:"all",q:"",vt:"list",role:0,dec:"dev"};
+const wOpen=new Set(); /* categories whose folded 지켜보기 list is open, until reload */
 try{const s=JSON.parse(localStorage.getItem("skillsref")||"{}");for(const k of["cat","kind","tier","ag","vt"])if(s[k])state[k]=s[k];}catch(e){}
 const save=()=>{try{localStorage.setItem("skillsref",JSON.stringify({cat:state.cat,kind:state.kind,tier:state.tier,ag:state.ag,vt:state.vt}));}catch(e){}};
 const agOK=(t,a)=>a==="all"||t.ag.includes(a)||t.ag.includes("모든 MCP 클라이언트")||t.ag.includes("여러 에이전트(skills CLI)");
@@ -159,16 +160,20 @@ const render=()=>{
  /* no tool holds these words at all (not just hidden by a filter): show the nearest topics and tools */
  let vis=T.filter(t=>match(t)),nr=null;
  if(state.q&&!vis.length&&!T.some(t=>hasQ(t,state.q))){nr=near(state.q,T.filter(t=>match(t,"q")));vis=nr.tools;}
- const cnt=$("#count");cnt.innerHTML=`<b data-v="${cnt.querySelector("b")?.dataset.v||0}">0</b>개`;roll(cnt.querySelector("b"),vis.length);
+ const cnt=$("#count"),nw=vis.filter(t=>t.tier==="watch").length;cnt.innerHTML=`<b data-v="${cnt.querySelector("b")?.dataset.v||0}">0</b>개${!state.q&&state.tier==="all"&&nw&&nw<vis.length?` <small>지켜보기 ${nw}개 포함</small>`:""}`;roll(cnt.querySelector("b"),vis.length);
  $("#agnote").textContent=state.ag!=="all"?`${state.ag}: README가 이름을 밝힌 도구와, 모든 MCP 클라이언트·skills CLI로 쓸 수 있는 도구를 함께 보여 줘요.`:"";
  {const hs=insHits(state.q),qi=$("#qins");qi.hidden=!hs.length;qi.innerHTML=hs.length?`<b>인사이트에서도 찾았어요</b>${hs.map(x=>`<a href="${aHash("insights")}" data-ins="${esc(x.id)}">${esc(x.title)}</a>`).join("")}`:"";}
  const qn=$("#qnote");qn.hidden=!state.q;qn.textContent=nr?`"${state.q}"이라는 글자가 그대로 들어간 도구는 없어요.${nr.tools.length||nr.topics.length?" 대신 가까운 것을 골랐어요. 안 맞을 수도 있어요.":""}`:state.q?`${AREA?"모든 영역":"전체"}${state.cat!=="all"&&CAT[state.cat]?`의 ${CAT[state.cat].l} 분류`:state.cat==="all"&&!AREA?" 분류":""}에서 "${state.q}" 검색 결과예요. 검색어를 지우면 ${AREA?AR[AREA].l+" 영역으로":"고른 분류로"} 돌아가요.`:"";
  let i=0;
- const body=g=>state.vt==="grid"?`<div class="tiles">${g.map(t=>tile(t,i++)).join("")}</div>`:`<div class="group rise">${g.map(trow).join("")}</div>`;
+ const cells=g=>state.vt==="grid"?`<div class="tiles">${g.map(t=>tile(t,i++)).join("")}</div>`:`<div class="group rise">${g.map(trow).join("")}</div>`;
+ /* 지켜보기 tools fold under each category; a search, a chosen grade, or a category with nothing else shows them as they are */
+ const body=(g,k)=>{const w=g.filter(t=>t.tier==="watch"),m=g.filter(t=>t.tier!=="watch");
+  if(state.q||state.tier!=="all"||!w.length||!m.length)return cells(g);
+  return `${cells(m)}<details class="wfold" data-wf="${k}"${wOpen.has(k)?" open":""}><summary><span class="wo">지켜보기 ${w.length}개 더 보기</span><span class="wc">지켜보기 ${w.length}개 접기</span></summary>${cells(w)}</details>`;};
  if(nr)$("#list").innerHTML=nearHtml(nr);
  else if(!vis.length)$("#list").innerHTML='<p class="empty">조건에 맞는 도구가 없어요. 등급·에이전트·검색어를 바꿔 보세요.</p>';
- else if(state.cat==="all")$("#list").innerHTML=CATS.map(([k,l,c])=>{const g=sortT(vis.filter(t=>t.cats[0]===k)),x=vis.filter(t=>t.cats[0]!==k&&t.cats.includes(k)).length;if(!g.length&&!x)return "";const more=x?`<button type="button" class="grpmore" data-gcat="${k}">${g.length?`다른 분류에 ${x}개 더`:`다른 분류에 ${x}개 있어요`}</button>`:"";return g.length?`<div class="grp"><i style="background:${c}"></i><h3>${l}</h3><span>${g.length}</span>${more}</div>${body(g)}`:`<div class="grp thin"><i style="background:${c}"></i><h3>${l}</h3><span>0</span>${more}</div>`;}).join("");
- else $("#list").innerHTML=body(sortT(vis));
+ else if(state.cat==="all")$("#list").innerHTML=CATS.map(([k,l,c])=>{const g=sortT(vis.filter(t=>t.cats[0]===k)),x=vis.filter(t=>t.cats[0]!==k&&t.cats.includes(k)).length;if(!g.length&&!x)return "";const more=x?`<button type="button" class="grpmore" data-gcat="${k}">${g.length?`다른 분류에 ${x}개 더`:`다른 분류에 ${x}개 있어요`}</button>`:"";return g.length?`<div class="grp"><i style="background:${c}"></i><h3>${l}</h3><span>${g.length}</span>${more}</div>${body(g,k)}`:`<div class="grp thin"><i style="background:${c}"></i><h3>${l}</h3><span>0</span>${more}</div>`;}).join("");
+ else $("#list").innerHTML=body(sortT(vis),state.cat);
  net.highlight(state.cat,vis);
 };
 
@@ -226,6 +231,7 @@ addEventListener("keydown",e=>{
  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus();}
 });
 $("#list").addEventListener("click",e=>{const c=e.target.closest(".trow,.tile");if(c)openTool(c.dataset.id);});
+$("#list").addEventListener("toggle",e=>{const k=e.target.dataset?.wf;if(k)wOpen[e.target.open?"add":"delete"](k);},true);
 
 /* 팀원 후기: reviews.json. 보낸 글은 이슈에 "후기 공개" 라벨이 붙어야 실려요 (tools/reviews) */
 let RV={};
