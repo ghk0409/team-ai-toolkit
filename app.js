@@ -193,7 +193,7 @@ const openTool=(id,push=true)=>{
  d.innerHTML=`<div class="grab"></div><div class="dhd"><button type="button" class="x" id="dx" aria-label="닫기">×</button>${ico(t,"lg")}<h3 id="d-title">${esc(t.n)}</h3><div class="tags">${tierB(t.tier)}${t.ins&&t.ins.r!=="skip"&&ICK[t.ins.r]?`<button type="button" class="insb ${t.ins.r}" id="insb">${ICK[t.ins.r][1]} · ${esc(t.ins.d.replace(/-/g,"."))}</button>`:""}${tokOf(t)?`<button type="button" class="insb" id="tokb">${tokTxt(t,true)}</button>`:""}${canSet(t)?setBtn(id):""}</div><p>${esc(t.d)}</p></div>
  <div class="dbody">
  <section class="xv" id="xv" aria-label="적용 예시"><p class="xsub">예시를 불러오는 중이에요…</p></section>
- <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c?`<b style="margin-top:10px">주의</b><p class="cw">${esc(t.c)}</p>`:""}${t.mn?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}</div>
+ <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c||(t.mn&&t.mw)?`<b style="margin-top:10px">주의</b>`:""}${t.c?`<p class="cw">${esc(t.c)}</p>`:""}${t.mn&&t.mw?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}${t.mn&&!t.mw?`<b style="margin-top:10px">유지 관리</b><p>${esc(t.mn)}</p>`:""}</div>
  ${insHtml(t.ins)}
  ${tokHtml(t)}
  ${secHtml(t.sec)}
@@ -822,3 +822,6 @@ $("#pvscrim").addEventListener("click",close);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!box.hidden)close();});
 document.querySelectorAll("#pvsize [data-w]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#pvsize [data-w]").forEach(x=>x.setAttribute("aria-pressed",x===b));frame.style.width=b.dataset.w==="m"?"390px":"100%";}));
 }
+/* back to top */
+{const tt=document.getElementById("totop");if(tt){const rm=matchMedia("(prefers-reduced-motion: reduce)");let on=false;const upd=()=>{const v=scrollY>Math.max(600,innerHeight*.9);if(v!==on){on=v;tt.classList.toggle("on",v);tt.tabIndex=v?0:-1;tt.setAttribute("aria-hidden",String(!v));}};addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd,{passive:true});upd();
+tt.addEventListener("click",()=>{scrollTo({top:0,behavior:rm.matches?"auto":"smooth"});const f=document.querySelector(".bar a,.bar button");if(f)f.focus({preventScroll:true});});}}

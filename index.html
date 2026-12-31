@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#007aff">
 <meta name="claude:search" content="Claude Code, Codex, Gemini CLI, Cursor 같은 코딩 에이전트에 붙여 쓰는 스킬·플러그인·MCP 도구를 팀 기준으로 검토해 정리한 툴킷 페이지예요. 랜딩에서 기획·디자인·개발·AI·마케팅 영역을 골라 볼 수 있어요. 도구마다 등급, 지원 에이전트, 적용 전후 예시나 공식 데모, 공식 설치 명령과 복사 버튼이 있어요. 트렌드·사례·방법론은 기준 시점과 출처 신뢰도를 단 인사이트 카드로 모았어요. 이럴 땐 이걸 추천 목록, 팀 기본 스택, 에이전트 스택 구조도, 비슷한 도구 비교표, UI 패턴 사전과 연결된 움직이는 디자인 용어 예시가 있어요. 애플 HIG 원칙을 따른 단정한 목록형 기술 레이더, 사내 도구 카탈로그예요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=20261230e">
+<link rel="stylesheet" href="styles.css?v=20261231a">
 <link rel="stylesheet" href="demos.css?v=20261222i">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -256,6 +256,7 @@
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" tabindex="-1"></aside>
 
 <!-- post link inbox: floating on every view -->
+<button type="button" class="totop" id="totop" aria-label="맨 위로 가기" title="맨 위로" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
 <button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="inbox" title="게시물 링크 등록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span class="sr">게시물 링크 등록</span><b class="fabn" id="fabn" hidden>0</b></button>
 <section class="inbox" id="inbox" role="dialog" aria-modal="false" aria-labelledby="inbox-t" hidden>
  <header><h2 id="inbox-t">게시물 링크 등록</h2><button type="button" class="ix-x" id="inboxClose" aria-label="닫기">✕</button></header>
@@ -286,6 +287,6 @@
 </div>
 <div id="toast" role="status"></div>
 <script src="demos.js?v=20261222i"></script>
-<script src="app.js?v=20261230e"></script>
+<script src="app.js?v=20261231a"></script>
 </body>
 </html>
