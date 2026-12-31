@@ -771,3 +771,23 @@ body:has(#drawer.on) .totop,body.pv-open .totop,body.ib-open .totop{opacity:0;po
 @media(max-width:560px){.totop{right:max(18px,env(safe-area-inset-right,0px) + 14px)}body:has(#fab:not([hidden])) .totop{bottom:calc(max(20px,env(safe-area-inset-bottom,0px) + 16px) + 62px)}}
 @media(prefers-reduced-motion:reduce){.totop,.totop.on,.totop.on:hover{transition:none;transform:none}}
 
+
+/* 상황 고르기, 비교 바로 가기, 팀원 후기 */
+#decSeg{margin:2px 0 14px}
+.cmpnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.cmpnav a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;background:var(--fill2);font-size:14px;font-weight:500;color:var(--label)}
+.cmpnav a:hover{background:var(--fill);text-decoration:none}.cmpnav span{font-size:12px;color:var(--label3)}
+.cmpg{scroll-margin-top:120px}
+.rv ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.rv li{padding:12px 14px;border-radius:var(--r2);background:var(--fill2)}
+.rv li p{margin:0;font-size:15px;overflow-wrap:anywhere}.rv li span{font-size:13px;color:var(--label2)}
+.rv>.foot{margin:0 0 10px}.rv #rvopen{min-height:36px;padding:0 14px;font-size:14px}
+.rv form{display:grid;gap:8px;margin-top:12px;padding:14px;border-radius:var(--r2);background:var(--fill2)}.rv form[hidden]{display:none}
+.rv fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.rv legend,.rvl{font-size:13px;font-weight:600;color:var(--label2);padding:0}.rv legend{margin-bottom:6px}
+.rv fieldset label{position:relative;cursor:pointer}.rv fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.rv fieldset span{display:flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;background:var(--fill);font-size:14px}
+.rv fieldset input:checked+span{background:var(--accent-fill);color:#fff;font-weight:600}.rv fieldset input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.rvl{display:flex;justify-content:space-between;margin-top:4px}.rvl em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums}
+.rv textarea,.rv form>input{width:100%;box-sizing:border-box;border:.5px solid var(--sep);border-radius:10px;background:var(--cell);color:var(--label);font:16px/1.45 var(--font);padding:9px 12px;resize:vertical}
+.rv textarea:focus,.rv form>input:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:0}
+.rvw{margin:4px 0;font-size:14px;color:var(--label)}.rva{display:flex;flex-wrap:wrap;gap:8px}.rvm{margin:0;font-size:14px;font-weight:600;color:var(--green)}.rvm:empty{display:none}.rvm.bad{color:var(--red)}.rvm textarea{margin-top:8px;font-weight:400;font-size:13px}

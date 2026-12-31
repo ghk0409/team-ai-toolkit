@@ -57,7 +57,7 @@ const colorOf=t=>CAT[t.cats[0]]?.c||"#8e8e93";
 const ico=(t,cls="")=>`<span class="ico ${cls}" aria-hidden="true" style="--c:${colorOf(t)}">${esc(initial(t.n))}</span>`;
 const CHEV='<svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-let T=[],BY={},POSTS=[],EXCL=[],G={},CRED=[],state={cat:"all",kind:"all",tier:"all",ag:"all",q:"",vt:"list",role:0};
+let T=[],BY={},POSTS=[],EXCL=[],G={},CRED=[],state={cat:"all",kind:"all",tier:"all",ag:"all",q:"",vt:"list",role:0,dec:"dev"};
 try{const s=JSON.parse(localStorage.getItem("skillsref")||"{}");for(const k of["cat","kind","tier","ag","vt"])if(s[k])state[k]=s[k];}catch(e){}
 const save=()=>{try{localStorage.setItem("skillsref",JSON.stringify({cat:state.cat,kind:state.kind,tier:state.tier,ag:state.ag,vt:state.vt}));}catch(e){}};
 const agOK=(t,a)=>a==="all"||t.ag.includes(a)||t.ag.includes("모든 MCP 클라이언트")||t.ag.includes("여러 에이전트(skills CLI)");
@@ -95,7 +95,7 @@ const tokHtml=t=>{const k=tokOf(t);if(!k&&!attaches(t))return "";
  if(!k)return h+`<p>${t.k==="mcp"?"MCP 서버라서 재지 못했어요. Claude Code는 처음에 기능 이름만 싣고, 자세한 설명은 쓸 때 불러와요.":"공개된 스킬 파일을 찾지 못해 재지 못했어요."}</p></div>`;
  const has=[k.s?`스킬 ${k.s}개`:"",k.a?`에이전트 ${k.a}개`:""].filter(Boolean).join(", "),ex=[k.h?"훅":"",k.m?`MCP 서버${k.m>1?` ${k.m}개`:""}`:""].filter(Boolean).join("·");
  return h+`<p>잰 것: ${esc(k.w)}${has?` (${has})`:""}.${k.p==="part"?" 묶음마다 달라요.":k.p==="max"?" 필요한 것만 고르면 훨씬 줄어요.":""}</p>${ex?`<p>${ex} 몫은 이 숫자에 빠져 있어요.${k.x&&k.h?` ${esc(k.x)}.`:""}</p>`:""}${k.x&&!k.h?`<p>${esc(k.x)}.</p>`:""}${k.n>=TOKHI?`<p>Claude Code는 대화 창이 20만 토큰인 모델에서 스킬 설명에 2,000토큰쯤만 써요. 넘치면 덜 쓰는 스킬의 설명부터 빠져서 덜 불려요.</p>`:""}<p class="foot">Claude Code(${esc(TK.cli||"")})가 알려 준 추정치예요. 스킬을 실제로 부르면 그 내용만큼 더 들어요.</p></div>`;};
-const trow=t=>{const fc=firstCmd(t);return `<div class="row trow" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)}">${ico(t)}<div class="nm"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div>${agChips(t,2)}<span class="tt">${tierB(t.tier)}${tokB(t)}</span>${fc?cpBtn(fc,"rcp",t.i[0]?"설치 복사":"복사"):"<span></span>"}${CHEV}</div>`;};
+const trow=t=>{const fc=firstCmd(t);return `<div class="row trow" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)}">${ico(t)}<div class="nm"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div>${agChips(t,2)}<span class="tt">${tierB(t.tier)}${RV[t.id]?`<span class="tok">후기 ${RV[t.id].length}</span>`:""}${tokB(t)}</span>${fc?cpBtn(fc,"rcp",t.i[0]?"설치 복사":"복사"):"<span></span>"}${CHEV}</div>`;};
 const tile=(t,i)=>{const fc=firstCmd(t);return `<article class="tile" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n)} 자세히" style="--c:${colorOf(t)};--i:${Math.min(i,18)}"><div class="hd">${ico(t)}<h4>${esc(t.n)}</h4><span class="tt">${tierB(t.tier)}${tokB(t)}</span></div><p>${esc(t.d)}</p>${agChips(t,4)}${fc?`<div class="q"><code>${esc(fc.split("\n")[0])}</code>${cpBtn(fc)}</div>`:""}</article>`;};
 const tchip=id=>{const t=BY[id];if(!t)return "";return `<button type="button" class="tchip ${t.tier}" data-tool="${esc(id)}" style="--c:${colorOf(t)}"><i></i>${esc(t.n)}</button>`;};
 
@@ -194,6 +194,7 @@ const openTool=(id,push=true)=>{
  <div class="dbody">
  <section class="xv" id="xv" aria-label="적용 예시"><p class="xsub">예시를 불러오는 중이에요…</p></section>
  <div class="why"><b>이럴 때 고르세요</b><p>${esc(t.w)}</p>${t.c||(t.mn&&t.mw)?`<b style="margin-top:10px">주의</b>`:""}${t.c?`<p class="cw">${esc(t.c)}</p>`:""}${t.mn&&t.mw?`<p class="cw" style="margin-top:6px">${esc(t.mn)}</p>`:""}${t.mn&&!t.mw?`<b style="margin-top:10px">유지 관리</b><p>${esc(t.mn)}</p>`:""}</div>
+ ${rvHtml(id)}
  ${insHtml(t.ins)}
  ${tokHtml(t)}
  ${secHtml(t.sec)}
@@ -225,6 +226,32 @@ addEventListener("keydown",e=>{
  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("#q").focus();}
 });
 $("#list").addEventListener("click",e=>{const c=e.target.closest(".trow,.tile");if(c)openTool(c.dataset.id);});
+
+/* 팀원 후기: reviews.json. 보낸 글은 이슈에 "후기 공개" 라벨이 붙어야 실려요 (tools/reviews) */
+let RV={};
+const RVK={keep:"계속 쓰고 있어요",some:"가끔 써요",stop:"안 맞아서 그만 썼어요"},RVMAX=120,RVURL="https://github.com/ghk0409/team-ai-toolkit/issues/new";
+const rvHtml=id=>{const L=RV[id]||[];return `<section class="rv" id="rv"><h5>팀원 후기${L.length?` ${L.length}`:""}</h5>${L.length?`<ul>${L.map(r=>`<li><p>${esc(r.x)}</p><span>${[RVK[r.k],r.by,r.d&&r.d.replace(/-/g,".")].filter(Boolean).map(esc).join(" · ")}</span></li>`).join("")}</ul>`:`<p class="foot">아직 후기가 없어요. 써 보셨다면 한 줄 남겨 주세요.</p>`}<button type="button" class="insb set" id="rvopen" aria-expanded="false" aria-controls="rvf">한 줄 남기기</button>
+ <form id="rvf" hidden><fieldset><legend>써 본 결과</legend>${Object.entries(RVK).map(([k,l])=>`<label><input type="radio" name="k" value="${k}"><span>${l}</span></label>`).join("")}</fieldset>
+ <label class="rvl" for="rvx">한 줄 후기<em id="rvn">0/${RVMAX}</em></label><textarea id="rvx" rows="2" maxlength="${RVMAX}" placeholder="어떤 일에 썼고 어땠는지 적어 주세요"></textarea>
+ <label class="rvl" for="rvb">이름이나 별명 (안 적어도 돼요)</label><input id="rvb" maxlength="20" autocomplete="off">
+ <p class="rvw">누구나 보는 공개 사이트에 실려요. 회사나 고객 이름, 아직 공개하지 않은 일은 적지 마세요. 관리자가 확인한 뒤에 올라가요.</p>
+ <div class="rva"><button type="submit" class="btn sm pri" value="copy">복사해서 보내기</button><button type="submit" class="btn sm" value="gh">GitHub로 보내기 ↗</button></div>
+ <p class="foot">복사는 계정이 필요 없어요. 툴킷 관리자에게 메신저로 보내 주세요. GitHub는 로그인이 필요하고, 보내는 순간 이슈 글과 계정 이름이 공개돼요.</p><p class="rvm" id="rvm" role="status"></p></form></section>`;};
+const rvText=(t,f)=>`### 도구\n\n${t.n} (${t.id})\n\n### 써 본 결과\n\n${RVK[f.k]}\n\n### 한 줄 후기\n\n${f.x}\n\n### 이름\n\n${f.by}`;
+$("#drawer").addEventListener("click",e=>{const b=e.target.closest("#rvopen");if(!b)return;const f=$("#rvf"),on=f.hidden;f.hidden=!on;b.setAttribute("aria-expanded",on);b.textContent=on?"접기":"한 줄 남기기";if(on)f.querySelector("input").focus();});
+$("#drawer").addEventListener("input",e=>{if(e.target.id==="rvx")$("#rvn").textContent=`${e.target.value.length}/${RVMAX}`;});
+$("#drawer").addEventListener("submit",async e=>{
+ if(e.target.id!=="rvf")return;e.preventDefault();
+ const t=BY[$("#drawer").dataset.tid],m=$("#rvm"),f={k:e.target.querySelector("[name=k]:checked")?.value,x:$("#rvx").value.replace(/\s+/g," ").trim(),by:$("#rvb").value.replace(/\s+/g," ").trim()};
+ const say=(s,bad)=>{m.textContent=s;m.classList.toggle("bad",!!bad);};
+ if(!f.k){say("써 본 결과를 골라 주세요.",true);e.target.querySelector("[name=k]").focus();return;}
+ if(f.x.length<5){say("한 줄 후기를 5자 이상 적어 주세요.",true);$("#rvx").focus();return;}
+ if(/https?:|www\.|\S+@\S+\.\S+|\d{2,4}[-. ]\d{3,4}[-. ]\d{4}/i.test(f.x+" "+f.by)){say("링크, 메일 주소, 전화번호는 빼 주세요.",true);$("#rvx").focus();return;}
+ const text=rvText(t,f);
+ if(e.submitter?.value==="gh"){window.open(RVURL+"?"+new URLSearchParams({title:"후기: "+t.n,body:text}),"_blank","noopener");say("새 창에서 내용을 확인하고 보내 주세요.");return;}
+ try{await navigator.clipboard.writeText(text);say("복사했어요. 툴킷 관리자에게 보내 주세요.");}
+ catch(_){const x=document.createElement("textarea");x.value=text;x.readOnly=true;x.rows=6;m.replaceChildren("자동으로 복사하지 못했어요. 아래 글을 직접 복사해 주세요.",x);x.select();}
+});
 
 /* home */
 const renderRole=()=>{
@@ -280,8 +307,16 @@ const ONEGO=`<h3 class="t2">한 번에 설치하기</h3>
   <li><b>Codex 등</b><span>아래 타일을 눌러 하나씩 설치해요. Codex에서는 Superpowers, Context7, Playwright MCP, GitHub MCP, ccusage를 쓸 수 있어요.</span></li>
   <li><b>시험한 곳</b><span>2026-12-30에 빈 Linux와 Mac에서 설치, 다시 실행, 되돌리기를 돌려 봤어요. Windows에서는 설치와 되돌리기는 됐지만 security-guidance의 시작 훅이 오류로 끝난 적이 있어요. 로그인한 뒤의 기능은 못 봤어요.</span></li>
  </ul></details>`;
+/* 상황이 늘어도 한 번에 한 영역만 보여 줘요. 줄의 다섯 번째 값이 영역이에요 */
+const renderDecide=()=>{
+ const n=a=>G.decide.filter(r=>r[4]===a).length;
+ $("#decSeg").innerHTML='<span class="thumb"></span>'+AREAS.filter(a=>n(a.id)).map(a=>`<button type="button" data-dec="${a.id}" aria-pressed="${a.id===state.dec}"><i style="background:${a.c}"></i>${esc(a.l)}<small>${n(a.id)}</small></button>`).join("");
+ $("#decide").innerHTML=G.decide.filter(r=>r[4]===state.dec).map(qaRow).join("");
+ requestAnimationFrame(()=>segThumb($("#decSeg")));
+};
+$("#decSeg").addEventListener("click",e=>{const b=e.target.closest("[data-dec]");if(!b)return;state.dec=b.dataset.dec;renderDecide();$(`#decSeg [data-dec="${state.dec}"]`).focus({preventScroll:true});});
 const renderHome=()=>{
- $("#decide").innerHTML=G.decide.map(([q,pick,alts,why],i)=>{const t=BY[pick];return `<div class="row qa noicon rise" style="--i:${i}" data-tool="${esc(pick)}" tabindex="0" role="button"><div><h3>${esc(q)}</h3><p>${esc(why)}</p></div><div class="ans">${ico(t)}<div><b>${esc(t.n)}</b>${alts.length?`<span class="alt">대안 · ${alts.map(a=>esc(BY[a]?.n||a)).join(", ")}</span>`:""}</div></div>${CHEV}</div>`;}).join("");
+ renderDecide();
  $("#onego").innerHTML=ONEGO;
  $("#base").innerHTML=`<div class="bt intro"><div class="big">${G.base.length}</div><div><h3 style="font-size:24px;margin:0 0 8px">누구나 먼저 깔아 둘 것</h3><p>지원 에이전트가 넓고, 공식이거나 널리 쓰이고, 설치가 단순한 것으로 골랐어요. 타일을 누르면 설치 명령이 열려요.</p></div></div>`+
   G.base.map((id,i)=>{const t=BY[id];return `<div class="bt rise" style="--c:${colorOf(t)};--i:${i+2}" data-tool="${esc(id)}" tabindex="0" role="button">${ico(t)}<h3>${esc(t.n)}</h3><p>${esc(t.w)}</p></div>`;}).join("");
@@ -306,7 +341,12 @@ const renderStack=()=>{
 
 /* compare */
 const renderCompare=()=>{
- $("#cmp").innerHTML=G.compare.filter(g=>!AREA||g[2].some(id=>BY[id]&&inArea(BY[id]))).map(([h,verdict,ids])=>`<div class="cmpg"><h2>${esc(h)}</h2><p class="verdict">${esc(verdict)}</p><div class="tbl scroll"><table class="stack"><thead><tr><th>도구</th><th>등급</th><th>이럴 때</th><th>주의</th><th>켜 두면 드는 토큰</th><th>지원 에이전트</th></tr></thead><tbody>${ids.map(id=>{const t=BY[id];const n=t.ag.filter(a=>AGS.includes(a)).length;return `<tr><td><a data-tool="${esc(id)}" href="#">${esc(t.n)}</a></td><td>${tierB(t.tier)}</td><td>${esc(t.w)}</td><td>${esc(t.c||"—")}</td><td>${tokTxt(t,true)||"—"}</td><td>${n?`코딩 에이전트 ${n}종`:esc(t.ag.map(a=>AGSHORT[a]||a).join(", ")||"—")}</td></tr>`;}).join("")}</tbody></table></div></div>`).join("");
+ const gs=G.compare.map((g,i)=>[...g,i]).filter(g=>!AREA||g[2].some(id=>BY[id]&&inArea(BY[id])));
+ $("#cmpnav").innerHTML=gs.map(([h,,ids,i])=>`<a href="#compare" data-scroll="cmp-${i}">${esc(h)}<span>${ids.length}</span></a>`).join("");
+ $("#cmp").innerHTML=gs.map(([h,verdict,ids,i])=>{
+  /* 앱이나 사이트끼리 비교할 때는 토큰·에이전트 칸이 비어서, 대신 라이선스를 보여 줘요 */
+  const L=ids.map(id=>BY[id]).filter(Boolean),plug=L.some(attaches);
+  return `<div class="cmpg" id="cmp-${i}"><h2>${esc(h)}</h2><p class="verdict">${esc(verdict)}</p><div class="tbl scroll"><table class="stack"><thead><tr><th>도구</th><th>등급</th><th>이럴 때</th><th>주의</th>${plug?"<th>켜 두면 드는 토큰</th><th>지원 에이전트</th>":"<th>라이선스</th>"}</tr></thead><tbody>${L.map(t=>{const n=t.ag.filter(a=>AGS.includes(a)).length;return `<tr><td><a data-tool="${esc(t.id)}" href="#">${esc(t.n)}</a></td><td>${tierB(t.tier)}</td><td>${esc(t.w)}</td><td>${esc(t.c||"—")}</td>${plug?`<td>${tokTxt(t,true)||"—"}</td><td>${n?`코딩 에이전트 ${n}종`:esc(t.ag.map(a=>AGSHORT[a]||a).join(", ")||"—")}</td>`:`<td>${esc(t.li||"확인 못 함")}</td>`}</tr>`;}).join("")}</tbody></table></div></div>`;}).join("");
 };
 
 /* posts, credits, excluded */
@@ -700,15 +740,16 @@ $("#list").addEventListener("click",e=>{const b=e.target.closest("[data-gcat]");
 for(const [id,key] of [["#kind","kind"],["#tierSel","tier"],["#agSel","ag"]])$(id).addEventListener("change",e=>{state[key]=e.target.value;save();renderChips();render();});
 document.querySelectorAll("[data-vt]").forEach(b=>b.addEventListener("click",()=>{state.vt=b.dataset.vt;save();renderChips();render();}));
 let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{const nq=e.target.value.trim();if(nq&&!state.q&&state.cat!=="all"){state.cat="all";save();}state.q=nq;if(view!=="tools"){location.hash=aHash(state.cat);return;}keepQ();renderChips();render();},160);});
-const segRO=new ResizeObserver(()=>{segThumb($("#cats"));segThumb($("#roleSeg"));segThumb($("#tnav"));segThumb($("#ikind"));});
+const segRO=new ResizeObserver(()=>{segThumb($("#cats"));segThumb($("#roleSeg"));segThumb($("#decSeg"));segThumb($("#tnav"));segThumb($("#ikind"));});
 segRO.observe(document.body);
 const edge=el=>{if(!el)return;const m=el.scrollWidth-el.clientWidth;el.classList.toggle("fade-r",m>2&&el.scrollLeft<m-2);el.classList.toggle("fade-l",el.scrollLeft>2);};
-for(const id of ["#cats","#tnav","#roleSeg"]){const el=$(id);if(el){el.addEventListener("scroll",()=>edge(el),{passive:true});new ResizeObserver(()=>edge(el)).observe(el);}}
-addEventListener("hashchange",()=>setTimeout(()=>["#cats","#tnav","#roleSeg"].forEach(i=>edge($(i))),60));
+for(const id of ["#cats","#tnav","#roleSeg","#decSeg"]){const el=$(id);if(el){el.addEventListener("scroll",()=>edge(el),{passive:true});new ResizeObserver(()=>edge(el)).observe(el);}}
+addEventListener("hashchange",()=>setTimeout(()=>["#cats","#tnav","#roleSeg","#decSeg"].forEach(i=>edge($(i))),60));
 
 addEventListener("claude:export",e=>e.detail.setRows("#list",T.map(t=>({"이름":t.n,"등급":TIERS[t.tier],"분류":t.cats.map(c=>CAT[c]?.l).join(", "),"형태":KINDS[t.k]||t.k,"하는 일":t.d,"이럴 때":t.w,"주의":t.c,"지원 에이전트":t.ag.join(", "),"설치":t.i.map(x=>x.l+": "+x.c).join("\n"),"사용":t.us.map(x=>x.l+": "+x.c).join("\n"),"공식 출처":t.u}))));
 
-Promise.all([...["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})),fetch("insights.json").then(r=>r.ok?r.json():null).catch(()=>null),fetch("tokens.json").then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,tj,ins,tk])=>{
+Promise.all([...["data.json","terms.json"].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json();})),fetch("insights.json").then(r=>r.ok?r.json():null).catch(()=>null),...["tokens.json","reviews.json"].map(f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null))]).then(([d,tj,ins,tk,rv])=>{
+ for(const r of rv?.reviews||[])if(RVK[r.k]&&r.x)(RV[r.t]??=[]).push(r);
  if(tk&&tk.tools)TK=tk;
  applyTerms(tj);INS=ins&&Array.isArray(ins.items)?ins:{items:[],kinds:[],trust:{}};
  UPD=d.updated||"";NEWFROM=d.newFrom||1;G0=d;T=d.tools;POSTS=d.posts;EXCL=(d.excluded||[]).filter(x=>!x.hide);G=d.guide||{};CRED=d.credits||[];BY=Object.fromEntries(T.map(t=>[t.id,t]));

@@ -1,0 +1,52 @@
+# 후기 이슈에 "후기 공개" 라벨을 붙이면 사이트에 올리고, 떼면 내려요. AI를 부르지 않아요.
+# 라벨은 저장소 권한이 있는 사람만 붙일 수 있고, 여기서는 저장소 주인이 붙였을 때만 움직여요.
+name: 팀원 후기 올리기
+
+on:
+  issues:
+    types: [labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: reviews
+
+jobs:
+  publish:
+    if: github.event.label.name == '후기 공개' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # reviews.json 저장
+      issues: write # 결과 댓글
+      pages: write # 사이트 다시 만들기
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      N: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - id: go
+        run: SAY_FILE="$RUNNER_TEMP/say.md" node tools/reviews/publish.mjs
+      - name: 저장하고 사이트 다시 만들기
+        if: steps.go.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews.json
+          git diff --cached --quiet && exit 0
+          git commit -m "팀원 후기 #$N 반영"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GH_REPO/pages/builds" --jq .status || echo "::warning::사이트 다시 만들기를 부르지 못했어요"
+      - name: 결과 알리기
+        if: steps.go.outputs.say == 'true'
+        env:
+          OK: ${{ steps.go.outputs.ok }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          gh issue comment "$N" --body-file "$RUNNER_TEMP/say.md"
+          if [ "$ACTION" = unlabeled ]; then exit 0; fi
+          if [ "$OK" = true ]; then gh issue close "$N"; else gh issue edit "$N" --remove-label "후기 공개"; fi

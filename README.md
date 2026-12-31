@@ -57,7 +57,7 @@ python3 -m http.server 8000
 
 ## 데이터 고치기
 
-데이터는 이 저장소 한 곳에만 있어요. 페이지와 [팀 AI 툴킷 MCP](https://github.com/ghk0409/team-ai-toolkit-mcp)가 모두 이 저장소 `main` 브랜치의 `data.json`, `terms.json`, `atlas.json`, `tokens.json`을 읽어요. 그래서 여기만 고쳐서 올리면 페이지와 MCP에 함께 반영돼요.
+데이터는 이 저장소 한 곳에만 있어요. 페이지와 [팀 AI 툴킷 MCP](https://github.com/ghk0409/team-ai-toolkit-mcp)가 모두 이 저장소 `main` 브랜치의 `data.json`, `terms.json`, `atlas.json`, `tokens.json`, `reviews.json`을 읽어요. 그래서 여기만 고쳐서 올리면 페이지와 MCP에 함께 반영돼요.
 
 ### data.json: 도구와 게시물
 
@@ -72,6 +72,8 @@ python3 -m http.server 8000
 - `excluded[]`: 뺀 항목과 이유
 - `areas`(도구마다): 이 도구가 보일 영역 id 목록(`plan`, `design`, `dev`, `ai`, `growth`). 여러 개를 넣으면 영역마다 나와요.
 - `tp`(도구마다): 영역별 주제. `{"design":"screen/name","dev":"build"}`처럼 `areas`의 영역마다 하나씩 넣어요. 세부 주제가 있는 주제는 `주제/세부`로 써요.
+- `guide.decide[]`: "이럴 땐 이걸" 한 줄. `[상황, 먼저 볼 도구 id, [대안 id], 이유, 영역 id]` 순서예요. 홈에서는 영역마다 나눠 보여 주고, MCP도 같은 줄을 읽어요.
+- `guide.compare[]`: 비교 묶음. `[이름, 고르는 기준, [도구 id]]`
 - `newFrom`: 홈의 "최근 추가"에 보일 게시물 시작 번호
 
 설치·사용 명령은 게시물 글이 아니라 각 프로젝트의 공식 README나 문서에서 가져오는 걸 원칙으로 해요.
@@ -110,6 +112,16 @@ python3 -m http.server 8000
 - **내 컴퓨터에서:** `node tools/token-cost/measure.mjs superpowers`나 `node tools/new-tools/find.mjs`는 결과만 보여 줘요
 
 "내 조합" 화면의 설치 명령은 `app.js`의 `setCmd`가 `i[]`에서 만들어요. 그대로는 안 되는 도구만 `SETX`에 따로 적어 뒀어요. 팀 기본 스택의 명령은 아래 한 줄 설치와 맞춰요.
+
+### 팀원 후기 (reviews.json)
+
+도구 화면의 "한 줄 남기기"로 받은 후기예요. 사이트 관리자가 확인한 것만 실려요. AI를 부르지 않아요.
+
+- **GitHub로 온 후기:** 이슈를 읽어 보고 괜찮으면 `후기 공개` 라벨을 붙여요. `.github/workflows/reviews.yml`이 `reviews.json`에 넣고 이슈를 닫아요. 저장소 주인이 붙인 라벨에만 움직여요.
+- **메신저로 온 후기:** 받은 글을 그대로 새 이슈에 붙여 넣고 `후기 공개` 라벨을 붙여요.
+- **내리기:** 이슈에서 라벨을 떼면 사이트에서도 빠져요.
+- **안 올라가는 글:** 링크·메일 주소·전화번호가 있거나 120자를 넘으면 올리지 않고 이유를 댓글로 적어요. 회사나 고객 이름 같은 내용은 스크립트가 알 수 없으니 라벨을 붙이기 전에 직접 봐 주세요.
+- **시험:** `node tools/reviews/test.mjs`
 
 ### 설치 시험
 
