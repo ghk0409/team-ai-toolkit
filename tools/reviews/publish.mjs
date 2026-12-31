@@ -9,9 +9,10 @@ export const KEEP = { "계속 쓰고 있어요": "keep", "가끔 써요": "some"
 export const MAX = 120;
 const one = (s) => String(s ?? "").replace(/<!--[\s\S]*?-->/g, " ").replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, " ").replace(/\s+/g, " ").trim();
 
+// "---" 아래는 다른 프로그램이 붙인 꼬리말이라 읽지 않아요
 export function parse(body) {
   const f = {};
-  for (const part of String(body || "").replace(/\r/g, "").split(/^### +/m).slice(1)) {
+  for (const part of String(body || "").replace(/\r/g, "").split(/^---$/m)[0].split(/^### +/m).slice(1)) {
     const i = part.indexOf("\n");
     if (i > 0) f[one(part.slice(0, i))] ??= one(part.slice(i));
   }
