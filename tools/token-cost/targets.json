@@ -86,5 +86,7 @@
 "bartmotion": {"repo": "Barty-Bart/motion-graphics", "skills": "all", "w": "저장소의 스킬을 모두 깔 때", "p": "max"},
 "spriteforge": {"repo": "0x0funky/agent-sprite-forge", "plugin": "agent-sprite-forge", "w": "agent-sprite-forge 플러그인"},
 "diagramdesign": {"repo": "cathrynlavery/diagram-design", "plugin": "diagram-design", "w": "diagram-design 플러그인"},
-"dimdrawing": {"repo": "enesozturk/dimensional-drawing", "skills": "all", "w": "저장소의 스킬 전체"}
+"dimdrawing": {"repo": "enesozturk/dimensional-drawing", "skills": "all", "w": "저장소의 스킬 전체"},
+"visualize": {"repo": "Aaryan1524/Visualize", "skills": "all", "w": "Visualize 스킬"},
+"blenderanything": {"repo": "TiElixir/blender-anything", "plugin": "blender-anything", "w": "blender-anything 플러그인"}
 }
